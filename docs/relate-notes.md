@@ -21,13 +21,13 @@
 - Output of a test query: `{'id': 'c1'}` / `{'id': 'c2'}` / `{'id': 'c3'}`
 
 ## 5. Cypher features (PASS or FAIL, with query and output)
-- parameters ($x):
-- ORDER BY with LIMIT:
-- OPTIONAL MATCH:
-- collect():
-- variable-length path [:R*0..10]:
-- nodes(p) with list comprehension:
-- length(p):
+PASS - parameters ($x): `MATCH (c:Content {id: $id}) RETURN c.published AS published` (`id="c2"`) -> `[{'published': '2024-03-09'}]`
+PASS - ORDER BY with LIMIT: `MATCH (c:Content) RETURN c.id AS id ORDER BY c.published DESC LIMIT 1` -> `[{'id': 'c3'}]`
+PASS - OPTIONAL MATCH: `MATCH (c:Content {id: 'c1'}) OPTIONAL MATCH (c)-[:DERIVES_FROM]->(p:Content) RETURN c.id AS id, p.id AS parent` -> `[{'id': 'c1', 'parent': None}]`
+PASS - collect(): `MATCH (c:Content) RETURN collect(c.id) AS ids` -> `[{'ids': ['c1', 'c2', 'c3']}]`
+PASS - variable-length path [:R*0..10]: Q5 -> `[{'chain': ['c3', 'c2', 'c1'], 'n': 2}]`; Q6 `MATCH p = (a:Content)-[:DERIVES_FROM*1..10]->(b:Content) RETURN count(p) AS n` -> `[{'n': 3}]`
+PASS - nodes(p) with list comprehension: `MATCH p = (leaf:Content {id: 'c3'})-[:DERIVES_FROM*0..10]->(root:Content) RETURN [x IN nodes(p) | x.id] AS chain, length(p) AS n ORDER BY n DESC LIMIT 1` -> `chain=['c3', 'c2', 'c1']`
+PASS - length(p): `MATCH p = (leaf:Content {id: 'c3'})-[:DERIVES_FROM*0..10]->(root:Content) RETURN [x IN nodes(p) | x.id] AS chain, length(p) AS n ORDER BY n DESC LIMIT 1` -> `n=2`
 
 ## 6. WebAssembly in the browser
 - Result (WORKS, DOES NOT WORK, UNKNOWN):

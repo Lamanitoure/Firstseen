@@ -5,9 +5,9 @@
 - Date checked: 2026-11-25
 
 ## 2. Python install
-- Package name:
-- Install command:
-- Version installed (command and output):
+- Package name: relate-db
+- Install command: pip install relate-db
+- Version installed (command and output): `pip show relate-db` -> `Version: 1.3.0` (Name: relate-db)
 
 ## 3. Graph file
 - GRAPH_SUFFIX (file extension of the single file, with the dot, or "none"):

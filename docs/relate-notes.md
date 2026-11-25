@@ -10,9 +10,9 @@
 - Version installed (command and output): `pip show relate-db` -> `Version: 1.3.0` (Name: relate-db)
 
 ## 3. Graph file
-- GRAPH_SUFFIX (file extension of the single file, with the dot, or "none"):
-- Python code to create or open a graph:
-- Python code to close it:
+- GRAPH_SUFFIX (file extension of the single file, with the dot, or "none"): .rl
+- Python code to create or open a graph: `conn = relate.connect(str(path))` (after `import relate`)
+- Python code to close it: `conn.close()`
 
 ## 4. Write and read
 - Python code to create a node with properties:

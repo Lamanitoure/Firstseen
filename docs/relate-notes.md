@@ -15,10 +15,10 @@
 - Python code to close it: `conn.close()`
 
 ## 4. Write and read
-- Python code to create a node with properties:
-- Python code to create a relationship with a property:
-- Python code to run a Cypher query with parameters and get rows as dicts:
-- Output of a test query:
+- Python code to create a node with properties: `conn.execute("CREATE (:Content {id: $id, published: $published})", {"id": "c1", "published": "2024-03-02"})`
+- Python code to create a relationship with a property: `conn.execute("MATCH (a:Content {id: $src}), (b:Content {id: $dst}) CREATE (a)-[:DERIVES_FROM {type: $type}]->(b)", {"src": "c2", "dst": "c1", "type": "remix"})`
+- Python code to run a Cypher query with parameters and get rows as dicts: `conn.execute(cypher, params or {}).data()`
+- Output of a test query: `{'id': 'c1'}` / `{'id': 'c2'}` / `{'id': 'c3'}`
 
 ## 5. Cypher features (PASS or FAIL, with query and output)
 - parameters ($x):

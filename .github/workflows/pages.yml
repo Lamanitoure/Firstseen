@@ -20,8 +20,8 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npm run check:data -- --include-fixtures
-      - run: FIRSTSEEN_FIXTURES=1 npm run build
+      - run: npm run check:data
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

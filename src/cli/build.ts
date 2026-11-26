@@ -124,7 +124,7 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
   locales: string[];
 } {
   const includeFixtures =
-    options?.includeFixtures ?? process.env.FIRSTSEEN_FIXTURES !== "0";
+    options?.includeFixtures ?? process.env.FIRSTSEEN_FIXTURES === "1";
   const siteUrl = options?.siteUrl ?? process.env.SITE_URL ?? "http://localhost:3000/";
   const copyClientAssets = options?.copyClientAssets ?? true;
 
@@ -257,8 +257,11 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
         "utf-8"
       );
 
+      const trendRootDir = path.join(langDir, "trend");
+      fs.rmSync(trendRootDir, { recursive: true, force: true });
+
       for (const trend of trends) {
-        const trendDir = path.join(langDir, "trend", trend.id);
+        const trendDir = path.join(trendRootDir, trend.id);
         fs.mkdirSync(trendDir, { recursive: true });
         const name = pickLocalizedText(trend.names, lang, config.default_locale);
         const summary = pickLocalizedText(trend.summary, lang, config.default_locale);
@@ -289,7 +292,7 @@ const isEntrypoint =
 if (isEntrypoint) {
   const args = new Set(process.argv.slice(2));
   const includeFixtures =
-    args.has("--include-fixtures") || process.env.FIRSTSEEN_FIXTURES !== "0";
+    args.has("--include-fixtures") || process.env.FIRSTSEEN_FIXTURES === "1";
   const result = buildSiteArtifacts({ includeFixtures });
   console.log(
     `Built static/AI archive artifacts in site/: ${result.trendsCount} trend(s), locales [${result.locales.join(", ")}].`

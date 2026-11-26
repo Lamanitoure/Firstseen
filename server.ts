@@ -17,7 +17,7 @@ async function startServer(): Promise<void> {
   const isProd = process.env.NODE_ENV === "production";
   const port = Number(process.env.PORT ?? 3000);
   const siteUrl = process.env.SITE_URL ?? `http://localhost:${port}/`;
-  const includeFixtures = process.env.FIRSTSEEN_FIXTURES !== "0";
+  const includeFixtures = process.env.FIRSTSEEN_FIXTURES === "1";
 
   const config = loadConfig();
   const locales = discoverLocales();

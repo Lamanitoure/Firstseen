@@ -1,0 +1,160 @@
+id: jerusalema-dance-challenge
+kind: challenge
+names:
+  en: "Jerusalema Dance Challenge"
+  fr: "Défi de danse Jerusalema"
+aliases:
+  - "#JerusalemaDanceChallenge"
+  - "#JerusalemaChallenge"
+motifs:
+  - "format:tiktok-choreography"
+  - "sound:jerusalema"
+summary:
+  en: "Global pandemic-era dance challenge set to Master KG and Nomcebo Zikode's South African house track 'Jerusalema', catalyzed by the Angolan troupe Fenómenos do Semba filming a candid choreography while holding plates of food in February 2020."
+  fr: "Défi de danse mondial né pendant la pandémie sur le titre sud-africain « Jerusalema » de Master KG et Nomcebo Zikode, déclenché par une vidéo spontanée de la troupe angolaise Fenómenos do Semba dansant avec leurs assiettes en février 2020."
+creators:
+  - id: p1
+    ref: "creator:master-kg"
+    display: "Master KG & Nomcebo Zikode"
+  - id: p2
+    ref: "creator:fenomenos-do-semba"
+    display: "Fenómenos do Semba"
+  - id: p3
+    ref: "creator:jerusalema-europe"
+    display: "European Public Dancers"
+  - id: p4
+    ref: "creator:swiss-irish-police"
+    display: "Swiss Fedpol & Garda Síochána"
+contents:
+  - id: c1
+    title:
+      en: "Master KG ft. Nomcebo — 'Jerusalema' official music video"
+      fr: "Master KG feat. Nomcebo — clip officiel de « Jerusalema »"
+    description:
+      en: "Official South African gospel-house release by producer Master KG and vocalist Nomcebo Zikode, whose music video premiered in December 2019."
+      fr: "Sortie officielle du titre gospel-house sud-africain de Master KG et Nomcebo Zikode, accompagné d'un clip publié en décembre 2019."
+    platform: youtube
+    account: "@OpenmicProductions"
+    creator: p1
+    published: "2019-12-21"
+    date_precision: day
+    country: ZA
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=fCZVL_8D048"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/fCZVL_8D048"
+      thumbnail_url: "https://i.ytimg.com/vi/fCZVL_8D048/hqdefault.jpg"
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Jerusalema"
+        title: "Jerusalema — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-26"
+      - url: "https://www.timeslive.co.za/tshisa-live/tshisa-live/2020-07-20-it-reminds-me-of-the-macarena-master-kg-on-jerusalema-going-global/"
+        title: "It reminds me of the 'Macarena' - Master KG on 'Jerusalema' going global"
+        publisher: "TimesLIVE"
+        kind: press
+        retrieved: "2026-11-26"
+  - id: c2
+    title:
+      en: "Fenómenos do Semba choreography in Luanda, Angola"
+      fr: "Chorégraphie de Fenómenos do Semba à Luanda (Angola)"
+    description:
+      en: "Angolan dance troupe Fenómenos do Semba recorded a joyful routine dancing while holding plates of food in February 2020, launching the worldwide challenge."
+      fr: "La troupe angolaise Fenómenos do Semba filme en février 2020 une chorégraphie conviviale avec des assiettes à la main, lançant le défi mondial."
+    platform: youtube
+    account: "@FenomenosDoSemba"
+    creator: p2
+    published: "2020-02-01"
+    date_precision: month
+    country: AO
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=SEcZjmVh5D0"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/SEcZjmVh5D0"
+      thumbnail_url: "https://i.ytimg.com/vi/SEcZjmVh5D0/hqdefault.jpg"
+    derives_from:
+      - id: c1
+        type: remix
+        note:
+          en: "Set the viral group footwork choreography to Master KG's track."
+          fr: "Associe la chorégraphie de groupe au morceau de Master KG."
+    certainty: documented
+    sources:
+      - url: "https://www.theguardian.com/global-development/2020/sep/24/jerusalema-dance-craze-brings-hope-from-africa-to-the-world-amid-covid"
+        title: "Jerusalema dance craze brings hope from Africa to the world amid Covid"
+        publisher: "The Guardian"
+        kind: press
+        retrieved: "2026-11-26"
+      - url: "https://www.timeslive.co.za/tshisa-live/tshisa-live/2020-07-20-it-reminds-me-of-the-macarena-master-kg-on-jerusalema-going-global/"
+        title: "Master KG on 'Jerusalema' going global"
+        publisher: "TimesLIVE"
+        kind: press
+        retrieved: "2026-11-26"
+  - id: c3
+    title:
+      en: "European and French wave of #JerusalemaDanceChallenge"
+      fr: "Diffusion en Europe et en France du #JerusalemaDanceChallenge"
+    description:
+      en: "The challenge surged across France, Italy, and neighboring European countries in July 2020 across radio and public group dances."
+      fr: "Le défi se répand en France, en Italie et en Europe à l'été 2020 à travers les radios et les danses collectives."
+    platform: youtube
+    account: "@JerusalemaEurope"
+    creator: p3
+    published: "2020-07-18"
+    date_precision: day
+    country: FR
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=BrH846K6g18"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/BrH846K6g18"
+      thumbnail_url: "https://i.ytimg.com/vi/BrH846K6g18/hqdefault.jpg"
+    derives_from:
+      - id: c2
+        type: copy
+    certainty: probable
+    sources:
+      - url: "https://www.ecr.co.za/shows/east-coast-breakfast/watch-master-kgs-jerusalema-hit-france-and-romania/"
+        title: "WATCH: Master KG's Jerusalema is a hit in France and Romania"
+        publisher: "East Coast Radio"
+        kind: press
+        retrieved: "2026-11-26"
+  - id: c4
+    title:
+      en: "Cross-border challenge between Swiss and Irish police services"
+      fr: "Défi transfrontalier entre les polices suisse et irlandaise"
+    description:
+      en: "Switzerland's Federal Office of Police challenged Ireland's Garda Síochána, extending the challenge into 2021 public institutions."
+      fr: "L'Office fédéral de la police suisse lance le défi à la Garda Síochána irlandaise, prolongeant la diffusion institutionnelle début 2021."
+    platform: youtube
+    account: "@JerusalemaChallenge"
+    creator: p4
+    published: "2021-02-07"
+    date_precision: day
+    country: CH
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=GQ1AB5OrCks"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/GQ1AB5OrCks"
+      thumbnail_url: "https://i.ytimg.com/vi/GQ1AB5OrCks/hqdefault.jpg"
+    derives_from:
+      - id: c3
+        type: reply
+    certainty: probable
+    sources:
+      - url: "https://www.newstalk.com/news/were-all-irish-in-switzerland-today-dancing-gardai-win-praise-for-jerusalema-challenge-1145427"
+        title: "Dancing Gardaí win praise for Jerusalema Challenge"
+        publisher: "Newstalk"
+        kind: press
+        retrieved: "2026-11-26"
+claims: []

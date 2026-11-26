@@ -1,0 +1,178 @@
+id: renegade-dance
+kind: dance
+names:
+  en: "Renegade Dance"
+  fr: "Danse Renegade"
+aliases:
+  - "Renegade"
+  - "Lottery Dance"
+motifs:
+  - "format:tiktok-choreography"
+summary:
+  en: "Viral choreographed dance set to K Camp's 'Lottery (Renegade)', originally created by 14-year-old Atlanta dancer Jalaiah Harmon in September 2019 before exploding on TikTok largely without attribution until February 2020 press reporting."
+  fr: "Chorégraphie virale sur le titre « Lottery (Renegade) » de K Camp, créée à l'origine par la danseuse d'Atlanta Jalaiah Harmon en septembre 2019 avant de devenir virale sur TikTok sans mention de son autrice jusqu'aux articles de février 2020."
+creators:
+  - id: p1
+    ref: "creator:jalaiah-harmon"
+    display: "Jalaiah Harmon"
+  - id: p2
+    ref: "creator:k-camp"
+    display: "K Camp"
+  - id: p3
+    ref: "creator:charli-damelio"
+    display: "Charli D'Amelio"
+  - id: p4
+    ref: "creator:genius"
+    display: "Genius"
+contents:
+  - id: c1
+    title:
+      en: "Original Renegade choreography posted by Jalaiah Harmon"
+      fr: "Chorégraphie originale « Renegade » publiée par Jalaiah Harmon"
+    description:
+      en: "14-year-old dancer Jalaiah Harmon recorded the routine in Georgia and published it on Funimate and her Instagram account @_.xoxlaii on September 25, 2019."
+      fr: "La danseuse Jalaiah Harmon, alors âgée de 14 ans, enregistre le pas en Géorgie et le publie sur Funimate et son compte Instagram @_.xoxlaii le 25 septembre 2019."
+    platform: instagram
+    account: "@_.xoxlaii"
+    creator: p1
+    published: "2019-09-25"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://www.instagram.com/_.xoxlaii/"
+    availability: available
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://www.nytimes.com/2020/02/13/style/the-original-renegade.html"
+        title: "The Original Renegade"
+        publisher: "The New York Times"
+        kind: press
+        retrieved: "2026-11-26"
+      - url: "https://www.teenvogue.com/story/jalaiah-harmon-renegade-creator-viral-dance"
+        title: "Renegade Creator Jalaiah Harmon on Reclaiming the Viral Dance"
+        publisher: "Teen Vogue"
+        kind: press
+        retrieved: "2026-11-26"
+      - url: "https://en.wikipedia.org/wiki/Jalaiah_Harmon"
+        title: "Jalaiah Harmon — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-26"
+  - id: c2
+    title:
+      en: "K Camp — 'Lottery (Renegade)' official music video"
+      fr: "K Camp — clip officiel « Lottery (Renegade) »"
+    description:
+      en: "Official release of the Atlanta rap track whose tempo and beat drop anchored the dance challenge across short-form video apps."
+      fr: "Clip officiel du morceau du rappeur d'Atlanta dont le rythme a servi de bande-son à la chorégraphie sur les plateformes vidéo."
+    platform: youtube
+    account: "@KCampVEVO"
+    creator: p2
+    published: "2019-10-01"
+    date_precision: month
+    country: US
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=dVfzYoriPgc"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/dVfzYoriPgc"
+      thumbnail_url: "https://i.ytimg.com/vi/dVfzYoriPgc/hqdefault.jpg"
+    derives_from:
+      - id: c1
+        type: inspiration
+        note:
+          en: "K Camp publicly credited Harmon after the choreography propelled the track virally."
+          fr: "K Camp a publiquement crédité Jalaiah Harmon après l'essor viral du morceau."
+    certainty: documented
+    sources:
+      - url: "https://www.revolt.tv/article/2020-02-15/80808/k-camp-credits-14-year-old-jalaiah-harmon-for-making-the-dance-to-his-lottery-record/"
+        title: "K Camp credits 14-year-old Jalaiah Harmon for making the dance to his 'Lottery' record"
+        publisher: "REVOLT"
+        kind: press
+        retrieved: "2026-11-26"
+  - id: c3
+    title:
+      en: "TikTok viral wave popularized by Charli D'Amelio and top creators"
+      fr: "Vague virale sur TikTok popularisée par Charli D'Amelio"
+    description:
+      en: "Re-uploaded to TikTok, the modified routine went viral globally through major creators without crediting Harmon's earlier Instagram/Funimate upload."
+      fr: "Reprise sur TikTok par de grands comptes comme Charli D'Amelio, la danse devient un phénomène mondial sans mentionner la publication antérieure d'Harmon."
+    platform: tiktok
+    account: "@charlidamelio"
+    creator: p3
+    published: "2019-11-01"
+    date_precision: month
+    country: US
+    country_meaning: documented_in
+    url: "https://www.tiktok.com/@charlidamelio"
+    availability: available
+    derives_from:
+      - id: c1
+        type: copy
+        note:
+          en: "Adapted from Harmon's September 2019 routine after cross-platform reposting on TikTok."
+          fr: "Adaptée de la chorégraphie de septembre 2019 après republication sur TikTok."
+    certainty: documented
+    sources:
+      - url: "https://edition.cnn.com/2020/02/16/us/renegade-dance-jalaiah-harmon-nba-all-star-game-trnd/index.html"
+        title: "Jalaiah Harmon, the teen who created the viral Renegade dance, performed at the NBA All-Star game"
+        publisher: "CNN"
+        kind: press
+        retrieved: "2026-11-26"
+      - url: "https://www.independent.co.uk/arts-entertainment/theatre-dance/news/jalaiah-harmon-tiktok-renegade-dance-nba-all-star-game-a9338756.html"
+        title: "Jalaiah Harmon: 14-year-old who created viral TikTok Renegade dance performs at NBA game"
+        publisher: "The Independent"
+        kind: press
+        retrieved: "2026-11-26"
+  - id: c4
+    title:
+      en: "UK and international press coverage of the credit reckoning"
+      fr: "Couverture internationale et britannique sur l'attribution de la danse"
+    description:
+      en: "Following the New York Times investigation and Harmon's NBA All-Star Game performance, international press documented the provenance dispute."
+      fr: "À la suite de l'enquête du New York Times et de sa performance au NBA All-Star Game, la presse internationale documente le débat sur l'attribution."
+    platform: youtube
+    account: "@Genius"
+    creator: p4
+    published: "2020-02-17"
+    date_precision: day
+    country: GB
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=XMAwTkyp6tc"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/XMAwTkyp6tc"
+      thumbnail_url: "https://i.ytimg.com/vi/XMAwTkyp6tc/hqdefault.jpg"
+    derives_from:
+      - id: c3
+        type: reply
+    certainty: documented
+    sources:
+      - url: "https://www.independent.co.uk/arts-entertainment/theatre-dance/news/jalaiah-harmon-tiktok-renegade-dance-nba-all-star-game-a9338756.html"
+        title: "Jalaiah Harmon performs at NBA game"
+        publisher: "The Independent"
+        kind: press
+        retrieved: "2026-11-26"
+claims:
+  - id: k1
+    by: p3
+    text:
+      en: "Before February 2020 press investigations, the Renegade routine was widely attributed on TikTok to top TikTok creators such as Charli D'Amelio rather than Jalaiah Harmon."
+      fr: "Avant les enquêtes de presse de février 2020, la danse Renegade était largement attribuée sur TikTok à des créateurs comme Charli D'Amelio plutôt qu'à Jalaiah Harmon."
+    sources:
+      - url: "https://www.nytimes.com/2020/02/13/style/the-original-renegade.html"
+        title: "The Original Renegade"
+        publisher: "The New York Times"
+        kind: press
+        retrieved: "2026-11-26"
+      - url: "https://edition.cnn.com/2020/02/16/us/renegade-dance-jalaiah-harmon-nba-all-star-game-trnd/index.html"
+        title: "CNN coverage of NBA All-Star recognition"
+        publisher: "CNN"
+        kind: press
+        retrieved: "2026-11-26"
+    contradicted_by:
+      - c1
+    certainty: to_confirm

@@ -16,6 +16,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run check:data
       - run: npm run check:data -- --include-fixtures
       - run: npm test
-      - run: FIRSTSEEN_FIXTURES=1 npm run build
+      - run: npm run build

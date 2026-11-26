@@ -1,0 +1,142 @@
+id: laxed-siren-beat
+kind: sound
+names:
+  en: "Laxed (Siren Beat) / Savage Love"
+  fr: "Laxed (Siren Beat) / Savage Love"
+aliases:
+  - "Siren Beat"
+  - "Culture Dance"
+  - "Savage Love"
+motifs:
+  - "format:tiktok-choreography"
+  - "sound:siren-beat"
+summary:
+  en: "Pasifika siren-jam instrumental uploaded to YouTube in 2019 by New Zealand teen producer Jawsh 685 (Joshua Nanai). After inspiring TikTok's 'Culture Dance' trend, Jason Derulo sampled it for 'Savage Love' without initial clearance before reaching an official joint credit and a global #1 remix with BTS."
+  fr: "Instrumental siren-jam publié sur YouTube en 2019 par le jeune producteur néo-zélandais Jawsh 685 (Joshua Nanai). Devenu viral sur TikTok avec la « Culture Dance », le morceau est repris sans accord initial par Jason Derulo pour « Savage Love », avant un crédit officiel conjoint puis un remix n°1 mondial avec BTS."
+creators:
+  - id: p1
+    ref: "creator:jawsh-685"
+    display: "Jawsh 685 (Joshua Nanai)"
+  - id: p2
+    ref: "creator:jason-derulo"
+    display: "Jason Derulo"
+  - id: p3
+    ref: "creator:bts"
+    display: "BTS"
+contents:
+  - id: c1
+    title:
+      en: "Original 'Laxed (Siren Beat)' instrumental by Jawsh 685"
+      fr: "Instrumental original « Laxed (Siren Beat) » de Jawsh 685"
+    description:
+      en: "Joshua Nanai (Jawsh 685) in South Auckland, New Zealand, created the Pasifika siren-beat instrumental honoring his Samoan and Cook Islands heritage and uploaded it to YouTube in 2019."
+      fr: "Joshua Nanai (Jawsh 685), à South Auckland (Nouvelle-Zélande), compose cet instrumental siren-jam en hommage à ses origines samoanes et des îles Cook et le publie sur YouTube en 2019."
+    platform: youtube
+    account: "@Jawsh685"
+    creator: p1
+    published: "2019-01-01"
+    date_precision: year
+    country: NZ
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=E0gFA08-9xM"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/E0gFA08-9xM"
+      thumbnail_url: "https://i.ytimg.com/vi/E0gFA08-9xM/hqdefault.jpg"
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://www.nzherald.co.nz/entertainment/teen-sensation-joshua-nanai-goes-viral-on-tiktok-with-laxed-siren-beat/MEZPHU37HP6ATAHIWYQ3EJRLPY/"
+        title: "Teen sensation Joshua Nanai goes viral on TikTok with Laxed (Siren Beat)"
+        publisher: "The New Zealand Herald"
+        kind: press
+        retrieved: "2026-11-26"
+      - url: "https://en.wikipedia.org/wiki/Savage_Love_(Laxed_%E2%80%93_Siren_Beat)"
+        title: "Savage Love (Laxed – Siren Beat) — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-26"
+  - id: c2
+    title:
+      en: "Official joint release: 'Savage Love (Laxed – Siren Beat)'"
+      fr: "Sortie officielle conjointe : « Savage Love (Laxed – Siren Beat) »"
+    description:
+      en: "Following a May 2020 public sample-clearance dispute after Jason Derulo teased 'Savage Love' over the beat without crediting Jawsh 685, both artists released the official joint single on June 10–11, 2020."
+      fr: "Après un différend public en mai 2020 lié à l'utilisation du beat sans crédit par Jason Derulo dans un extrait de « Savage Love », les deux artistes publient officiellement le single conjoint les 10–11 juin 2020."
+    platform: youtube
+    account: "@Jawsh685VEVO"
+    creator: p2
+    published: "2020-06-10"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=mUuyEX2M0gc"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/mUuyEX2M0gc"
+      thumbnail_url: "https://i.ytimg.com/vi/mUuyEX2M0gc/hqdefault.jpg"
+    derives_from:
+      - id: c1
+        type: remix
+        note:
+          en: "Built directly over Jawsh 685's 2019 Siren Beat instrumental after formal clearance."
+          fr: "Construit directement sur l'instrumental Siren Beat de 2019 après accord de droits."
+    certainty: documented
+    sources:
+      - url: "https://variety.com/2020/music/news/tiktok-culture-dance-jason-derulo-jawsh-685-feud-savage-love-1234631199/"
+        title: "Following Public Feud, TikTok Phenomenon 'Culture Dance' Cleared for Use in Jason Derulo's 'Savage Love'"
+        publisher: "Variety"
+        kind: press
+        retrieved: "2026-11-26"
+      - url: "https://www.officialcharts.com/chart-news/jawsh-685-and-jason-derulo-s-savage-love-claims-third-week-at-official-singles-chart-top-spot__30255/"
+        title: "Jawsh 685 and Jason Derulo's Savage Love claims third week at Official Singles Chart top spot"
+        publisher: "Official Charts"
+        kind: press
+        retrieved: "2026-11-26"
+  - id: c3
+    title:
+      en: "BTS Remix propelling the sound to #1 on the Billboard Hot 100"
+      fr: "Remix avec BTS portant le son n°1 du Billboard Hot 100"
+    description:
+      en: "South Korean group BTS released an official Korean-English remix on October 2, 2020, taking the New Zealand-born siren beat to #1 on the US Billboard Hot 100 and Global 200."
+      fr: "Le groupe sud-coréen BTS publie le 2 octobre 2020 un remix officiel en coréen et anglais, propulsant le beat néo-zélandais à la première place du Billboard Hot 100 et du Global 200."
+    platform: youtube
+    account: "@HYBELABELS"
+    creator: p3
+    published: "2020-10-02"
+    date_precision: day
+    country: KR
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=JHfZeFhjgmA"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/JHfZeFhjgmA"
+      thumbnail_url: "https://i.ytimg.com/vi/JHfZeFhjgmA/hqdefault.jpg"
+    derives_from:
+      - id: c2
+        type: remix
+    certainty: documented
+    sources:
+      - url: "https://www.billboard.com/articles/business/chart-beat/9464165/bts-jason-derulo-jawsh-365-savage-love-number-one-hot-100"
+        title: "Jawsh 685, Jason Derulo & BTS' 'Savage Love' Soars to No. 1 on Billboard Hot 100"
+        publisher: "Billboard"
+        kind: press
+        retrieved: "2026-11-26"
+claims:
+  - id: k1
+    by: p2
+    text:
+      en: "Jason Derulo initially teased 'Savage Love' over the siren beat in May 2020 without sample clearance or public credit to Jawsh 685, before Columbia Records and both artists formalized joint attribution in June 2020."
+      fr: "Jason Derulo a d'abord diffusé un extrait de « Savage Love » sur le beat en mai 2020 sans autorisation ni crédit public pour Jawsh 685, avant qu'un accord en juin 2020 ne rétablisse la co-attribution."
+    sources:
+      - url: "https://variety.com/2020/music/news/tiktok-culture-dance-jason-derulo-jawsh-685-feud-savage-love-1234631199/"
+        title: "Following Public Feud, TikTok Phenomenon 'Culture Dance' Cleared for Use in Jason Derulo's 'Savage Love'"
+        publisher: "Variety"
+        kind: press
+        retrieved: "2026-11-26"
+    contradicted_by:
+      - c1
+    certainty: documented

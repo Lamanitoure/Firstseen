@@ -9,7 +9,7 @@ import { RelateBackend } from "../graph/queries";
 
 function loadArchiveContext() {
   const config = loadConfig();
-  const includeFixtures = process.env.FIRSTSEEN_FIXTURES !== "0";
+  const includeFixtures = process.env.FIRSTSEEN_FIXTURES === "1";
   const rawFiles = loadRawTrendFiles({ includeFixtures });
   const validated = validateTrendsCollection(
     rawFiles.map((f) => ({ fileName: f.fileName, data: f.data })),

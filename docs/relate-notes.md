@@ -38,5 +38,5 @@ PASS - length(p): `MATCH p = (leaf:Content {id: 'c3'})-[:DERIVES_FROM*0..10]->(r
 - Tools listed: `get_schema`, `read_cypher`, `write_cypher` (`write_cypher` is omitted when opened `--read-only`; NOT RUN)
 
 ## 8. Decision
-- FALLBACK_RULES (rules computed in Python instead of Cypher, or "none"):
-- BROWSER_GRAPH (yes or no):
+- FALLBACK_RULES (rules computed in Python instead of Cypher, or "none"): none
+- BROWSER_GRAPH (yes or no): yes

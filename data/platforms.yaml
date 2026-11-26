@@ -1,0 +1,13 @@
+platforms:
+  - id: tiktok
+    name: TikTok
+    host: tiktok.com
+  - id: instagram
+    name: Instagram
+    host: instagram.com
+  - id: youtube
+    name: YouTube
+    host: youtube.com
+  - id: x
+    name: X
+    host: x.com

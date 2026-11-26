@@ -1,12 +1,15 @@
 """Structural and domain validation for First Seen trend YAML data."""
 
+from datetime import date
 import re
 from typing import Any
 
-from engine.schema import KINDS
+from engine.schema import CERTAINTY, COUNTRY_MEANING, DATE_PRECISION, KINDS
 
 REQUIRED_KEYS = ("id", "kind", "names", "summary", "creators", "contents", "claims")
 ID_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+DATE_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}")
+HTTPS_PREFIX = "https://"
 
 
 def _check_required_keys(data: dict[str, Any]) -> list[str]:
@@ -66,6 +69,123 @@ def _check_contents_non_empty(contents: Any) -> list[str]:
     return []
 
 
+def _creator_ids(data: dict[str, Any]) -> set[str]:
+    """Return the set of declared creator ids in the trend."""
+    creators = data.get("creators")
+    if not isinstance(creators, list):
+        return set()
+    return {
+        item["id"]
+        for item in creators
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    }
+
+
+def _is_valid_date_str(value: Any) -> bool:
+    """Return True if value is a quoted YYYY-MM-DD real calendar date string."""
+    if not isinstance(value, str) or not DATE_PATTERN.fullmatch(value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _is_https_url(value: Any) -> bool:
+    """Return True if value is a string starting with https:// and non-empty after."""
+    return isinstance(value, str) and value.startswith(HTTPS_PREFIX) and len(value) > len(HTTPS_PREFIX)
+
+
+def _check_content_dates(content: dict[str, Any], cid: str) -> list[str]:
+    """Return V07 errors for invalid published, date_precision, or source.retrieved."""
+    errors: list[str] = []
+    published = content.get("published")
+    if not _is_valid_date_str(published):
+        errors.append(
+            f"V07: content '{cid}' bad published date {published!r}; write dates in quotes as YYYY-MM-DD"
+        )
+    precision = content.get("date_precision")
+    if not isinstance(precision, str) or precision not in DATE_PRECISION:
+        errors.append(f"V07: content '{cid}' bad date_precision {precision!r}")
+    source = content.get("source")
+    retrieved = source.get("retrieved") if isinstance(source, dict) else None
+    if not _is_valid_date_str(retrieved):
+        errors.append(
+            f"V07: content '{cid}' bad source.retrieved {retrieved!r}; write dates in quotes as YYYY-MM-DD"
+        )
+    return errors
+
+
+def _check_content_country(
+    content: dict[str, Any], cid: str, countries: set[str]
+) -> list[str]:
+    """Return V08 errors when country is set and country or country_meaning is invalid."""
+    country = content.get("country")
+    if country is None:
+        return []
+    errors: list[str] = []
+    if not isinstance(country, str) or country not in countries:
+        errors.append(f"V08: content '{cid}' unknown country {country!r}")
+    meaning = content.get("country_meaning")
+    if not isinstance(meaning, str) or meaning not in COUNTRY_MEANING:
+        errors.append(f"V08: content '{cid}' bad country_meaning {meaning!r}")
+    return errors
+
+
+def _check_content_urls(content: dict[str, Any], cid: str) -> list[str]:
+    """Return V09 errors if content url or source.url is not an https:// string."""
+    errors: list[str] = []
+    url = content.get("url")
+    if not _is_https_url(url):
+        errors.append(f"V09: content '{cid}' url must start with https:// ({url!r})")
+    source = content.get("source")
+    source_url = source.get("url") if isinstance(source, dict) else None
+    if not _is_https_url(source_url):
+        errors.append(f"V09: content '{cid}' source.url must start with https:// ({source_url!r})")
+    return errors
+
+
+def _check_single_content(
+    content: Any,
+    platforms: set[str],
+    countries: set[str],
+    creator_ids: set[str],
+) -> list[str]:
+    """Return V05-V10 errors for a single content entry."""
+    if not isinstance(content, dict):
+        return ["V05: content entry is not a mapping"]
+    cid = str(content.get("id", "<unknown>"))
+    errors: list[str] = []
+    platform = content.get("platform")
+    if not isinstance(platform, str) or platform not in platforms:
+        errors.append(f"V05: content '{cid}' unknown platform {platform!r}")
+    creator = content.get("creator")
+    if not isinstance(creator, str) or creator not in creator_ids:
+        errors.append(f"V06: content '{cid}' unknown creator {creator!r}")
+    errors.extend(_check_content_dates(content, cid))
+    errors.extend(_check_content_country(content, cid, countries))
+    errors.extend(_check_content_urls(content, cid))
+    certainty = content.get("certainty")
+    if not isinstance(certainty, str) or certainty not in CERTAINTY:
+        errors.append(f"V10: content '{cid}' bad certainty {certainty!r}")
+    return errors
+
+
+def _check_contents(
+    data: dict[str, Any], platforms: set[str], countries: set[str]
+) -> list[str]:
+    """Return V05-V10 errors for all content items in the trend."""
+    contents = data.get("contents")
+    if not isinstance(contents, list):
+        return []
+    creators = _creator_ids(data)
+    errors: list[str] = []
+    for content in contents:
+        errors.extend(_check_single_content(content, platforms, countries, creators))
+    return errors
+
+
 def validate_trend(
     data: Any,
     platforms: set[str],
@@ -86,4 +206,5 @@ def validate_trend(
     for section in ("creators", "contents", "claims"):
         errors.extend(_check_unique_ids(data.get(section), section))
     errors.extend(_check_contents_non_empty(data.get("contents")))
+    errors.extend(_check_contents(data, platforms, countries))
     return errors

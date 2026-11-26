@@ -72,3 +72,52 @@ def test_no_contents() -> None:
     data = load_fixture()
     data["contents"] = []
     assert "V15" in codes(data)
+
+
+def test_unknown_platform() -> None:
+    """An unknown platform on a content produces V05."""
+    data = load_fixture()
+    data["contents"][0]["platform"] = "myspace"
+    assert "V05" in codes(data)
+
+
+def test_unknown_creator() -> None:
+    """An unknown creator on a content produces V06."""
+    data = load_fixture()
+    data["contents"][0]["creator"] = "p99"
+    assert "V06" in codes(data)
+
+
+def test_bad_date() -> None:
+    """An invalid calendar date on a content produces V07."""
+    data = load_fixture()
+    data["contents"][0]["published"] = "2024-13-40"
+    assert "V07" in codes(data)
+
+
+def test_unknown_country() -> None:
+    """An unknown country code on a content produces V08."""
+    data = load_fixture()
+    data["contents"][0]["country"] = "XX"
+    assert "V08" in codes(data)
+
+
+def test_country_meaning_required() -> None:
+    """A non-null country with null country_meaning produces V08."""
+    data = load_fixture()
+    data["contents"][0]["country_meaning"] = None
+    assert "V08" in codes(data)
+
+
+def test_url_must_be_https() -> None:
+    """A non-https content url produces V09."""
+    data = load_fixture()
+    data["contents"][0]["url"] = "http://example.com/x"
+    assert "V09" in codes(data)
+
+
+def test_bad_certainty() -> None:
+    """An unknown certainty on a content produces V10."""
+    data = load_fixture()
+    data["contents"][0]["certainty"] = "sure"
+    assert "V10" in codes(data)

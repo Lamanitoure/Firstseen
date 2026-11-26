@@ -35,6 +35,7 @@ export const AppConfigSchema = z.object({
   default_locale: z.string().min(2),
   interpretation: z.string().min(1),
   license: z.string().min(1),
+  repo_url: z.string().optional(),
   platforms: z.array(PlatformConfigSchema).min(1),
   taxonomy: z.object({
     kinds: z.array(SimpleTaxonomyItemSchema).min(1),

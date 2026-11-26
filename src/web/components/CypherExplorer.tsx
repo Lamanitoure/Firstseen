@@ -35,19 +35,27 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
 
   const presets = [
     {
-      label: "First appearance",
+      id: "first",
+      label: t(strings, "graph.preset_first"),
       query: `MATCH (c:Content)-[:PART_OF]->(:Trend {id: "${trendId}"})\nRETURN c.id AS id, c.published AS published, c.certainty AS certainty\nORDER BY c.published ASC, c.id ASC\nLIMIT 1`,
     },
     {
-      label: "Propagation chain",
+      id: "chain",
+      label: t(strings, "graph.preset_chain"),
       query: `MATCH (child:Content)-[:PART_OF]->(:Trend {id: "${trendId}"})\nOPTIONAL MATCH (child)-[r:DERIVES_FROM]->(parent:Content)\nRETURN child.id AS step, child.published AS published, r.type AS edge_type, parent.id AS parent\nORDER BY child.published ASC`,
     },
+    ...(firstCountry
+      ? [
+          {
+            id: "country",
+            label: t(strings, "graph.preset_country"),
+            query: `MATCH (leaf:Content)-[:PART_OF]->(:Trend {id: "${trendId}"})\nMATCH (leaf)-[:DOCUMENTED_IN]->(co:Country {code: "${firstCountry}"})\nMATCH p = (leaf)-[:DERIVES_FROM*0..10]->(root:Content)\nRETURN co.code AS country, [x IN nodes(p) | x.id] AS chain, length(p) AS hops\nORDER BY hops DESC\nLIMIT 1`,
+          },
+        ]
+      : []),
     {
-      label: "Country path",
-      query: `MATCH (leaf:Content)-[:PART_OF]->(:Trend {id: "${trendId}"})\nMATCH (leaf)-[:DOCUMENTED_IN]->(co:Country {code: "${firstCountry || "NG"}"})\nMATCH p = (leaf)-[:DERIVES_FROM*0..10]->(root:Content)\nRETURN co.code AS country, [x IN nodes(p) | x.id] AS chain, length(p) AS hops\nORDER BY hops DESC\nLIMIT 1`,
-    },
-    {
-      label: "Conflicting claims",
+      id: "conflicts",
+      label: t(strings, "graph.preset_conflicts"),
       query: `MATCH (k:Claim)-[:ABOUT]->(:Trend {id: "${trendId}"})\nOPTIONAL MATCH (k)-[:CONTRADICTED_BY]->(c:Content)\nRETURN k.id AS claim, k.certainty AS certainty, collect(c.id) AS contradicted_by`,
     },
   ];
@@ -86,7 +94,7 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
       } catch (err) {
         bootingRef.current = false;
         if (active) {
-          setError(err instanceof Error ? err.message : "Failed to initialize Relate WASM");
+          setError(err instanceof Error ? err.message : "WASM initialization error");
         }
       } finally {
         if (active) setLoading(false);
@@ -104,7 +112,7 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
     if (!dbRef.current) return;
     setError(null);
     if (WRITE_KEYWORD_RE.test(cypher)) {
-      setError("Read-only mode: CREATE, SET, DELETE, and MERGE are disabled.");
+      setError(t(strings, "graph.read_only_error"));
       return;
     }
     try {
@@ -112,7 +120,7 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
       setColumns(result.columns);
       setRows(result.rows);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Cypher query error");
+      setError(err instanceof Error ? err.message : "Cypher error");
     }
   };
 
@@ -144,7 +152,7 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
             </span>
             {presets.map((preset) => (
               <button
-                key={preset.label}
+                key={preset.id}
                 type="button"
                 onClick={() => {
                   setQueryText(preset.query);
@@ -162,7 +170,7 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
               rows={5}
-              aria-label="openCypher query"
+              aria-label="openCypher"
               className="w-full border border-hairline bg-paper p-3 font-mono-tabular text-xs text-ink focus:border-lapis focus:outline-none"
             />
             <div className="mt-2 flex items-center justify-between gap-3">
@@ -170,7 +178,7 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
                 {loading
                   ? t(strings, "graph.loading")
                   : ready
-                    ? `${rows.length} row(s)`
+                    ? `${rows.length} ${t(strings, "graph.rows_count")}`
                     : ""}
               </span>
               <button

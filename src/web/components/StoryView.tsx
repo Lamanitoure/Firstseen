@@ -135,7 +135,9 @@ export const StoryView: React.FC<StoryViewProps> = ({
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-        <p className="font-mono-tabular text-sm text-ink-muted">Loading…</p>
+        <p className="font-mono-tabular text-sm text-ink-muted">
+          {t(strings, "app.loading", "…")}
+        </p>
       </div>
     );
   }

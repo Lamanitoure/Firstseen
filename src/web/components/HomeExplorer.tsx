@@ -25,8 +25,19 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [kindFilter, setKindFilter] = useState<string>("all");
   const [platformFilter, setPlatformFilter] = useState<string>("all");
+  const [countryFilter, setCountryFilter] = useState<string>("all");
   const [certaintyFilter, setCertaintyFilter] = useState<string>("all");
   const [conflictsOnly, setConflictsOnly] = useState<boolean>(false);
+
+  const availableCountries = useMemo(() => {
+    const codes = new Set<string>();
+    for (const item of indexData.trends) {
+      for (const c of item.countries) {
+        codes.add(c);
+      }
+    }
+    return Array.from(codes).sort();
+  }, [indexData.trends]);
 
   const searchEngine = useMemo(() => {
     const ms = new MiniSearch<{
@@ -89,6 +100,9 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
       if (platformFilter !== "all" && !item.platforms.includes(platformFilter)) {
         return false;
       }
+      if (countryFilter !== "all" && !item.countries.includes(countryFilter)) {
+        return false;
+      }
       if (certaintyFilter !== "all" && !item.certainties.includes(certaintyFilter)) {
         return false;
       }
@@ -100,6 +114,7 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
     matchingIds,
     kindFilter,
     platformFilter,
+    countryFilter,
     certaintyFilter,
     conflictsOnly,
   ]);
@@ -235,6 +250,25 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
                 ))}
               </select>
             </label>
+
+            {/* Country Select (derived dynamically from archive ISO codes) */}
+            {availableCountries.length > 0 && (
+              <label className="flex items-center gap-2 border border-hairline bg-stone-warm/60 px-2.5 py-1.5 text-ink-muted">
+                <span>{t(strings, "home.filter_country")}:</span>
+                <select
+                  value={countryFilter}
+                  onChange={(e) => setCountryFilter(e.target.value)}
+                  className="bg-transparent font-medium text-ink focus:outline-none"
+                >
+                  <option value="all">{t(strings, "home.filter_all")}</option>
+                  {availableCountries.map((code) => (
+                    <option key={code} value={code}>
+                      {getCountryName(code, lang)} ({code})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
 
             {/* Certainty Select */}
             <label className="flex items-center gap-2 border border-hairline bg-stone-warm/60 px-2.5 py-1.5 text-ink-muted">

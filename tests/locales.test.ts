@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   discoverLocales,
   getCountryName,
+  getLanguageName,
   isValidIsoCountry,
   loadConfig,
   LOCALES_DIR,
@@ -38,7 +39,7 @@ test("all auto-discovered locales have identical non-empty keys matching default
   }
 });
 
-test("ISO 3166-1 validation and Intl.DisplayNames resolution require zero hardcoded lists", () => {
+test("ISO 3166-1 and Intl.DisplayNames resolution require zero hardcoded lists", () => {
   assert.equal(isValidIsoCountry("CI"), true);
   assert.equal(isValidIsoCountry("FR"), true);
   assert.equal(isValidIsoCountry("JP"), true);
@@ -47,4 +48,7 @@ test("ISO 3166-1 validation and Intl.DisplayNames resolution require zero hardco
   assert.equal(isValidIsoCountry("ZZ"), false);
   assert.ok(getCountryName("CI", "en").length > 0);
   assert.ok(getCountryName("CI", "fr").length > 0);
+  assert.ok(getLanguageName("fr", "en").toLowerCase().includes("french"));
+  assert.ok(getLanguageName("en", "fr").toLowerCase().includes("anglais"));
+  assert.ok(getLanguageName("ja", "en").toLowerCase().includes("japanese"));
 });

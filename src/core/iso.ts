@@ -8,7 +8,6 @@ export function getValidIsoCountries(): Set<string> {
   for (let i = 0; i < letters.length; i += 1) {
     for (let j = 0; j < letters.length; j += 1) {
       const code = `${letters[i]}${letters[j]}`;
-      // Skip private/user-assigned ISO ranges (AA, QM-QZ, XA-XZ, ZZ)
       if (
         code === "AA" ||
         code === "ZZ" ||
@@ -41,6 +40,16 @@ export function getCountryName(
     return display.of(code.toUpperCase()) || code;
   } catch {
     return code;
+  }
+}
+
+export function getLanguageName(code: string, uiLang: string): string {
+  if (!code) return "";
+  try {
+    const display = new Intl.DisplayNames([uiLang], { type: "language" });
+    return display.of(code.toLowerCase()) || code.toUpperCase();
+  } catch {
+    return code.toUpperCase();
   }
 }
 

@@ -1,6 +1,7 @@
 default_locale: en
 interpretation: "first documented trace, not proof of invention"
 license: "CC-BY-4.0"
+repo_url: "https://github.com/Lamanitoure/Firstseen"
 
 platforms:
   - id: tiktok

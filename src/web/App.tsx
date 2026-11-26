@@ -57,7 +57,7 @@ export const App: React.FC = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [route, setRoute] = useState<RouteState>(() =>
-    parsePathname(window.location.pathname, locales, "en")
+    parsePathname(window.location.pathname, locales, locales[0] ?? "")
   );
 
   useEffect(() => {
@@ -132,7 +132,7 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const onPopState = () => {
-      const def = config?.default_locale ?? "en";
+      const def = config?.default_locale ?? locales[0] ?? "";
       setRoute(parsePathname(window.location.pathname, locales, def));
     };
     window.addEventListener("popstate", onPopState);
@@ -140,9 +140,9 @@ export const App: React.FC = () => {
   }, [config?.default_locale, locales]);
 
   const strings = useMemo(() => {
-    const def = config?.default_locale ?? "en";
+    const def = config?.default_locale ?? locales[0] ?? "";
     return getStrings(route.lang, def);
-  }, [route.lang, config?.default_locale]);
+  }, [route.lang, config?.default_locale, locales]);
 
   useEffect(() => {
     document.documentElement.lang = route.lang;
@@ -189,7 +189,9 @@ export const App: React.FC = () => {
   if (!config || !indexData) {
     return (
       <div className="mx-auto max-w-6xl px-6 py-20">
-        <p className="font-mono-tabular text-sm text-ink-muted">Loading…</p>
+        <p className="font-mono-tabular text-sm text-ink-muted">
+          {t(strings, "app.loading", "…")}
+        </p>
       </div>
     );
   }
@@ -230,7 +232,12 @@ export const App: React.FC = () => {
         )}
 
         {route.view === "contribute" && (
-          <ContributeBuilder config={config} strings={strings} />
+          <ContributeBuilder
+            lang={route.lang}
+            locales={activeLocales}
+            config={config}
+            strings={strings}
+          />
         )}
       </main>
 
@@ -242,14 +249,16 @@ export const App: React.FC = () => {
             </p>
             <p className="font-mono-tabular">{t(strings, "footer.license")}</p>
           </div>
-          <a
-            href="https://github.com/Lamanitoure/Firstseen/issues/new?template=correction-or-removal.yml"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-4 transition-colors hover:text-ink"
-          >
-            {t(strings, "footer.report")}
-          </a>
+          {config.repo_url && (
+            <a
+              href={`${config.repo_url.replace(/\/+$/, "")}/issues/new?template=correction-or-removal.yml`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 transition-colors hover:text-ink"
+            >
+              {t(strings, "footer.report")}
+            </a>
+          )}
         </div>
       </footer>
     </div>

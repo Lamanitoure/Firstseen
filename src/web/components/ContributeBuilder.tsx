@@ -1,61 +1,106 @@
 import React, { useMemo, useState } from "react";
 import { dump as dumpYaml } from "js-yaml";
 import { Check, Copy, ExternalLink } from "lucide-react";
+import { getLanguageName } from "../../core/iso";
 import { validateTrendObject } from "../../core/validator";
 import { t } from "../i18n";
 import type { AppConfig } from "../types";
 
 interface ContributeBuilderProps {
+  lang: string;
+  locales: string[];
   config: AppConfig;
   strings: Record<string, string>;
 }
 
+function buildLocalizedRecord(
+  values: Record<string, string>,
+  defaultLocale: string,
+  includeEmptyDefault: boolean
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (includeEmptyDefault) {
+    out[defaultLocale] = (values[defaultLocale] ?? "").trim();
+  }
+  for (const [code, raw] of Object.entries(values)) {
+    const trimmed = raw.trim();
+    if (trimmed) {
+      out[code] = trimmed;
+    }
+  }
+  return out;
+}
+
 export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
+  lang,
+  locales,
   config,
   strings,
 }) => {
+  const orderedLocales = useMemo(() => {
+    const rest = locales.filter((code) => code !== config.default_locale);
+    return Array.from(new Set([config.default_locale, ...rest]));
+  }, [locales, config.default_locale]);
+
   const [trendId, setTrendId] = useState("new-trend-id");
-  const [kind, setKind] = useState(config.taxonomy.kinds[0]?.id ?? "dance");
-  const [nameEn, setNameEn] = useState("");
-  const [nameFr, setNameFr] = useState("");
+  const [kind, setKind] = useState(config.taxonomy.kinds[0]?.id ?? "");
+  const [names, setNames] = useState<Record<string, string>>({});
   const [aliasesRaw, setAliasesRaw] = useState("");
-  const [summaryEn, setSummaryEn] = useState("");
+  const [motifsRaw, setMotifsRaw] = useState("");
+  const [summaries, setSummaries] = useState<Record<string, string>>({});
   const [creatorDisplay, setCreatorDisplay] = useState("");
-  const [stepTitle, setStepTitle] = useState("");
-  const [platform, setPlatform] = useState(config.platforms[0]?.id ?? "tiktok");
-  const [account, setAccount] = useState("@");
-  const [published, setPublished] = useState("2025-01-15");
-  const [country, setCountry] = useState("CI");
-  const [url, setUrl] = useState("https://");
+  const [stepTitles, setStepTitles] = useState<Record<string, string>>({});
+  const [stepDescriptions, setStepDescriptions] = useState<Record<string, string>>({});
+  const [platform, setPlatform] = useState(config.platforms[0]?.id ?? "");
+  const [account, setAccount] = useState("");
+  const [published, setPublished] = useState(() => new Date().toISOString().slice(0, 10));
+  const [country, setCountry] = useState("");
+  const [url, setUrl] = useState("");
   const [availability, setAvailability] = useState(
-    config.taxonomy.availability_statuses[0]?.id ?? "available"
+    config.taxonomy.availability_statuses[0]?.id ?? ""
   );
   const [archiveUrl, setArchiveUrl] = useState("");
-  const [sourceUrl, setSourceUrl] = useState("https://");
+  const [sourceUrl, setSourceUrl] = useState("");
   const [certainty, setCertainty] = useState(
-    config.taxonomy.certainty_levels[0]?.id ?? "documented"
+    config.taxonomy.certainty_levels[0]?.id ?? ""
   );
   const [copied, setCopied] = useState(false);
 
   const candidateObject = useMemo(() => {
-    const names: Record<string, string> = { en: nameEn.trim() };
-    if (nameFr.trim()) names.fr = nameFr.trim();
+    const localizedNames = buildLocalizedRecord(names, config.default_locale, true);
+    const localizedSummary = buildLocalizedRecord(summaries, config.default_locale, true);
+    const localizedStepTitle = buildLocalizedRecord(stepTitles, config.default_locale, true);
+    const localizedStepDesc = buildLocalizedRecord(
+      stepDescriptions,
+      config.default_locale,
+      false
+    );
 
     const aliases = aliasesRaw
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
 
+    const motifs = motifsRaw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
     const content: Record<string, unknown> = {
       id: "c1",
-      title: { en: stepTitle.trim() },
+      title: localizedStepTitle,
+      ...(Object.keys(localizedStepDesc).length > 0
+        ? { description: localizedStepDesc }
+        : {}),
       platform,
       account: account.trim(),
       creator: "p1",
       published: published.trim(),
-      date_precision: "day",
+      date_precision: config.taxonomy.date_precision[0]?.id ?? "day",
       country: country.trim() ? country.trim().toUpperCase() : null,
-      country_meaning: country.trim() ? "documented_in" : null,
+      country_meaning: country.trim()
+        ? config.taxonomy.country_meaning[0]?.id ?? "documented_in"
+        : null,
       url: url.trim(),
       availability,
       derives_from: [],
@@ -63,7 +108,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
       sources: [
         {
           url: sourceUrl.trim(),
-          kind: "press",
+          kind: config.taxonomy.source_kinds[0]?.id ?? "press",
           retrieved: new Date().toISOString().slice(0, 10),
         },
       ],
@@ -76,10 +121,10 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
     return {
       id: trendId.trim(),
       kind,
-      names,
+      names: localizedNames,
       aliases,
-      motifs: [],
-      summary: { en: summaryEn.trim() },
+      motifs,
+      summary: localizedSummary,
       creators: [{ id: "p1", display: creatorDisplay.trim() }],
       contents: [content],
       claims: [],
@@ -87,12 +132,13 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
   }, [
     trendId,
     kind,
-    nameEn,
-    nameFr,
+    names,
     aliasesRaw,
-    summaryEn,
+    motifsRaw,
+    summaries,
     creatorDisplay,
-    stepTitle,
+    stepTitles,
+    stepDescriptions,
     platform,
     account,
     published,
@@ -102,6 +148,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
     archiveUrl,
     sourceUrl,
     certainty,
+    config,
   ]);
 
   const validation = useMemo(
@@ -115,14 +162,14 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
   );
 
   const issueHref = useMemo(() => {
-    const title = encodeURIComponent(
-      `[Trend] ${nameEn.trim() || trendId.trim()}`
-    );
+    if (!config.repo_url) return null;
+    const defaultName = (names[config.default_locale] ?? "").trim() || trendId.trim();
+    const title = encodeURIComponent(`[Trend] ${defaultName}`);
     const body = encodeURIComponent(
-      `\`\`\`yaml\n${yamlOutput}\`\`\`\n\nSubmitted via First Seen Contribution Builder.`
+      `\`\`\`yaml\n${yamlOutput}\`\`\``
     );
-    return `https://github.com/Lamanitoure/Firstseen/issues/new?title=${title}&body=${body}`;
-  }, [nameEn, trendId, yamlOutput]);
+    return `${config.repo_url.replace(/\/+$/, "")}/issues/new?title=${title}&body=${body}`;
+  }, [config.repo_url, config.default_locale, names, trendId, yamlOutput]);
 
   const handleCopy = async () => {
     try {
@@ -133,6 +180,11 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
       setCopied(false);
     }
   };
+
+  const localeTag = (code: string) =>
+    code === config.default_locale
+      ? t(strings, "contribute.required_tag")
+      : t(strings, "contribute.optional_tag");
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
@@ -178,49 +230,65 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
             </label>
           </div>
 
+          {/* Dynamic localized trend names */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {orderedLocales.map((code) => (
+              <label key={`name-${code}`} className="block text-xs font-medium text-ink">
+                {t(strings, "contribute.trend_name")} — {getLanguageName(code, lang)} (
+                {localeTag(code)})
+                <input
+                  type="text"
+                  value={names[code] ?? ""}
+                  onChange={(e) =>
+                    setNames((prev) => ({ ...prev, [code]: e.target.value }))
+                  }
+                  className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+                />
+              </label>
+            ))}
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-xs font-medium text-ink">
-              {t(strings, "contribute.name_en")}
+              {t(strings, "contribute.aliases")}
               <input
                 type="text"
-                value={nameEn}
-                onChange={(e) => setNameEn(e.target.value)}
-                placeholder="e.g. Coupé-Décalé Step"
+                value={aliasesRaw}
+                onChange={(e) => setAliasesRaw(e.target.value)}
                 className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
               />
             </label>
+
             <label className="block text-xs font-medium text-ink">
-              {t(strings, "contribute.name_fr")}
+              {t(strings, "contribute.motifs")}
               <input
                 type="text"
-                value={nameFr}
-                onChange={(e) => setNameFr(e.target.value)}
-                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+                value={motifsRaw}
+                onChange={(e) => setMotifsRaw(e.target.value)}
+                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
               />
             </label>
           </div>
 
-          <label className="block text-xs font-medium text-ink">
-            {t(strings, "contribute.aliases")}
-            <input
-              type="text"
-              value={aliasesRaw}
-              onChange={(e) => setAliasesRaw(e.target.value)}
-              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
-            />
-          </label>
+          {/* Dynamic localized summaries */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {orderedLocales.map((code) => (
+              <label key={`summary-${code}`} className="block text-xs font-medium text-ink">
+                {t(strings, "contribute.summary")} — {getLanguageName(code, lang)} (
+                {localeTag(code)})
+                <textarea
+                  rows={2}
+                  value={summaries[code] ?? ""}
+                  onChange={(e) =>
+                    setSummaries((prev) => ({ ...prev, [code]: e.target.value }))
+                  }
+                  className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+                />
+              </label>
+            ))}
+          </div>
 
-          <label className="block text-xs font-medium text-ink">
-            {t(strings, "contribute.summary_en")}
-            <textarea
-              rows={2}
-              value={summaryEn}
-              onChange={(e) => setSummaryEn(e.target.value)}
-              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
-            />
-          </label>
-
-          <div className="grid gap-4 border-t border-hairline pt-5 sm:grid-cols-2">
+          <div className="border-t border-hairline pt-5">
             <label className="block text-xs font-medium text-ink">
               {t(strings, "contribute.creator_name")}
               <input
@@ -230,15 +298,43 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                 className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
               />
             </label>
-            <label className="block text-xs font-medium text-ink">
-              {t(strings, "contribute.step_title")}
-              <input
-                type="text"
-                value={stepTitle}
-                onChange={(e) => setStepTitle(e.target.value)}
-                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
-              />
-            </label>
+          </div>
+
+          {/* Dynamic localized first clip titles & context */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {orderedLocales.map((code) => (
+              <label key={`step-title-${code}`} className="block text-xs font-medium text-ink">
+                {t(strings, "contribute.step_title")} — {getLanguageName(code, lang)} (
+                {localeTag(code)})
+                <input
+                  type="text"
+                  value={stepTitles[code] ?? ""}
+                  onChange={(e) =>
+                    setStepTitles((prev) => ({ ...prev, [code]: e.target.value }))
+                  }
+                  className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+                />
+              </label>
+            ))}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {orderedLocales.map((code) => (
+              <label key={`step-desc-${code}`} className="block text-xs font-medium text-ink">
+                {t(strings, "contribute.step_description")} — {getLanguageName(code, lang)}
+                <textarea
+                  rows={2}
+                  value={stepDescriptions[code] ?? ""}
+                  onChange={(e) =>
+                    setStepDescriptions((prev) => ({
+                      ...prev,
+                      [code]: e.target.value,
+                    }))
+                  }
+                  className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+                />
+              </label>
+            ))}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
@@ -263,6 +359,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                 type="text"
                 value={account}
                 onChange={(e) => setAccount(e.target.value)}
+                placeholder="@handle"
                 className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
               />
             </label>
@@ -328,6 +425,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                 type="url"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://"
                 className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
               />
             </label>
@@ -338,6 +436,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                 type="url"
                 value={archiveUrl}
                 onChange={(e) => setArchiveUrl(e.target.value)}
+                placeholder="https://"
                 className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
               />
             </label>
@@ -349,6 +448,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
               type="url"
               value={sourceUrl}
               onChange={(e) => setSourceUrl(e.target.value)}
+              placeholder="https://"
               className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
             />
           </label>
@@ -391,15 +491,17 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                 </span>
               </button>
 
-              <a
-                href={issueHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 border border-hairline px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink"
-              >
-                <span>{t(strings, "contribute.open_issue")}</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
+              {issueHref && (
+                <a
+                  href={issueHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 border border-hairline px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink"
+                >
+                  <span>{t(strings, "contribute.open_issue")}</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              )}
             </div>
 
             <pre className="max-h-[460px] overflow-auto border border-hairline bg-paper p-3 font-mono-tabular text-xs leading-relaxed text-ink">

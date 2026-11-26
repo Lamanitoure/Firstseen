@@ -33,6 +33,8 @@ export const SimpleTaxonomyItemSchema = z.object({
 
 export const AppConfigSchema = z.object({
   default_locale: z.string().min(2),
+  schema_version: z.string().min(1).default("2.0.0"),
+  max_derivation_depth: z.number().int().positive().default(10),
   interpretation: z.string().min(1),
   license: z.string().min(1),
   repo_url: z.string().optional(),

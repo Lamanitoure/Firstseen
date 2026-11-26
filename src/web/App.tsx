@@ -3,15 +3,14 @@ import { getDiscoveredLocales, getStrings, t } from "./i18n";
 import type {
   AppConfig,
   ArchiveIndexPayload,
-  ExportedTrendPayload,
   RouteState,
 } from "./types";
 import { registerWebMcpTools } from "./webmcp";
 import { ContributeBuilder } from "./components/ContributeBuilder";
+import { GlobalGraphExplorer } from "./components/GlobalGraphExplorer";
 import { HomeExplorer } from "./components/HomeExplorer";
 import { StoryView } from "./components/StoryView";
 import { TopBar } from "./components/TopBar";
-import type { Trend } from "../schema/trend.schema";
 
 function parsePathname(
   pathname: string,
@@ -33,6 +32,9 @@ function parsePathname(
   if (section === "trend" && slug) {
     return { view: "trend", lang, trendId: decodeURIComponent(slug) };
   }
+  if (section === "graph") {
+    return { view: "graph", lang };
+  }
   if (section === "contribute") {
     return { view: "contribute", lang };
   }
@@ -42,6 +44,9 @@ function parsePathname(
 function buildRoutePath(route: RouteState): string {
   if (route.view === "trend") {
     return `/${route.lang}/trend/${encodeURIComponent(route.trendId)}/`;
+  }
+  if (route.view === "graph") {
+    return `/${route.lang}/graph/`;
   }
   if (route.view === "contribute") {
     return `/${route.lang}/contribute/`;
@@ -53,7 +58,6 @@ export const App: React.FC = () => {
   const locales = useMemo(() => getDiscoveredLocales(), []);
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [indexData, setIndexData] = useState<ArchiveIndexPayload | null>(null);
-  const [fullTrends, setFullTrends] = useState<Trend[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [route, setRoute] = useState<RouteState>(() =>
@@ -73,7 +77,7 @@ export const App: React.FC = () => {
         return r.json() as Promise<ArchiveIndexPayload>;
       }),
     ])
-      .then(async ([cfg, idx]) => {
+      .then(([cfg, idx]) => {
         if (cancelled) return;
         setConfig(cfg);
         setIndexData(idx);
@@ -89,39 +93,10 @@ export const App: React.FC = () => {
         if (window.location.pathname === "/") {
           window.history.replaceState(null, "", expectedPath);
         }
-
-        // Load full trend records for WebMCP client queries
-        const loaded = await Promise.all(
-          idx.trends.map((entry) =>
-            fetch(`/data/${encodeURIComponent(entry.id)}.json`)
-              .then((res) => (res.ok ? (res.json() as Promise<ExportedTrendPayload>) : null))
-              .catch(() => null)
-          )
-        );
-        if (!cancelled) {
-          setFullTrends(
-            loaded
-              .filter((p): p is ExportedTrendPayload => Boolean(p))
-              .map((p) => ({
-                fixture: p.fixture,
-                id: p.id,
-                kind: p.kind,
-                names: p.names,
-                aliases: p.aliases,
-                motifs: p.motifs,
-                summary: p.summary,
-                creators: p.creators,
-                contents: p.contents,
-                claims: p.claims,
-              }))
-          );
-        }
       })
       .catch((err) => {
         if (!cancelled) {
-          setLoadError(
-            err instanceof Error ? err.message : "Unable to load archive data"
-          );
+          setLoadError(err instanceof Error ? err.message : "__LOAD_FAILED__");
         }
       });
 
@@ -146,18 +121,25 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     document.documentElement.lang = route.lang;
-    const appName = strings["app.name"] || "First Seen";
+    const appName = t(strings, "app.name");
     if (route.view === "home") {
-      document.title = `${appName} — ${strings["home.title"] || ""}`;
+      document.title = `${appName} — ${t(strings, "home.title")}`;
+    } else if (route.view === "graph") {
+      document.title = `${t(strings, "global_graph.title")} — ${appName}`;
     } else if (route.view === "contribute") {
-      document.title = `${strings["contribute.title"] || "Contribute"} — ${appName}`;
+      document.title = `${t(strings, "contribute.title")} — ${appName}`;
     }
   }, [route, strings]);
 
   useEffect(() => {
-    if (!config || fullTrends.length === 0) return;
-    return registerWebMcpTools(fullTrends, config, route.lang);
-  }, [config, fullTrends, route.lang]);
+    if (!config || !indexData) return;
+    return registerWebMcpTools(
+      indexData,
+      config,
+      route.lang,
+      t(strings, "policy.interpretation", config.interpretation)
+    );
+  }, [config, indexData, route.lang, strings]);
 
   const navigate = useCallback((next: RouteState) => {
     const nextPath = buildRoutePath(next);
@@ -179,9 +161,13 @@ export const App: React.FC = () => {
     return (
       <div className="mx-auto max-w-xl px-6 py-20 text-center">
         <h1 className="font-display text-2xl font-semibold text-ink">
-          First Seen
+          {t(strings, "app.name")}
         </h1>
-        <p className="mt-3 font-mono-tabular text-sm text-ochre">{loadError}</p>
+        <p className="mt-3 font-mono-tabular text-sm text-ochre">
+          {loadError === "__LOAD_FAILED__"
+            ? t(strings, "error.load_failed")
+            : loadError}
+        </p>
       </div>
     );
   }
@@ -221,11 +207,22 @@ export const App: React.FC = () => {
           />
         )}
 
+        {route.view === "graph" && (
+          <GlobalGraphExplorer
+            lang={route.lang}
+            config={config}
+            indexData={indexData}
+            strings={strings}
+            onNavigate={navigate}
+          />
+        )}
+
         {route.view === "trend" && (
           <StoryView
             trendId={route.trendId}
             lang={route.lang}
             config={config}
+            indexData={indexData}
             strings={strings}
             onNavigate={navigate}
           />

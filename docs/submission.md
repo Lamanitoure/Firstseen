@@ -16,15 +16,16 @@ Online dances, sounds, challenges, and memes cross borders and platforms in days
 
 - **Honest Provenance Invariant:** States *"first documented trace, not proof of invention"*, never scrapes social platforms, and returns explicit `not_documented` / `not_documented_in_country` statuses instead of guessing.
 - **"Two Versions Exist" Comparator:** Rather than adjudicating authorship disputes, displays the earliest documented trace side by side with competing claims, dates, and contradicting public sources (with `Schema.org` `ClaimReview` JSON-LD).
-- **Zero-Hardcoding Config Core:** Platforms, canonical URL rules, and taxonomy live in `data/config.yaml`; active languages are auto-discovered from `locales/*.json`; countries resolve dynamically from ISO 3166-1 alpha-2 via `Intl.DisplayNames`; Zod schemas (`src/schema/`) act as the single source of truth for validation (`V01`–`V18`), TypeScript types, and JSON Schema export.
-- **Synchronized Visualizations & Privacy-Facade Media:** Editorial timeline ↔ interactive DAG derivation graph ↔ SVG geographic diffusion map, with click-to-load `youtube-nocookie.com` embeds and Wayback archive links.
-- **5-Layer AI & Agent Readability:** Pre-rendered static HTML per locale, `ClaimReview` + `WebPage` JSON-LD, `/data/*.json` + `/llms.txt` + `sitemap.xml`, a `stdio` **MCP server** (`find_origin`, `path_between`, `related_trends`), and browser **WebMCP** (`navigator.modelContext`).
+- **Zero-Hardcoding Config Core:** Platforms, canonical URL rules, `embed_template`, and taxonomy live in `data/config.yaml`; active languages are auto-discovered from `locales/*.json`; countries resolve dynamically from ISO 3166-1 alpha-2 via `Intl.DisplayNames` and `world-atlas` TopoJSON; Zod schemas (`src/schema/`) act as the single source of truth for validation (`V01`–`V18`), TypeScript types, and JSON Schema export.
+- **Global Connected Graph (`/<lang>/graph/`):** Interactive SVG provenance network powered by `@relate/relate-wasm` connecting trends, shared motifs, cross-platform creators, countries, platforms, and competing claims, complete with a node provenance inspector and live read-only openCypher console.
+- **Synchronized Visualizations & Privacy-Facade Media:** Editorial timeline ↔ interactive DAG derivation graph ↔ `d3-geo` Natural Earth TopoJSON diffusion map, with click-to-load `youtube-nocookie.com` embeds and Wayback archive links.
+- **5-Layer AI & Agent Readability:** Pre-rendered static HTML per locale, `ClaimReview` + `WebPage` JSON-LD, `/data/*.json` + `/data/rules.json` + `/data/cypher-seed.json` + `/llms.txt` + `sitemap.xml`, a `stdio` **MCP server** (`find_origin`, `path_between`, `related_trends`), and browser **WebMCP** (`navigator.modelContext`).
 
 ## 3. Effective Use of Relate
 
-Relate sits at the core of both the server/MCP query engine and the browser:
+Relate sits at the core of static exports, server APIs, MCP/WebMCP tools, and browser visualizations:
 
-- **Graph Model (`src/graph/builder.ts`):** Builds `Trend`, `Content`, `Creator` (merged across trends on `ref`), `Account`, `Platform`, `Country`, `Claim`, and `Motif` nodes connected by typed `DERIVES_FROM`, `PART_OF`, `POSTED_ON`, `POSTED_BY`, `BELONGS_TO`, `DOCUMENTED_IN`, `USES_MOTIF`, `ABOUT`, `MADE_BY`, and `CONTRADICTED_BY` edges.
+- **Graph Model (`src/graph/builder.ts`):** Builds `Trend`, `Content`, `Creator` (merged across trends on `ref`), `Account`, `Platform`, `Country`, `Claim`, and `Motif` nodes connected by typed `DERIVES_FROM`, `PART_OF`, `POSTED_ON`, `POSTED_BY`, `BELONGS_TO`, `DOCUMENTED_IN`, `USES_MOTIF`, `ABOUT`, `MADE_BY`, and `CONTRADICTED_BY` edges, emitting deterministic `graph/firstseen.cypher` alongside native `graph/firstseen.rl` builds.
 - **6 openCypher Rules (`rules/*.cypher`):**
   1. `first_seen.cypher` — earliest documented appearance ordered deterministically.
   2. `path_to_country.cypher` — variable-length `DERIVES_FROM*0..10` provenance path to any target country.
@@ -33,7 +34,7 @@ Relate sits at the core of both the server/MCP query engine and the browser:
   5. `platform_bridges.cypher` — cross-border and cross-platform transitions.
   6. `related_trends.cypher` — cross-trend discovery through shared motifs, creators, or accounts.
 - **100% Parity Guarantee (`tests/parity.test.ts`):** Every Cypher rule is tested against a pure TypeScript reference implementation (`src/core/reference.ts`) to prove identical outputs.
-- **In-Browser Cypher Explorer (`@relate/relate-wasm`):** Researchers and judges can open the *"Under the hood: Cypher Explorer"* drawer on any story page to run live read-only openCypher queries directly inside the browser.
+- **Shared Browser Relate WASM Engine (`src/web/utils/relateRuntime.ts`):** A single in-browser `@relate/relate-wasm` instance powers the **Global Connected Graph**, story-synchronized **Relate openCypher Inspector**, and **WebMCP** agent queries.
 
 ## 4. Setup & Verification Commands
 
@@ -41,8 +42,8 @@ Relate sits at the core of both the server/MCP query engine and the browser:
 npm install
 npm run check:data        # Validates curated trends against V01-V18 invariants
 npm run check:links       # Verifies live HTTP availability of documented URLs
-npm test                  # Runs schema, URL normalization, locales, parity, and answer contract tests
-npm run build             # Builds Vite client + static/AI artifacts into site/
+npm test                  # Runs schema, URL normalization, locales, parity, answer, and refactor tests
+npm run build             # Builds Vite client + Relate exports + static/AI artifacts into site/
 npm start                 # Serves archive and /api/* routes on http://localhost:3000
 npm run mcp               # Launches stdio MCP server
 ```
@@ -54,7 +55,7 @@ AI coding assistance was used during development for scaffolding TypeScript modu
 ## 6. Two-Minute Demo Script
 
 1. **Home Explorer (`/en/`):** Paste a `youtu.be` or full TikTok/YouTube link or search `"Renegade"` / `"Jawsh 685"` — instant client-side canonical match with zero server leakage; filter dynamically by kind, platform, country, certainty, or conflicts; test an unknown query to show the honest *"not documented yet"* message.
-2. **Story Page (`/en/trend/renegade-dance/` & `/en/trend/jerusalema-dance-challenge/`):** Switch between **Timeline**, **Propagation Graph**, and **Diffusion Map**; highlight a country path to inspect weakest-link **Lineage Strength**; examine **Two Versions Exist** side-by-side sources; download a PNG share card.
-3. **Relate Under the Hood:** Open **"Under the hood: Cypher Explorer"** on the story page and run the preset `openCypher` queries live in WebAssembly (`@relate/relate-wasm`).
-4. **Bilingual & Contributor Flow (`/fr/contribute/`):** Switch language via `en / fr` in the top bar; open the Contribution Builder to watch dynamic per-locale fields (`anglais` / `français`) validate `V01`–`V18` rules live into exportable YAML.
-5. **AI & MCP Endpoints:** Show `/llms.txt`, `/data/index.json`, and run `npm run mcp` (`find_origin` / `path_between` / `related_trends`).
+2. **Global Relate Graph (`/en/graph/`):** Open **Graph** from the top bar to explore how trends, shared motifs, creators, countries, platforms, and claims connect across the whole archive; filter by node kind, inspect connected neighbors, and run openCypher queries live.
+3. **Story Page (`/en/trend/renegade-dance/` & `/en/trend/jerusalema-dance-challenge/`):** Switch between **Timeline**, **Propagation Graph**, and **Diffusion Map** (TopoJSON Natural Earth projection); click a country button to highlight the lineage path and automatically sync the **Relate openCypher Inspector**; examine **Two Versions Exist** side-by-side sources; download a PNG share card.
+4. **Bilingual & V2 Contributor Flow (`/fr/contribute/`):** Switch language via `en / fr` in the top bar; open the V2 Contribution Builder to compose creators (`ref`, `identity_source`), multi-step derivation DAGs, media metadata, and competing claims with localized `V01`–`V18` validation.
+5. **AI & MCP Endpoints:** Show `/llms.txt`, `/data/index.json`, `/data/rules.json`, and run `npm run mcp` (`find_origin` / `path_between` / `related_trends`).

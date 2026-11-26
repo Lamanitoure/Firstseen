@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { getCountryName, pickLocalizedText } from "../../core/iso";
 import { t } from "../i18n";
 import type { AppConfig, ExportedTrendPayload } from "../types";
+import { getThemeTokens } from "../utils/themeTokens";
 
 interface PropagationGraphProps {
   trend: ExportedTrendPayload;
@@ -22,6 +23,8 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
   selectedStepId,
   onSelectStep,
 }) => {
+  const tokens = useMemo(() => getThemeTokens(), []);
+
   const layout = useMemo(() => {
     const steps = trend.journey;
     const byId = new Map(steps.map((s) => [s.id, s]));
@@ -74,14 +77,7 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
       });
     }
 
-    const contradictedIds = new Set<string>();
-    for (const conflict of trend.conflicts) {
-      for (const cid of conflict.contradicted_by) {
-        contradictedIds.add(cid);
-      }
-    }
-
-    return { width, height, nodeW, nodeH, positions, contradictedIds };
+    return { width, height, nodeW, nodeH, positions };
   }, [trend]);
 
   return (
@@ -112,7 +108,7 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 8 5 L 0 9 z" fill="#57534E" />
+              <path d="M 0 1 L 8 5 L 0 9 z" fill={tokens.inkMuted} />
             </marker>
             <marker
               id="arrow-lapis"
@@ -123,7 +119,7 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 8 5 L 0 9 z" fill="#1E3A8A" />
+              <path d="M 0 1 L 8 5 L 0 9 z" fill={tokens.lapis} />
             </marker>
           </defs>
 
@@ -157,7 +153,7 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
                   <path
                     d={pathD}
                     fill="none"
-                    stroke={isHighlighted ? "#1E3A8A" : "#C9C2B5"}
+                    stroke={isHighlighted ? tokens.lapis : tokens.hairline}
                     strokeWidth={isHighlighted ? 2.4 : 1.5}
                     strokeDasharray={isSkipEdge ? "4 3" : undefined}
                     markerEnd={isHighlighted ? "url(#arrow-lapis)" : "url(#arrow-muted)"}
@@ -166,7 +162,8 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
                     x={cx}
                     y={labelY}
                     textAnchor="middle"
-                    className="fill-ink-muted font-mono-tabular text-[10px]"
+                    fill={tokens.inkMuted}
+                    className="font-mono-tabular text-[10px]"
                   >
                     {t(strings, `derive.${edge.type}`, edge.type)}
                   </text>
@@ -211,34 +208,37 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
                   width={layout.nodeW}
                   height={layout.nodeH}
                   rx={2}
-                  fill={isSelected ? "#F4F0E8" : "#FBF9F5"}
+                  fill={isSelected ? tokens.stoneWarm : tokens.paper}
                   stroke={
                     isHighlighted || isSelected
-                      ? "#1E3A8A"
+                      ? tokens.lapis
                       : isOrigin
-                        ? "#14532D"
-                        : "#D6CFC2"
+                        ? tokens.forest
+                        : tokens.hairline
                   }
                   strokeWidth={isHighlighted || isSelected || isOrigin ? 2 : 1}
                 />
                 <text
                   x={10}
                   y={20}
-                  className="fill-ink-muted font-mono-tabular text-[10px]"
+                  fill={tokens.inkMuted}
+                  className="font-mono-tabular text-[10px]"
                 >
                   {step.id.toUpperCase()} · {step.published}
                 </text>
                 <text
                   x={10}
                   y={40}
-                  className="fill-ink font-sans text-[12px] font-semibold"
+                  fill={tokens.ink}
+                  className="font-sans text-[12px] font-semibold"
                 >
                   {title.length > 24 ? `${title.slice(0, 23)}…` : title}
                 </text>
                 <text
                   x={10}
                   y={62}
-                  className="fill-ink-muted font-mono-tabular text-[10px]"
+                  fill={tokens.inkMuted}
+                  className="font-mono-tabular text-[10px]"
                 >
                   {step.platform} · {countryLabel || "—"}
                 </text>

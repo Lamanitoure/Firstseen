@@ -6,11 +6,11 @@
 
 ## Highlights
 
-- **Zero hardcoding:** Platforms, URL canonicalization rules, and taxonomy live in `data/config.yaml`; languages are auto-discovered from `locales/*.json`; countries use ISO 3166-1 alpha-2 validated and localized via `Intl.DisplayNames`.
-- **Single-source Zod schema (`src/schema/`):** Drives TypeScript types, runtime validation (`V01`–`V18`), JSON Schema export, and the in-browser Contribution Builder.
-- **Relate graph engine at the core:** Six Cypher rules in `rules/*.cypher` backed by `@relate/relate-wasm` and verified 100% against the pure TypeScript `ReferenceBackend` (`tests/parity.test.ts`).
-- **Modern editorial web app:** Local fuzzy search (`MiniSearch`) + canonical URL lookup, Privacy-Facade Media previews with archive fallbacks, synchronized Timeline ↔ Propagation DAG ↔ SVG Geo Diffusion Map, side-by-side "Two versions exist" comparator, and an optional in-browser Cypher Explorer.
-- **5-layer AI readability:** Pre-rendered locale HTML, Schema.org `WebPage` + `ClaimReview` JSON-LD, `/data/*.json` + `/llms.txt` + `sitemap.xml`, stdio MCP server (`src/mcp/server.ts`), and browser WebMCP (`navigator.modelContext`).
+- **Zero hardcoding:** Platforms, URL canonicalization rules, `embed_template`, and taxonomy live in `data/config.yaml`; languages are auto-discovered from `locales/*.json`; countries use ISO 3166-1 alpha-2 validated and localized via `Intl.DisplayNames` with `world-atlas` TopoJSON projection.
+- **Single-source Zod schema (`src/schema/`):** Drives TypeScript types, runtime validation (`V01`–`V18`), JSON Schema export, and the full V2 in-browser Contribution Builder.
+- **Relate graph engine at the core:** Six Cypher rules in `rules/*.cypher` backed by `@relate/relate-wasm` power static exports, APIs, MCP/WebMCP, the **Global Connected Graph** (`/<lang>/graph/`), and live story-synchronized openCypher inspection, verified 100% against `ReferenceBackend` (`tests/parity.test.ts`).
+- **Modern editorial web app:** Local fuzzy search (`MiniSearch`) + canonical URL lookup, Privacy-Facade Media previews with archive fallbacks, synchronized Timeline ↔ Propagation DAG ↔ `d3-geo` TopoJSON Diffusion Map, and side-by-side "Two versions exist" comparator.
+- **5-layer AI readability:** Pre-rendered locale HTML, Schema.org `WebPage` + `ClaimReview` JSON-LD, `/data/*.json` + `/data/rules.json` + `/data/cypher-seed.json` + `/llms.txt` + `sitemap.xml`, stdio MCP server (`src/mcp/server.ts`), and browser WebMCP (`navigator.modelContext`).
 
 ## Quick Start
 

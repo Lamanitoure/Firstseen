@@ -2,13 +2,14 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { findOrigin, pathBetween, relatedTrendsAnswer } from "../core/answers";
-import { loadConfig } from "../core/config";
+import { discoverLocales, loadConfig, loadLocale } from "../core/config";
 import { loadRawTrendFiles } from "../core/loader";
 import { validateTrendsCollection } from "../core/validator";
 import { RelateBackend } from "../graph/queries";
 
 function loadArchiveContext() {
   const config = loadConfig();
+  const locales = discoverLocales();
   const includeFixtures = process.env.FIRSTSEEN_FIXTURES === "1";
   const rawFiles = loadRawTrendFiles({ includeFixtures });
   const validated = validateTrendsCollection(
@@ -22,15 +23,23 @@ function loadArchiveContext() {
   }
   const backend = RelateBackend.fromTrends(validated.trends, config);
   const siteUrl = process.env.SITE_URL ?? "http://localhost:3000/";
-  return { config, trends: validated.trends, backend, siteUrl };
+  return { config, locales, trends: validated.trends, backend, siteUrl };
 }
 
 async function main(): Promise<void> {
-  const { config, trends, backend, siteUrl } = loadArchiveContext();
+  const { config, locales, trends, backend, siteUrl } = loadArchiveContext();
+
+  const resolveLang = (raw?: string): string =>
+    raw && locales.includes(raw) ? raw : config.default_locale;
+
+  const resolveInterpretation = (lang: string): string => {
+    const strings = loadLocale(lang, config.default_locale);
+    return strings["policy.interpretation"] ?? config.interpretation;
+  };
 
   const server = new McpServer({
     name: "first-seen",
-    version: "2.0.0",
+    version: config.schema_version,
   });
 
   server.registerTool(
@@ -44,7 +53,12 @@ async function main(): Promise<void> {
       },
     },
     async ({ query, lang }) => {
-      const answer = findOrigin(query, trends, backend, config, { lang, siteUrl });
+      const activeLang = resolveLang(lang);
+      const answer = findOrigin(query, trends, backend, config, {
+        lang: activeLang,
+        siteUrl,
+        interpretation: resolveInterpretation(activeLang),
+      });
       return {
         content: [{ type: "text", text: JSON.stringify(answer, null, 2) }],
       };
@@ -66,9 +80,11 @@ async function main(): Promise<void> {
       },
     },
     async ({ query, country, lang }) => {
+      const activeLang = resolveLang(lang);
       const answer = pathBetween(query, country, trends, backend, config, {
-        lang,
+        lang: activeLang,
         siteUrl,
+        interpretation: resolveInterpretation(activeLang),
       });
       return {
         content: [{ type: "text", text: JSON.stringify(answer, null, 2) }],
@@ -83,10 +99,14 @@ async function main(): Promise<void> {
         "Find other documented trends connected by shared motifs, cross-trend creators, or shared accounts.",
       inputSchema: {
         trend: z.string().min(1).describe("Trend ID or name"),
+        lang: z.string().optional().describe("Locale code (e.g. en, fr)"),
       },
     },
-    async ({ trend }) => {
-      const answer = relatedTrendsAnswer(trend, trends, backend, config);
+    async ({ trend, lang }) => {
+      const activeLang = resolveLang(lang);
+      const answer = relatedTrendsAnswer(trend, trends, backend, config, {
+        interpretation: resolveInterpretation(activeLang),
+      });
       return {
         content: [{ type: "text", text: JSON.stringify(answer, null, 2) }],
       };

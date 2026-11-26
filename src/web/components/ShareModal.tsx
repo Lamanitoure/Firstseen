@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
-import { t } from "../i18n";
+import { pickLocalizedText } from "../../core/iso";
+import { t, tf } from "../i18n";
 import type { AppConfig, ExportedTrendPayload } from "../types";
 import { renderShareCardDataUrl } from "../utils/shareCard";
 
@@ -30,6 +31,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
   if (!open) return null;
 
+  const title = pickLocalizedText(trend.names, lang, config.default_locale);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
@@ -55,7 +58,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         {dataUrl && (
           <img
             src={dataUrl}
-            alt={trend.id}
+            alt={tf(strings, "share.card_alt", { title })}
             className="mt-4 w-full border border-hairline"
           />
         )}
@@ -72,7 +75,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             <a
               href={dataUrl}
               download={`first-seen-${trend.id}.png`}
-              className="inline-flex items-center gap-1.5 border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:bg-lapis hover:border-lapis"
+              className="inline-flex items-center gap-1.5 border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:border-lapis hover:bg-lapis"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t(strings, "share.download")}</span>

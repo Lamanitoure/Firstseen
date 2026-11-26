@@ -8,7 +8,7 @@ First Seen exposes identical provenance tools over local `stdio` MCP (`src/mcp/s
 npm run mcp
 ```
 
-Include demo fixture trends if testing without real trend YAML files (`FIRSTSEEN_FIXTURES=1` is enabled by default unless set to `0`).
+Include demo fixture trends when testing without curated trend YAML files (`FIRSTSEEN_FIXTURES=1 npm run mcp`; defaults to curated non-fixture trends when unset).
 
 ## Exposed Tools
 
@@ -18,5 +18,5 @@ Include demo fixture trends if testing without real trend YAML files (`FIRSTSEEN
 2. `path_between({ query, country, lang? })`
    - Traces chronological propagation to an ISO 3166-1 alpha-2 `country`.
    - Returns `chain[]`, `lineage_confidence` (weakest certainty rank + available/archived proof ratio), or `status: "not_documented_in_country"`.
-3. `related_trends({ trend })`
-   - Returns trends linked via shared `Motif`, `Creator` (`ref`), or `Account`.
+3. `related_trends({ trend, lang? })`
+   - Returns trends linked via shared `Motif`, `Creator` (`ref`), or `Account` inside the Relate graph.

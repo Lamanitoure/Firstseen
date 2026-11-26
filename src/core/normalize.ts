@@ -96,3 +96,33 @@ function findMatchingPlatform(
     })
   );
 }
+
+/**
+ * Derive a privacy-enhanced embed URL using a platform's declarative embed_template
+ * from data/config.yaml (e.g. YouTube {id} from ?v= or youtu.be/<id>).
+ */
+export function resolvePlatformEmbedUrl(
+  rawUrl: string,
+  platformId: string,
+  platforms: PlatformConfig[]
+): string | null {
+  const platform = platforms.find((p) => p.id === platformId);
+  if (!platform?.embed_template) return null;
+
+  const canonical = normalizeUrl(rawUrl, platforms);
+  if (!canonical) return null;
+
+  try {
+    const parsed = new URL(`https://${canonical}`);
+    const paramName =
+      platform.canonical_rules.short_target_param ||
+      platform.canonical_rules.keep_query_params[0];
+    const idFromQuery = paramName ? parsed.searchParams.get(paramName) : null;
+    const idFromPath = parsed.pathname.split("/").filter(Boolean).pop() ?? null;
+    const videoId = idFromQuery || idFromPath;
+    if (!videoId) return null;
+    return platform.embed_template.replace("{id}", encodeURIComponent(videoId));
+  } catch {
+    return null;
+  }
+}

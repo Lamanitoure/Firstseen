@@ -33,16 +33,16 @@ First Seen is a modern, AI-readable open archive that documents where trends com
 - **Instant local exploration & lookup:** fuzzy multi-language search (names, aliases, creators), canonical URL lookup across platform shortlinks/domains, and archive filtering by kind, country, platform, certainty, and conflict status.
 - **Rich Story Page:**
   - Editorial chronological narrative with **privacy-facade media previews** (thumbnails, click-to-load video/embeds via privacy-enhanced domains, availability badges, and Wayback/Perma archive fallbacks when originals disappear).
-  - Synchronized **interactive propagation graph** (DAG of derivations across platforms and countries) and **lightweight SVG geographic diffusion map**.
+  - Synchronized **interactive propagation graph** (DAG of derivations across platforms and countries) and **TopoJSON/d3-geo SVG geographic diffusion map**.
   - Side-by-side **"Two versions exist"** comparison when origin claims conflict with documented earlier traces.
-  - Optional **"Under the hood: Cypher Explorer"** drawer powered by `@relate/relate-wasm` for researchers and hackathon judges (kept out of the primary public flow so the main UI stays jargon-free).
-- **Guided Contribution Builder:** schema-validated browser form that outputs clean trend YAML or pre-fills GitHub Issue templates (no raw YAML editing required for casual contributors).
+  - Synchronized **Relate openCypher Inspector** powered by `@relate/relate-wasm` alongside a dedicated **Global Connected Graph** view (`/<lang>/graph/`) showing cross-trend motifs, creators, countries, platforms, and competing claims.
+- **Guided Contribution Builder (V2):** schema-validated multi-creator, multi-step DAG, media, multi-source, and competing-claims browser form that outputs clean trend YAML or pre-fills GitHub Issue templates (no raw YAML editing required for casual contributors).
 - **AI & Agent Readability (5 layers):**
   1. Pre-rendered / SSR HTML pages readable without JavaScript.
   2. Schema.org JSON-LD (`WebPage` + `ClaimReview` for conflicting claims) and embedded structured JSON.
-  3. Public `/data/<trend-id>.json`, `/data/index.json`, `/llms.txt`, `sitemap.xml`, and `robots.txt`.
+  3. Public `/data/<trend-id>.json`, `/data/index.json`, `/data/rules.json`, `/data/cypher-seed.json`, `/llms.txt`, `sitemap.xml`, and `robots.txt`.
   4. Local MCP server (`stdio`) exposing `find_origin`, `path_between`, and `related_trends`.
-  5. Browser **WebMCP** (`navigator.modelContext`) registering the same query tools directly in the page.
+  5. Browser **WebMCP** (`navigator.modelContext`) registering the same three query tools directly in the page via the shared Relate WASM runtime.
 
 **Explicitly out of scope:**
 - Automated scraping of social platforms.
@@ -75,16 +75,17 @@ first-seen/
     platform_bridges.cypher
     related_trends.cypher
   graph/
-    firstseen.rl         # committed Relate single-file graph
+    firstseen.cypher     # deterministic Cypher seed generated from Relate builder
+    firstseen.rl         # native Relate single-file graph (regenerated when relate CLI is installed)
   src/
     schema/              # Zod schemas + JSON Schema export (single source of truth)
     core/                # config, normalize, loader, validator, reference, export, answers
-    graph/               # relate.ts adapter, builder.ts, queries.ts
+    graph/               # relate.ts adapter, relate-node.ts, builder.ts, queries.ts
     mcp/                 # server.ts (@modelcontextprotocol/sdk)
     cli/                 # check-data.ts, check-links.ts, build.ts
-    web/                 # React/Vite app + SSR/SSG renderer + WebMCP + SVG map/graph UI
+    web/                 # React/Vite app + Global Graph + WebMCP + TopoJSON map/DAG UI
   site/                  # generated static output (/<lang>/, /data/, llms.txt, sitemap.xml)
-  tests/                 # Vitest / node:test suite (schema, normalize, parity, locales, answers)
+  tests/                 # node:test suite (schema, normalize, parity, locales, answers, refactor)
   .github/
     workflows/           # ci.yml, pages.yml
     ISSUE_TEMPLATE/      # document-a-trend.yml, correction-or-removal.yml
@@ -114,7 +115,7 @@ Central declarative registry replacing hardcoded constants:
 
 #### 3.3 Trend Schema (`data/trends/<trend-id>.yaml`)
 - Top-level: `id` (kebab-case), `fixture?` (boolean), `kind` (from config), `names` (`Record<lang, string>`), `aliases?` (`string[]`), `summary` (`Record<lang, string>`), `motifs?` (`string[]`, shared cross-trend motifs like `sound:amapiano-log-drum`), `creators[]`, `contents[]`, `claims[]`.
-- `creators[]`: `{ id, ref?, display, accounts_verified_by? }` (if a creator owns >1 distinct account across contents, `identity_source` HTTPS URL is mandatory).
+- `creators[]`: `{ id, ref?, display, identity_source? }` (if a creator owns >1 distinct account across contents, `identity_source` HTTPS URL is mandatory).
 - `contents[]`:
   - `id`, `title` (localized), `description?` (localized)
   - `platform` (from config), `account`, `creator` (id)
@@ -200,26 +201,28 @@ Every Cypher rule has an exact TypeScript twin in `src/core/reference.ts`; parit
 
 ### S6 — Modern Web UX & Frontend Architecture
 
-- **Editorial visual identity:** warm paper `#FAF6EE`, deep ink `#1B1A17`, terracotta accent `#C2410C`, `Space Grotesk` + `Inter`, accessible contrast and keyboard focus, zero external trackers.
+- **Editorial visual identity:** warm archival paper `#FBF9F5`, deep ink `#181715`, lapis `#1E4D7B`, forest `#1F5E3B`, ochre `#9A4315`, `Fraunces` + `Plus Jakarta Sans` + `IBM Plex Mono`, accessible contrast and keyboard focus, zero external trackers.
 - **Home Explorer (`/<lang>/`):**
   - Instant local fuzzy search (matching names, aliases, creators, and canonical pasted URLs) with zero server leakage.
-  - Filter pills/controls by `kind`, `platform`, `country`, `certainty`, and `conflicting claims`.
-  - Visual trend cards showing thumbnail/media badge, origin country (`Intl.DisplayNames`), country reach count, and certainty chip.
+  - Filter controls by `kind`, `platform`, `country`, `certainty`, and `conflicting claims`.
+  - Visual trend cards showing origin metadata, country reach count, and conflict indicator.
+- **Global Relate Connected Graph (`/<lang>/graph/`):**
+  - Interactive connected provenance graph across all trends, shared motifs, cross-trend creators, countries, platforms, and competing claims, paired with a live node provenance inspector and read-only openCypher console.
 - **Story Page (`/<lang>/trend/<id>/`):**
-  - **Privacy-Facade Media Player:** renders thumbnail, title, duration, and availability badge (`available` / `deleted` + `archive_url` fallback); loads third-party video/embeds only on explicit user click (`youtube-nocookie.com` / sandboxed embed).
-  - **Synchronized Views:** Editorial chronological **Timeline** ↔ **Interactive Propagation Graph** (DAG nodes colored by certainty/conflict, clickable to inspect proofs) ↔ **Lightweight SVG Geo Diffusion Map** showing country-to-country arcs with dates and bridge platforms.
+  - **Privacy-Facade Media Player:** renders thumbnail, title, duration, and availability badge (`available` / `deleted` + `archive_url` fallback); loads third-party video/embeds only on explicit user click (`youtube-nocookie.com` driven by `data/config.yaml`).
+  - **Synchronized Views:** Editorial chronological **Timeline** ↔ **Interactive Propagation Graph** (DAG nodes colored by certainty/conflict, clickable to inspect proofs) ↔ **TopoJSON/d3-geo SVG Diffusion Map** showing country-to-country arcs and dynamic projected centroids.
   - **Two Versions Exist:** side-by-side comparison of the earliest documented trace vs competing claims, dates, and contradicting evidence.
-  - **Under the Hood (Cypher Explorer):** collapsible read-only drawer running live Cypher queries via `@relate/relate-wasm` against the archive graph.
-  - **Share Card:** clean SVG/PNG social card export with trend title, origin trace, countries, and disclaimer.
-- **Guided Contribution Builder (`/<lang>/contribute/`):**
-  - Client-side form validated in real time by the shared Zod schema; outputs ready-to-submit YAML or opens a pre-filled GitHub Issue.
+  - **Synchronized Relate openCypher Inspector:** read-only inspector powered by `@relate/relate-wasm` and `rules/*.cypher`, automatically syncing with selected countries, bridges, conflicts, and related trends.
+  - **Share Card:** clean Canvas/PNG social card export with trend title, origin trace, countries, and disclaimer.
+- **Guided Contribution Builder V2 (`/<lang>/contribute/`):**
+  - Client-side V2 form (multi-creator with `ref`/`identity_source`, multi-step DAG with media/sources, competing claims) validated in real time by the shared Zod schema with localized `V01`–`V18` messages; outputs ready-to-submit YAML or opens a pre-filled GitHub Issue.
 
 ### S7 — AI Readability, MCP & WebMCP
 
 - **Strict honesty contract:** every MCP, WebMCP, and REST answer carries `status` (`documented` | `not_documented` | `not_documented_in_country`), `sources`, `certainty`, `last_verified`, `license`, `permalink`, and `interpretation`.
 - **Schema.org JSON-LD:** `WebPage` + `ClaimReview` markup on conflicting origin claims.
 - **Local MCP Server (`src/mcp/server.ts`):** official `@modelcontextprotocol/sdk` over `stdio`, exposing `find_origin`, `path_between`, and `related_trends` backed by the Relate graph (`RelateBackend` with `ReferenceBackend` parity).
-- **Browser WebMCP (`src/web/webmcp.ts`):** registers `find_origin` and `path_between` on `navigator.modelContext` when supported by the user's browser/agent.
+- **Browser WebMCP (`src/web/webmcp.ts`):** registers `find_origin`, `path_between`, and `related_trends` on `navigator.modelContext` backed by the shared `@relate/relate-wasm` runtime when supported by the user's browser/agent.
 
 ### S8 — Safety, Privacy & Licences
 

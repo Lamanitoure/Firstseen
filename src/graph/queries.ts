@@ -23,6 +23,18 @@ export type RuleMap = {
   related_trends: string;
 };
 
+export interface RuleManifestEntry {
+  id: keyof RuleMap | "global_connections" | "global_creators";
+  scope: "trend" | "country" | "global";
+  source_file: string | null;
+  cypher: string;
+}
+
+export interface RuleManifestPayload {
+  max_derivation_depth: number;
+  rules: RuleManifestEntry[];
+}
+
 export function loadDefaultRules(): RuleMap {
   return {
     first_seen: loadCypherRule("first_seen"),
@@ -31,6 +43,72 @@ export function loadDefaultRules(): RuleMap {
     conflicting_claims: loadCypherRule("conflicting_claims"),
     platform_bridges: loadCypherRule("platform_bridges"),
     related_trends: loadCypherRule("related_trends"),
+  };
+}
+
+export function loadRuleManifest(config: AppConfig): RuleManifestPayload {
+  const rules = loadDefaultRules();
+  return {
+    max_derivation_depth: config.max_derivation_depth,
+    rules: [
+      {
+        id: "first_seen",
+        scope: "trend",
+        source_file: "rules/first_seen.cypher",
+        cypher: rules.first_seen,
+      },
+      {
+        id: "path_to_country",
+        scope: "country",
+        source_file: "rules/path_to_country.cypher",
+        cypher: rules.path_to_country,
+      },
+      {
+        id: "lineage_confidence",
+        scope: "country",
+        source_file: "rules/lineage_confidence.cypher",
+        cypher: rules.lineage_confidence,
+      },
+      {
+        id: "conflicting_claims",
+        scope: "trend",
+        source_file: "rules/conflicting_claims.cypher",
+        cypher: rules.conflicting_claims,
+      },
+      {
+        id: "platform_bridges",
+        scope: "trend",
+        source_file: "rules/platform_bridges.cypher",
+        cypher: rules.platform_bridges,
+      },
+      {
+        id: "related_trends",
+        scope: "trend",
+        source_file: "rules/related_trends.cypher",
+        cypher: rules.related_trends,
+      },
+      {
+        id: "global_connections",
+        scope: "global",
+        source_file: null,
+        cypher: [
+          "MATCH (t:Trend)<-[:PART_OF]-(c:Content)-[:POSTED_ON]->(p:Platform)",
+          "OPTIONAL MATCH (c)-[:DOCUMENTED_IN]->(co:Country)",
+          "RETURN t.id AS trend_id, t.name_default AS trend, p.name AS platform, collect(DISTINCT co.code) AS countries, count(DISTINCT c) AS steps",
+          "ORDER BY steps DESC, trend_id ASC",
+        ].join("\n"),
+      },
+      {
+        id: "global_creators",
+        scope: "global",
+        source_file: null,
+        cypher: [
+          "MATCH (cr:Creator)<-[:BELONGS_TO]-(a:Account)<-[:POSTED_BY]-(c:Content)-[:PART_OF]->(t:Trend)",
+          "RETURN cr.uid AS creator_uid, cr.display AS creator, collect(DISTINCT t.id) AS trends, collect(DISTINCT a.uid) AS accounts",
+          "ORDER BY creator ASC",
+        ].join("\n"),
+      },
+    ],
   };
 }
 

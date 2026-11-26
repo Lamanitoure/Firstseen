@@ -65,8 +65,11 @@ export function getCertaintyRankMap(config: AppConfig): Map<string, number> {
 }
 
 export function getCertaintyByRank(rank: number, config: AppConfig): string {
-  const found = config.taxonomy.certainty_levels.find((lvl) => lvl.rank === rank);
-  return found?.id ?? config.taxonomy.certainty_levels[config.taxonomy.certainty_levels.length - 1]?.id ?? "to_confirm";
+  const levels = config.taxonomy.certainty_levels;
+  const found = levels.find((lvl) => lvl.rank === rank);
+  if (found) return found.id;
+  const lowest = [...levels].sort((a, b) => a.rank - b.rank)[0];
+  return lowest?.id ?? "";
 }
 
 function compareContentChronological(a: Content, b: Content): number {

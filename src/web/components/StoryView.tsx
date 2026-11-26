@@ -2,9 +2,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ExternalLink, Share2 } from "lucide-react";
 import { getCountryName, pickLocalizedText } from "../../core/iso";
 import { t } from "../i18n";
-import type { AppConfig, ExportedTrendPayload, RouteState } from "../types";
+import type {
+  AppConfig,
+  ArchiveIndexPayload,
+  ExportedTrendPayload,
+  RouteState,
+} from "../types";
 import { ConflictComparator } from "./ConflictComparator";
-import { CypherExplorer } from "./CypherExplorer";
+import { CypherExplorer, type StoryPresetKey } from "./CypherExplorer";
 import { GeoDiffusionMap } from "./GeoDiffusionMap";
 import { MediaFacade } from "./MediaFacade";
 import { PropagationGraph } from "./PropagationGraph";
@@ -14,6 +19,7 @@ interface StoryViewProps {
   trendId: string;
   lang: string;
   config: AppConfig;
+  indexData: ArchiveIndexPayload;
   strings: Record<string, string>;
   onNavigate: (next: RouteState) => void;
 }
@@ -24,6 +30,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
   trendId,
   lang,
   config,
+  indexData,
   strings,
   onNavigate,
 }) => {
@@ -33,6 +40,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
   const [activeTab, setActiveTab] = useState<VisualizationTab>("timeline");
   const [activeCountry, setActiveCountry] = useState<string | null>(null);
   const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
+  const [syncedRule, setSyncedRule] = useState<StoryPresetKey | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
@@ -41,6 +49,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
     setNotFound(false);
     setActiveCountry(null);
     setSelectedStepId(null);
+    setSyncedRule(null);
 
     fetch(`/data/${encodeURIComponent(trendId)}.json`)
       .then((res) => {
@@ -71,7 +80,12 @@ export const StoryView: React.FC<StoryViewProps> = ({
     if (!trend) return;
     const title = pickLocalizedText(trend.names, lang, config.default_locale);
     const summary = pickLocalizedText(trend.summary, lang, config.default_locale);
-    const appName = strings["app.name"] || "First Seen";
+    const appName = t(strings, "app.name");
+    const interpretation = t(
+      strings,
+      "policy.interpretation",
+      trend.meta.interpretation
+    );
     document.title = `${title} — ${appName}`;
     const pageUrl = `${window.location.origin}/${lang}/trend/${trend.id}/`;
 
@@ -96,10 +110,10 @@ export const StoryView: React.FC<StoryViewProps> = ({
             lang,
             config.default_locale
           ),
-          author: { "@type": "Organization", name: "First Seen" },
+          author: { "@type": "Organization", name: appName },
           reviewRating: {
             "@type": "Rating",
-            alternateName: `${claim.certainty} (${trend.meta.interpretation})`,
+            alternateName: `${claim.certainty} (${interpretation})`,
           },
         })),
       ],
@@ -115,7 +129,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
       document.head.appendChild(script);
     }
     script.textContent = JSON.stringify(jsonLd);
-  }, [trend, lang, config.default_locale]);
+  }, [trend, lang, config.default_locale, strings]);
 
   const countries = useMemo(() => {
     if (!trend) return [];
@@ -131,6 +145,22 @@ export const StoryView: React.FC<StoryViewProps> = ({
     if (!activeConfidence) return new Set<string>();
     return new Set(activeConfidence.chain);
   }, [activeConfidence]);
+
+  const trendTitleById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const entry of indexData.trends) {
+      map.set(
+        entry.id,
+        pickLocalizedText(entry.names, lang, config.default_locale)
+      );
+    }
+    return map;
+  }, [indexData.trends, lang, config.default_locale]);
+
+  const handleSelectCountry = (code: string | null) => {
+    setActiveCountry(code);
+    setSyncedRule(code ? "path_to_country" : "first_seen");
+  };
 
   if (loading) {
     return (
@@ -217,7 +247,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
           <button
             type="button"
             onClick={() => setShareOpen(true)}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:bg-lapis hover:border-lapis"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:border-lapis hover:bg-lapis"
           >
             <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(strings, "story.share")}</span>
@@ -236,7 +266,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
           </h2>
 
           <div className="mt-3 grid gap-6 border border-hairline bg-white p-6 lg:grid-cols-12">
-            <div className="space-y-3 lg:col-span-6">
+            <div className="min-w-0 space-y-3 lg:col-span-6">
               <p className="font-mono-tabular text-xs text-ink-muted">
                 {firstStep.published}
                 {firstStep.country
@@ -283,14 +313,16 @@ export const StoryView: React.FC<StoryViewProps> = ({
               </div>
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="min-w-0 lg:col-span-6">
               <MediaFacade
                 title={pickLocalizedText(
                   firstStep.title,
                   lang,
                   config.default_locale
                 )}
+                platformId={firstStep.platform}
                 platformName={platformNameFor(firstStep.platform)}
+                platforms={config.platforms}
                 url={firstStep.url}
                 availability={firstStep.availability}
                 archiveUrl={firstStep.archive_url}
@@ -347,7 +379,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() => setActiveCountry(null)}
+                onClick={() => handleSelectCountry(null)}
                 aria-pressed={activeCountry === null}
                 className={`cursor-pointer border px-2.5 py-1 transition-colors ${
                   activeCountry === null
@@ -362,7 +394,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
                   key={code}
                   type="button"
                   onClick={() =>
-                    setActiveCountry(activeCountry === code ? null : code)
+                    handleSelectCountry(activeCountry === code ? null : code)
                   }
                   aria-pressed={activeCountry === code}
                   className={`cursor-pointer border px-2.5 py-1 transition-colors ${
@@ -381,13 +413,17 @@ export const StoryView: React.FC<StoryViewProps> = ({
                 <span className="text-ink-muted">
                   {t(strings, "story.lineage_confidence")}:{" "}
                 </span>
-                <span className="font-semibold text-lapis">
+                <button
+                  type="button"
+                  onClick={() => setSyncedRule("lineage_confidence")}
+                  className="cursor-pointer font-semibold text-lapis underline-offset-4 hover:underline"
+                >
                   {t(
                     strings,
                     `certainty.${activeConfidence.weakest_certainty}`,
                     activeConfidence.weakest_certainty
                   )}
-                </span>
+                </button>
                 <span> · </span>
                 <span className="text-ink-muted">
                   {activeConfidence.available_or_archived}/
@@ -418,11 +454,11 @@ export const StoryView: React.FC<StoryViewProps> = ({
               lang={lang}
               strings={strings}
               activeCountry={activeCountry}
-              onSelectCountry={(code) => setActiveCountry(code)}
+              onSelectCountry={handleSelectCountry}
             />
           )}
 
-          {/* Chronological Steps (always visible on timeline tab, and focused step shown beneath graph/map) */}
+          {/* Chronological Steps */}
           <div className="divide-y divide-hairline border border-hairline bg-white">
             {trend.journey
               .filter((step) => {
@@ -465,7 +501,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
                       isHighlighted ? "bg-stone-warm/40" : ""
                     }`}
                   >
-                    <div className="lg:col-span-7">
+                    <div className="min-w-0 lg:col-span-7">
                       <p className="font-mono-tabular text-xs text-ink-muted">
                         <span className="font-semibold text-ink">
                           {step.id.toUpperCase()}
@@ -528,10 +564,12 @@ export const StoryView: React.FC<StoryViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="lg:col-span-5">
+                    <div className="min-w-0 lg:col-span-5">
                       <MediaFacade
                         title={stepTitle}
+                        platformId={step.platform}
                         platformName={platformNameFor(step.platform)}
+                        platforms={config.platforms}
                         url={step.url}
                         availability={step.availability}
                         archiveUrl={step.archive_url}
@@ -547,7 +585,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
       </section>
 
       {/* Two Versions Exist */}
-      <div className="mt-12">
+      <div className="mt-12" onClick={() => setSyncedRule("conflicting_claims")}>
         <ConflictComparator
           trend={trend}
           lang={lang}
@@ -561,9 +599,18 @@ export const StoryView: React.FC<StoryViewProps> = ({
         <section className="mt-12 grid gap-6 border-t border-hairline pt-8 md:grid-cols-2">
           {trend.bridges.length > 0 && (
             <div className="border border-hairline bg-white p-5">
-              <h3 className="font-display text-lg font-semibold text-ink">
-                {t(strings, "story.bridges")}
-              </h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-lg font-semibold text-ink">
+                  {t(strings, "story.bridges")}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setSyncedRule("platform_bridges")}
+                  className="cursor-pointer font-mono-tabular text-xs text-lapis underline-offset-4 hover:underline"
+                >
+                  openCypher
+                </button>
+              </div>
               <ul className="mt-3 space-y-2 font-mono-tabular text-xs text-ink-muted">
                 {trend.bridges.map((b) => (
                   <li
@@ -573,7 +620,8 @@ export const StoryView: React.FC<StoryViewProps> = ({
                     <span className="font-semibold text-ink">
                       {b.from_id.toUpperCase()} → {b.to_id.toUpperCase()}
                     </span>{" "}
-                    · {b.from_country || "—"} → {b.to_country || "—"} ·{" "}
+                    · {b.from_country ? getCountryName(b.from_country, lang) : "—"} →{" "}
+                    {b.to_country ? getCountryName(b.to_country, lang) : "—"} ·{" "}
                     {platformNameFor(b.from_platform)} →{" "}
                     {platformNameFor(b.to_platform)} · {b.published}
                   </li>
@@ -584,9 +632,18 @@ export const StoryView: React.FC<StoryViewProps> = ({
 
           {trend.related.length > 0 && (
             <div className="border border-hairline bg-white p-5">
-              <h3 className="font-display text-lg font-semibold text-ink">
-                {t(strings, "story.related")}
-              </h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-lg font-semibold text-ink">
+                  {t(strings, "story.related")}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setSyncedRule("related_trends")}
+                  className="cursor-pointer font-mono-tabular text-xs text-lapis underline-offset-4 hover:underline"
+                >
+                  openCypher
+                </button>
+              </div>
               <ul className="mt-3 space-y-2 text-xs text-ink-muted">
                 {trend.related.map((rel) => (
                   <li key={rel.trend_id}>
@@ -602,10 +659,17 @@ export const StoryView: React.FC<StoryViewProps> = ({
                       }}
                       className="font-semibold text-lapis underline underline-offset-4"
                     >
-                      {rel.trend_id}
+                      {trendTitleById.get(rel.trend_id) ?? rel.trend_id}
                     </a>{" "}
                     <span className="font-mono-tabular">
-                      ({rel.reasons.map((r) => `${r.kind}:${r.value}`).join(", ")})
+                      (
+                      {rel.reasons
+                        .map(
+                          (r) =>
+                            `${t(strings, `related.reason_${r.kind}`, r.kind)}: ${r.value}`
+                        )
+                        .join(", ")}
+                      )
                     </span>
                   </li>
                 ))}
@@ -615,11 +679,13 @@ export const StoryView: React.FC<StoryViewProps> = ({
         </section>
       )}
 
-      {/* Under the hood: Browser Relate WASM Cypher Explorer */}
+      {/* Relate openCypher Inspector (Synchronized with Story) */}
       <div className="mt-12">
         <CypherExplorer
           trendId={trend.id}
+          activeCountry={activeCountry}
           firstCountry={trend.first_seen?.country ?? null}
+          syncedRule={syncedRule}
           strings={strings}
         />
       </div>

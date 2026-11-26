@@ -2,16 +2,12 @@ import type { AppConfig } from "../schema/config.schema";
 import type { Trend } from "../schema/trend.schema";
 import { pickLocalizedText } from "./iso";
 import { normalizeUrl } from "./normalize";
-import {
-  conflictingClaimsRef,
-  firstSeenRef,
-  lineageConfidenceRef,
-  platformBridgesRef,
-  relatedTrendsRef,
-  type ConflictingClaimResult,
-  type LineageConfidenceResult,
-  type PlatformBridgeResult,
-  type RelatedTrendResult,
+import type {
+  ConflictingClaimResult,
+  GraphBackend,
+  LineageConfidenceResult,
+  PlatformBridgeResult,
+  RelatedTrendResult,
 } from "./reference";
 
 export interface ExportedTrendPayload {
@@ -115,8 +111,8 @@ export function computeLastVerified(trend: Trend): string {
 
 export function buildTrendJson(
   trend: Trend,
-  allTrends: Trend[],
-  config: AppConfig
+  config: AppConfig,
+  backend: GraphBackend
 ): ExportedTrendPayload {
   const creatorDisplayMap = new Map(trend.creators.map((c) => [c.id, c.display]));
   const sortedContents = [...trend.contents].sort((a, b) =>
@@ -127,7 +123,7 @@ export function buildTrendJson(
       : a.id.localeCompare(b.id)
   );
 
-  const first = firstSeenRef(trend);
+  const first = backend.firstSeen(trend.id);
   const firstContent = first
     ? sortedContents.find((c) => c.id === first.id) ?? null
     : null;
@@ -142,7 +138,7 @@ export function buildTrendJson(
 
   const confidenceByCountry: Record<string, LineageConfidenceResult> = {};
   for (const country of countries) {
-    const conf = lineageConfidenceRef(trend, country, config);
+    const conf = backend.lineageConfidence(trend.id, country);
     if (conf) {
       confidenceByCountry[country] = conf;
     }
@@ -191,12 +187,12 @@ export function buildTrendJson(
       certainty: content.certainty,
       sources: content.sources,
     })),
-    conflicts: conflictingClaimsRef(trend),
-    bridges: platformBridgesRef(trend),
+    conflicts: backend.conflictingClaims(trend.id),
+    bridges: backend.platformBridges(trend.id),
     confidence_by_country: confidenceByCountry,
-    related: relatedTrendsRef(trend, allTrends),
+    related: backend.relatedTrends(trend.id),
     meta: {
-      schema_version: "2.0.0",
+      schema_version: config.schema_version,
       license: config.license,
       interpretation: config.interpretation,
       last_verified: computeLastVerified(trend),
@@ -207,7 +203,8 @@ export function buildTrendJson(
 export function buildIndex(
   trends: Trend[],
   locales: string[],
-  config: AppConfig
+  config: AppConfig,
+  backend: GraphBackend
 ): ArchiveIndexPayload {
   const urls: Record<string, string> = {};
   const entries: IndexEntry[] = [];
@@ -215,7 +212,7 @@ export function buildIndex(
   const sortedTrends = [...trends].sort((a, b) => a.id.localeCompare(b.id));
 
   for (const trend of sortedTrends) {
-    const first = firstSeenRef(trend);
+    const first = backend.firstSeen(trend.id);
     const firstContent = first
       ? trend.contents.find((c) => c.id === first.id)
       : undefined;
@@ -266,13 +263,13 @@ export function buildIndex(
       first_date: firstContent?.published ?? null,
       countries_count: countries.length,
       steps_count: trend.contents.length,
-      has_conflict: conflictingClaimsRef(trend).length > 0 || trend.claims.length > 0,
+      has_conflict: backend.conflictingClaims(trend.id).length > 0 || trend.claims.length > 0,
       thumbnail_url: thumbnailUrl,
     });
   }
 
   return {
-    schema_version: "2.0.0",
+    schema_version: config.schema_version,
     default_locale: config.default_locale,
     locales: [...locales].sort(),
     interpretation: config.interpretation,
@@ -286,14 +283,24 @@ export function buildClaimReviewJsonLd(
   trend: Trend,
   lang: string,
   config: AppConfig,
-  siteUrl: string
+  siteUrl: string,
+  options?: { appName?: string; interpretation?: string; firstSeenId?: string | null }
 ): Record<string, unknown> {
   const base = siteUrl.replace(/\/+$/, "");
   const pageUrl = `${base}/${lang}/trend/${trend.id}/`;
   const name = pickLocalizedText(trend.names, lang, config.default_locale);
   const description = pickLocalizedText(trend.summary, lang, config.default_locale);
-  const first = firstSeenRef(trend);
-  const firstContent = first ? trend.contents.find((c) => c.id === first.id) : undefined;
+  const appName = options?.appName ?? "First Seen";
+  const interpretation = options?.interpretation ?? config.interpretation;
+  const firstContent = options?.firstSeenId
+    ? trend.contents.find((c) => c.id === options.firstSeenId)
+    : [...trend.contents].sort((a, b) =>
+        a.published !== b.published
+          ? a.published < b.published
+            ? -1
+            : 1
+          : a.id.localeCompare(b.id)
+      )[0];
 
   const claimReviews = trend.claims.map((claim) => {
     const claimAuthor =
@@ -304,7 +311,7 @@ export function buildClaimReviewJsonLd(
       claimReviewed: pickLocalizedText(claim.text, lang, config.default_locale),
       author: {
         "@type": "Organization",
-        name: "First Seen",
+        name: appName,
       },
       itemReviewed: {
         "@type": "Claim",
@@ -316,7 +323,7 @@ export function buildClaimReviewJsonLd(
       },
       reviewRating: {
         "@type": "Rating",
-        alternateName: `${claim.certainty} (${config.interpretation})`,
+        alternateName: `${claim.certainty} (${interpretation})`,
       },
     };
   });
@@ -360,6 +367,8 @@ export function buildLlmsTxt(
     "",
     "## Machine-Readable Endpoints",
     `- Archive index JSON: ${base}/data/index.json`,
+    `- Relate Cypher seed statements: ${base}/data/cypher-seed.json`,
+    `- Canonical Cypher rules manifest: ${base}/data/rules.json`,
     `- Canonical URL lookup map is included in index.json under \`urls\`.`,
     "",
     "## Documented Trends",
@@ -384,6 +393,7 @@ export function buildSitemapXml(
 
   for (const lang of locales) {
     urls.push(`${base}/${lang}/`);
+    urls.push(`${base}/${lang}/graph/`);
     urls.push(`${base}/${lang}/contribute/`);
     for (const trend of trends) {
       urls.push(`${base}/${lang}/trend/${trend.id}/`);
@@ -393,6 +403,7 @@ export function buildSitemapXml(
     urls.push(`${base}/data/${trend.id}.json`);
   }
   urls.push(`${base}/data/index.json`);
+  urls.push(`${base}/data/rules.json`);
   urls.push(`${base}/llms.txt`);
 
   const entries = urls

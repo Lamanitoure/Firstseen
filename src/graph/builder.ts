@@ -245,3 +245,40 @@ export function populateRelateDb(
   const statements = buildSeedStatements(trends, config);
   executeStatements(db, statements);
 }
+
+function formatCypherLiteral(value: unknown): string {
+  if (value === null || value === undefined) return "null";
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  return JSON.stringify(String(value));
+}
+
+/**
+ * Render a deterministic, parameter-free openCypher seed script suitable for
+ * inspecting the full First Seen graph or recreating graph/firstseen.rl via Relate CLI.
+ */
+export function buildDeterministicCypherScript(
+  trends: Trend[],
+  config: AppConfig
+): string {
+  const statements = buildSeedStatements(trends, config);
+  const lines: string[] = [
+    "// First Seen — Deterministic Relate openCypher Graph Seed",
+    `// Schema version: ${config.schema_version} | Trends: ${trends.length}`,
+    "",
+  ];
+
+  for (const stmt of statements) {
+    let rendered = stmt.query;
+    if (stmt.params) {
+      const entries = Object.entries(stmt.params).sort(
+        (a, b) => b[0].length - a[0].length
+      );
+      for (const [key, val] of entries) {
+        rendered = rendered.replaceAll(`$${key}`, formatCypherLiteral(val));
+      }
+    }
+    lines.push(`${rendered};`);
+  }
+
+  return `${lines.join("\n")}\n`;
+}

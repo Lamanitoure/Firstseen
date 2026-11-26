@@ -148,9 +148,10 @@ export function findOrigin(
   trends: Trend[],
   backend: GraphBackend,
   config: AppConfig,
-  options?: { lang?: string; siteUrl?: string }
+  options?: { lang?: string; siteUrl?: string; interpretation?: string }
 ): FindOriginAnswer {
   const lang = options?.lang ?? config.default_locale;
+  const interpretation = options?.interpretation ?? config.interpretation;
   const trend = findTrend(query, trends, config);
 
   if (!trend) {
@@ -165,7 +166,7 @@ export function findOrigin(
       last_verified: null,
       license: config.license,
       permalink: null,
-      interpretation: config.interpretation,
+      interpretation,
     };
   }
 
@@ -190,7 +191,7 @@ export function findOrigin(
       last_verified: computeLastVerified(trend),
       license: config.license,
       permalink: buildPermalink(options?.siteUrl, lang, trend.id),
-      interpretation: config.interpretation,
+      interpretation,
     };
   }
 
@@ -225,7 +226,7 @@ export function findOrigin(
     last_verified: computeLastVerified(trend),
     license: config.license,
     permalink: buildPermalink(options?.siteUrl, lang, trend.id),
-    interpretation: config.interpretation,
+    interpretation,
   };
 }
 
@@ -235,9 +236,10 @@ export function pathBetween(
   trends: Trend[],
   backend: GraphBackend,
   config: AppConfig,
-  options?: { lang?: string; siteUrl?: string }
+  options?: { lang?: string; siteUrl?: string; interpretation?: string }
 ): PathBetweenAnswer {
   const lang = options?.lang ?? config.default_locale;
+  const interpretation = options?.interpretation ?? config.interpretation;
   const normalizedCountry = country.trim().toUpperCase();
   const trend = findTrend(query, trends, config);
 
@@ -254,7 +256,7 @@ export function pathBetween(
       last_verified: null,
       license: config.license,
       permalink: null,
-      interpretation: config.interpretation,
+      interpretation,
     };
   }
 
@@ -279,7 +281,7 @@ export function pathBetween(
       last_verified: computeLastVerified(trend),
       license: config.license,
       permalink,
-      interpretation: config.interpretation,
+      interpretation,
     };
   }
 
@@ -323,7 +325,7 @@ export function pathBetween(
     last_verified: computeLastVerified(trend),
     license: config.license,
     permalink,
-    interpretation: config.interpretation,
+    interpretation,
   };
 }
 
@@ -331,8 +333,10 @@ export function relatedTrendsAnswer(
   trendId: string,
   trends: Trend[],
   backend: GraphBackend,
-  config: AppConfig
+  config: AppConfig,
+  options?: { interpretation?: string }
 ): RelatedTrendsAnswer {
+  const interpretation = options?.interpretation ?? config.interpretation;
   const trend = findTrend(trendId, trends, config);
   if (!trend) {
     return {
@@ -340,7 +344,7 @@ export function relatedTrendsAnswer(
       trend_id: trendId,
       related: [],
       license: config.license,
-      interpretation: config.interpretation,
+      interpretation,
     };
   }
 
@@ -349,6 +353,6 @@ export function relatedTrendsAnswer(
     trend_id: trend.id,
     related: backend.relatedTrends(trend.id),
     license: config.license,
-    interpretation: config.interpretation,
+    interpretation,
   };
 }

@@ -7,6 +7,7 @@ export interface ValidationIssue {
   code: string;
   path: string;
   message: string;
+  params?: Record<string, string | number>;
   file?: string;
 }
 
@@ -38,6 +39,22 @@ function mapZodPathToCode(pathParts: PropertyKey[]): string {
   if (joined.includes("certainty")) return "V10";
   if (joined.startsWith("claims")) return "V14";
   return "V01";
+}
+
+function getValueAtPath(root: unknown, pathParts: PropertyKey[]): string {
+  let current: unknown = root;
+  for (const part of pathParts) {
+    if (current && typeof current === "object") {
+      current = (current as Record<PropertyKey, unknown>)[part];
+    } else {
+      return "";
+    }
+  }
+  if (current === null || current === undefined) return "";
+  if (typeof current === "string" || typeof current === "number" || typeof current === "boolean") {
+    return String(current);
+  }
+  return "";
 }
 
 function detectDerivationCycle(
@@ -89,8 +106,19 @@ export function validateTrendObject(
   fileName?: string
 ): ValidateTrendResult {
   const issues: ValidationIssue[] = [];
-  const push = (code: string, path: string, message: string) => {
-    issues.push({ code, path, message, ...(fileName ? { file: fileName } : {}) });
+  const push = (
+    code: string,
+    path: string,
+    message: string,
+    params?: Record<string, string | number>
+  ) => {
+    issues.push({
+      code,
+      path,
+      message,
+      ...(params ? { params } : {}),
+      ...(fileName ? { file: fileName } : {}),
+    });
   };
 
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
@@ -104,23 +132,52 @@ export function validateTrendObject(
     const defaultLocale = config.default_locale;
     const names = rawObj.names as Record<string, unknown> | undefined;
     if (names && typeof names === "object" && !String(names[defaultLocale] ?? "").trim()) {
-      push("V03", `names.${defaultLocale}`, `Missing required default locale "${defaultLocale}" in names`);
+      push(
+        "V03",
+        `names.${defaultLocale}`,
+        `Missing required default locale "${defaultLocale}" in names`,
+        { locale: defaultLocale, field: "names" }
+      );
     }
     const summary = rawObj.summary as Record<string, unknown> | undefined;
     if (summary && typeof summary === "object" && !String(summary[defaultLocale] ?? "").trim()) {
-      push("V03", `summary.${defaultLocale}`, `Missing required default locale "${defaultLocale}" in summary`);
+      push(
+        "V03",
+        `summary.${defaultLocale}`,
+        `Missing required default locale "${defaultLocale}" in summary`,
+        { locale: defaultLocale, field: "summary" }
+      );
     }
     if (Array.isArray(rawObj.contents)) {
       rawObj.contents.forEach((c, idx) => {
         const title = (c as Record<string, unknown> | null)?.title as Record<string, unknown> | undefined;
         if (title && typeof title === "object" && !String(title[defaultLocale] ?? "").trim()) {
-          push("V03", `contents[${idx}].title.${defaultLocale}`, `Missing required default locale "${defaultLocale}" in content title`);
+          push(
+            "V03",
+            `contents[${idx}].title.${defaultLocale}`,
+            `Missing required default locale "${defaultLocale}" in content title`,
+            { locale: defaultLocale, field: `contents[${idx}].title` }
+          );
         }
       });
     }
     for (const err of parsed.error.issues) {
+      const pathStr = err.path.map(String).join(".");
       const code = mapZodPathToCode(err.path);
-      push(code, err.path.map(String).join("."), err.message);
+      const rawVal = getValueAtPath(rawObj, err.path);
+      const displayVal = rawVal || pathStr || "empty";
+      const detail =
+        err.code === "too_small" || code === "V01"
+          ? pathStr || "record"
+          : err.message;
+      push(code, pathStr, err.message, {
+        detail,
+        path: pathStr,
+        value: displayVal,
+        target: displayVal,
+        locale: defaultLocale,
+        field: pathStr || "record",
+      });
     }
     return { valid: false, trend: null, issues };
   }
@@ -139,15 +196,30 @@ export function validateTrendObject(
 
   // V02: kind must exist in config
   if (!allowedKinds.has(trend.kind)) {
-    push("V02", "kind", `Unknown kind "${trend.kind}". Allowed: ${[...allowedKinds].join(", ")}`);
+    push(
+      "V02",
+      "kind",
+      `Unknown kind "${trend.kind}". Allowed: ${[...allowedKinds].join(", ")}`,
+      { value: trend.kind, allowed: [...allowedKinds].join(", ") }
+    );
   }
 
   // V03: default_locale text required in names and summary
   if (!trend.names[defaultLocale]?.trim()) {
-    push("V03", `names.${defaultLocale}`, `Missing required default locale "${defaultLocale}" in names`);
+    push(
+      "V03",
+      `names.${defaultLocale}`,
+      `Missing required default locale "${defaultLocale}" in names`,
+      { locale: defaultLocale, field: "names" }
+    );
   }
   if (!trend.summary[defaultLocale]?.trim()) {
-    push("V03", `summary.${defaultLocale}`, `Missing required default locale "${defaultLocale}" in summary`);
+    push(
+      "V03",
+      `summary.${defaultLocale}`,
+      `Missing required default locale "${defaultLocale}" in summary`,
+      { locale: defaultLocale, field: "summary" }
+    );
   }
 
   // V04: unique ids in creators, contents, claims
@@ -155,7 +227,10 @@ export function validateTrendObject(
   const creatorMap = new Map<string, (typeof trend.creators)[number]>();
   trend.creators.forEach((creator, idx) => {
     if (creatorIds.has(creator.id)) {
-      push("V04", `creators[${idx}].id`, `Duplicate creator id "${creator.id}"`);
+      push("V04", `creators[${idx}].id`, `Duplicate creator id "${creator.id}"`, {
+        id: creator.id,
+        entity: "creator",
+      });
     }
     creatorIds.add(creator.id);
     creatorMap.set(creator.id, creator);
@@ -165,7 +240,10 @@ export function validateTrendObject(
   const contentMap = new Map<string, (typeof trend.contents)[number]>();
   trend.contents.forEach((content, idx) => {
     if (contentIds.has(content.id)) {
-      push("V04", `contents[${idx}].id`, `Duplicate content id "${content.id}"`);
+      push("V04", `contents[${idx}].id`, `Duplicate content id "${content.id}"`, {
+        id: content.id,
+        entity: "content",
+      });
     }
     contentIds.add(content.id);
     contentMap.set(content.id, content);
@@ -174,7 +252,10 @@ export function validateTrendObject(
   const claimIds = new Set<string>();
   trend.claims.forEach((claim, idx) => {
     if (claimIds.has(claim.id)) {
-      push("V04", `claims[${idx}].id`, `Duplicate claim id "${claim.id}"`);
+      push("V04", `claims[${idx}].id`, `Duplicate claim id "${claim.id}"`, {
+        id: claim.id,
+        entity: "claim",
+      });
     }
     claimIds.add(claim.id);
   });
@@ -187,17 +268,26 @@ export function validateTrendObject(
 
     // V03: title default locale
     if (!content.title[defaultLocale]?.trim()) {
-      push("V03", `${base}.title.${defaultLocale}`, `Missing required default locale "${defaultLocale}" in content title`);
+      push(
+        "V03",
+        `${base}.title.${defaultLocale}`,
+        `Missing required default locale "${defaultLocale}" in content title`,
+        { locale: defaultLocale, field: `${base}.title` }
+      );
     }
 
     // V05: platform
     if (!allowedPlatforms.has(content.platform)) {
-      push("V05", `${base}.platform`, `Unknown platform "${content.platform}"`);
+      push("V05", `${base}.platform`, `Unknown platform "${content.platform}"`, {
+        value: content.platform,
+      });
     }
 
     // V06: creator ref
     if (!creatorIds.has(content.creator)) {
-      push("V06", `${base}.creator`, `Unknown creator "${content.creator}"`);
+      push("V06", `${base}.creator`, `Unknown creator "${content.creator}"`, {
+        value: content.creator,
+      });
     } else {
       const accountKey = `${content.platform}:${content.account.trim().toLowerCase()}`;
       if (!accountsByCreator.has(content.creator)) {
@@ -208,61 +298,110 @@ export function validateTrendObject(
 
     // V07: date precision
     if (!allowedPrecision.has(content.date_precision)) {
-      push("V07", `${base}.date_precision`, `Unknown date_precision "${content.date_precision}"`);
+      push(
+        "V07",
+        `${base}.date_precision`,
+        `Unknown date_precision "${content.date_precision}"`,
+        { value: content.date_precision }
+      );
     }
 
     // V08: ISO 3166-1 country & country_meaning
     if (content.country !== null && content.country !== undefined) {
       if (!isValidIsoCountry(content.country)) {
-        push("V08", `${base}.country`, `Invalid ISO 3166-1 alpha-2 country code "${content.country}"`);
+        push(
+          "V08",
+          `${base}.country`,
+          `Invalid ISO 3166-1 alpha-2 country code "${content.country}"`,
+          { value: content.country }
+        );
       }
       if (!content.country_meaning || !allowedCountryMeaning.has(content.country_meaning)) {
         push(
           "V08",
           `${base}.country_meaning`,
-          `country_meaning must be one of [${[...allowedCountryMeaning].join(", ")}] when country is set`
+          `country_meaning must be one of [${[...allowedCountryMeaning].join(", ")}] when country is set`,
+          { allowed: [...allowedCountryMeaning].join(", ") }
         );
       }
     }
 
     // V09: canonical URL sanity check
     if (!normalizeUrl(content.url, config.platforms)) {
-      push("V09", `${base}.url`, `Content URL "${content.url}" is not a valid canonicalizable URL`);
+      push(
+        "V09",
+        `${base}.url`,
+        `Content URL "${content.url}" is not a valid canonicalizable URL`,
+        { value: content.url }
+      );
     }
 
     // V10: certainty
     if (!allowedCertainty.has(content.certainty)) {
-      push("V10", `${base}.certainty`, `Unknown certainty "${content.certainty}"`);
+      push("V10", `${base}.certainty`, `Unknown certainty "${content.certainty}"`, {
+        value: content.certainty,
+      });
     }
 
     // V17: availability & source kinds
     if (!allowedAvailability.has(content.availability)) {
-      push("V17", `${base}.availability`, `Unknown availability status "${content.availability}"`);
+      push(
+        "V17",
+        `${base}.availability`,
+        `Unknown availability status "${content.availability}"`,
+        { value: content.availability }
+      );
     }
     content.sources.forEach((source, sIdx) => {
       if (source.kind && !allowedSourceKinds.has(source.kind)) {
-        push("V17", `${base}.sources[${sIdx}].kind`, `Unknown source kind "${source.kind}"`);
+        push(
+          "V17",
+          `${base}.sources[${sIdx}].kind`,
+          `Unknown source kind "${source.kind}"`,
+          { value: source.kind }
+        );
       }
     });
 
     // V11 & V12: derives_from edges
     content.derives_from.forEach((edge, eIdx) => {
       if (edge.id === content.id) {
-        push("V11", `${base}.derives_from[${eIdx}].id`, `Content "${content.id}" cannot derive from itself`);
+        push(
+          "V11",
+          `${base}.derives_from[${eIdx}].id`,
+          `Content "${content.id}" cannot derive from itself`,
+          { id: content.id, target: edge.id }
+        );
         return;
       }
       const parent = contentMap.get(edge.id);
       if (!parent) {
-        push("V11", `${base}.derives_from[${eIdx}].id`, `Unknown parent content "${edge.id}"`);
+        push(
+          "V11",
+          `${base}.derives_from[${eIdx}].id`,
+          `Unknown parent content "${edge.id}"`,
+          { id: content.id, target: edge.id }
+        );
       } else if (content.published < parent.published) {
         push(
           "V12",
           `${base}.published`,
-          `Derived content "${content.id}" (${content.published}) cannot precede parent "${parent.id}" (${parent.published})`
+          `Derived content "${content.id}" (${content.published}) cannot precede parent "${parent.id}" (${parent.published})`,
+          {
+            child: content.id,
+            childDate: content.published,
+            parent: parent.id,
+            parentDate: parent.published,
+          }
         );
       }
       if (!allowedDeriveTypes.has(edge.type)) {
-        push("V11", `${base}.derives_from[${eIdx}].type`, `Unknown derive_type "${edge.type}"`);
+        push(
+          "V11",
+          `${base}.derives_from[${eIdx}].type`,
+          `Unknown derive_type "${edge.type}"`,
+          { target: edge.type, value: edge.type }
+        );
       }
     });
   });
@@ -270,7 +409,9 @@ export function validateTrendObject(
   // V13: DAG cycle detection
   const cycle = detectDerivationCycle(trend.contents);
   if (cycle) {
-    push("V13", "contents", `Cycle detected in derives_from graph: ${cycle.join(" -> ")}`);
+    push("V13", "contents", `Cycle detected in derives_from graph: ${cycle.join(" -> ")}`, {
+      cycle: cycle.join(" -> "),
+    });
   }
 
   // V16: Multi-account creator requires identity_source
@@ -281,7 +422,8 @@ export function validateTrendObject(
         push(
           "V16",
           "creators",
-          `Creator "${creatorId}" links ${accounts.size} distinct accounts (${[...accounts].join(", ")}) and must provide a public identity_source HTTPS URL`
+          `Creator "${creatorId}" links ${accounts.size} distinct accounts (${[...accounts].join(", ")}) and must provide a public identity_source HTTPS URL`,
+          { creator: creatorId, count: accounts.size, accounts: [...accounts].join(", ") }
         );
       }
     }
@@ -291,17 +433,34 @@ export function validateTrendObject(
   trend.claims.forEach((claim, idx) => {
     const base = `claims[${idx}]`;
     if (!creatorIds.has(claim.by)) {
-      push("V06", `${base}.by`, `Claim references unknown creator "${claim.by}"`);
+      push("V06", `${base}.by`, `Claim references unknown creator "${claim.by}"`, {
+        value: claim.by,
+      });
     }
     if (!claim.text[defaultLocale]?.trim()) {
-      push("V03", `${base}.text.${defaultLocale}`, `Missing required default locale "${defaultLocale}" in claim text`);
+      push(
+        "V03",
+        `${base}.text.${defaultLocale}`,
+        `Missing required default locale "${defaultLocale}" in claim text`,
+        { locale: defaultLocale, field: `${base}.text` }
+      );
     }
     if (!allowedCertainty.has(claim.certainty)) {
-      push("V10", `${base}.certainty`, `Unknown certainty "${claim.certainty}" in claim`);
+      push(
+        "V10",
+        `${base}.certainty`,
+        `Unknown certainty "${claim.certainty}" in claim`,
+        { value: claim.certainty }
+      );
     }
     claim.sources.forEach((source, sIdx) => {
       if (source.kind && !allowedSourceKinds.has(source.kind)) {
-        push("V17", `${base}.sources[${sIdx}].kind`, `Unknown source kind "${source.kind}"`);
+        push(
+          "V17",
+          `${base}.sources[${sIdx}].kind`,
+          `Unknown source kind "${source.kind}"`,
+          { value: source.kind }
+        );
       }
     });
     claim.contradicted_by.forEach((targetId, tIdx) => {
@@ -309,7 +468,8 @@ export function validateTrendObject(
         push(
           "V14",
           `${base}.contradicted_by[${tIdx}]`,
-          `Claim references unknown contradicting content "${targetId}"`
+          `Claim references unknown contradicting content "${targetId}"`,
+          { target: targetId }
         );
       }
     });
@@ -343,11 +503,13 @@ export function validateTrendsCollection(
     if (!res.trend) continue;
 
     if (seenTrendIds.has(res.trend.id)) {
+      const existingFile = seenTrendIds.get(res.trend.id) ?? "";
       issues.push({
         code: "V04",
         path: "id",
         file: item.fileName,
-        message: `Duplicate trend id "${res.trend.id}" (already defined in ${seenTrendIds.get(res.trend.id)})`,
+        message: `Duplicate trend id "${res.trend.id}" (already defined in ${existingFile})`,
+        params: { id: res.trend.id, entity: "trend", existingFile },
       });
       continue;
     }
@@ -364,6 +526,7 @@ export function validateTrendsCollection(
           path: `contents.${content.id}.url`,
           file: item.fileName,
           message: `Canonical URL "${canonical}" already belongs to trend "${existing.trendId}" (${existing.fileName})`,
+          params: { url: canonical, trendId: existing.trendId, fileName: existing.fileName },
         });
       } else if (!existing) {
         seenUrls.set(canonical, {

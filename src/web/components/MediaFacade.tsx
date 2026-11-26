@@ -1,11 +1,15 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Archive, ExternalLink, Play } from "lucide-react";
+import { resolvePlatformEmbedUrl } from "../../core/normalize";
+import type { PlatformConfig } from "../../schema/config.schema";
 import type { Media } from "../../schema/trend.schema";
 import { t } from "../i18n";
 
 interface MediaFacadeProps {
   title: string;
+  platformId: string;
   platformName: string;
+  platforms: PlatformConfig[];
   url: string;
   availability: string;
   archiveUrl?: string;
@@ -15,7 +19,9 @@ interface MediaFacadeProps {
 
 export const MediaFacade: React.FC<MediaFacadeProps> = ({
   title,
+  platformId,
   platformName,
+  platforms,
   url,
   availability,
   archiveUrl,
@@ -29,13 +35,21 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
     `availability.${availability}`,
     availability
   );
+  const mediaTypeLabel = media?.type
+    ? t(strings, `media.type.${media.type}`, media.type)
+    : null;
   const isUnavailable =
     availability === "deleted" ||
     availability === "private" ||
     availability === "geo_blocked";
 
+  const resolvedEmbedUrl = useMemo(() => {
+    if (media?.embed_url) return media.embed_url;
+    return resolvePlatformEmbedUrl(url, platformId, platforms);
+  }, [media?.embed_url, url, platformId, platforms]);
+
   const canPlayInline =
-    Boolean(media?.embed_url || media?.video_url) && !isUnavailable;
+    Boolean(resolvedEmbedUrl || media?.video_url) && !isUnavailable;
 
   const durationFormatted =
     media?.duration_sec !== undefined
@@ -49,7 +63,7 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs text-ink-muted">
         <span>
           {platformName}
-          {media?.type ? ` · ${media.type}` : ""}
+          {mediaTypeLabel ? ` · ${mediaTypeLabel}` : ""}
           {durationFormatted ? ` · ${durationFormatted}` : ""}
         </span>
         <span className={isUnavailable ? "font-medium text-ochre" : "font-medium text-forest"}>
@@ -57,10 +71,10 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
         </span>
       </div>
 
-      {loaded && media?.embed_url ? (
+      {loaded && resolvedEmbedUrl ? (
         <div className="mt-3 aspect-video w-full overflow-hidden border border-hairline bg-ink">
           <iframe
-            src={media.embed_url}
+            src={resolvedEmbedUrl}
             title={title}
             className="h-full w-full"
             sandbox="allow-scripts allow-same-origin allow-presentation"
@@ -95,7 +109,7 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
               <button
                 type="button"
                 onClick={() => setLoaded(true)}
-                className="inline-flex cursor-pointer items-center gap-1.5 border border-ink bg-ink px-3 py-1.5 text-xs font-semibold text-paper transition-colors hover:bg-lapis hover:border-lapis"
+                className="inline-flex cursor-pointer items-center gap-1.5 border border-ink bg-ink px-3 py-1.5 text-xs font-semibold text-paper transition-colors hover:border-lapis hover:bg-lapis"
               >
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t(strings, "story.load_media")}</span>

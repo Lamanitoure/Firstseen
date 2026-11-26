@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { load as loadYaml } from "js-yaml";
+import type { AppConfig } from "../schema/config.schema";
 import type { Trend } from "../schema/trend.schema";
 import { DATA_DIR } from "./config";
+import { validateTrendsCollection } from "./validator";
 
 export const TRENDS_DIR = path.join(DATA_DIR, "trends");
 
@@ -55,10 +57,24 @@ export function loadRawTrendFiles(options?: {
   return results;
 }
 
-export function loadValidatedTrends(options?: {
-  trendsDir?: string;
-  includeFixtures?: boolean;
-}): Trend[] {
+export function loadValidatedTrends(
+  config: AppConfig,
+  options?: {
+    trendsDir?: string;
+    includeFixtures?: boolean;
+  }
+): Trend[] {
   const rawFiles = loadRawTrendFiles(options);
-  return rawFiles.map((item) => item.data as Trend);
+  const res = validateTrendsCollection(
+    rawFiles.map((f) => ({ fileName: f.fileName, data: f.data })),
+    config
+  );
+  if (!res.valid) {
+    throw new Error(
+      `Invalid trend data:\n${res.issues
+        .map((i) => `[${i.code}] ${i.file ?? ""}:${i.path} ${i.message}`)
+        .join("\n")}`
+    );
+  }
+  return res.trends;
 }

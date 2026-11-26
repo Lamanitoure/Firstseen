@@ -3,12 +3,19 @@ import fs from "node:fs";
 import path from "node:path";
 import { createServer as createViteServer } from "vite";
 import { buildSiteArtifacts, DIST_CLIENT_DIR, SITE_DIR } from "./src/cli/build";
+import { NOOP_VITE_CLIENT_MODULE } from "./src/cli/vite-noop";
 import {
   findOrigin,
   pathBetween,
   relatedTrendsAnswer,
 } from "./src/core/answers";
-import { discoverLocales, loadConfig, ROOT } from "./src/core/config";
+import {
+  discoverLocales,
+  loadConfig,
+  loadLocale,
+  negotiateLocale,
+  ROOT,
+} from "./src/core/config";
 import { loadRawTrendFiles } from "./src/core/loader";
 import { validateTrendsCollection } from "./src/core/validator";
 import { RelateBackend } from "./src/graph/queries";
@@ -37,11 +44,22 @@ async function startServer(): Promise<void> {
   const trends = validated.trends;
   const backend = RelateBackend.fromTrends(trends, config);
 
-  // Ensure /data/*.json, llms.txt, sitemap.xml, robots.txt, and cypher-seed.json are fresh
+  const resolveLang = (raw: unknown): string => {
+    const candidate = typeof raw === "string" ? raw.trim() : "";
+    return locales.includes(candidate) ? candidate : config.default_locale;
+  };
+
+  const resolveInterpretation = (lang: string): string => {
+    const strings = loadLocale(lang, config.default_locale);
+    return strings["policy.interpretation"] ?? config.interpretation;
+  };
+
+  // Ensure /data/*.json, rules.json, cypher-seed.json, llms.txt, sitemap.xml, and robots.txt are fresh
   buildSiteArtifacts({
     includeFixtures,
     siteUrl,
     copyClientAssets: isProd,
+    writeGraphSeed: false,
   });
 
   const app = express();
@@ -56,29 +74,38 @@ async function startServer(): Promise<void> {
 
   app.get("/api/find-origin", (req, res) => {
     const q = typeof req.query.q === "string" ? req.query.q : "";
-    const lang =
-      typeof req.query.lang === "string"
-        ? req.query.lang
-        : config.default_locale;
-    res.json(findOrigin(q, trends, backend, config, { lang, siteUrl }));
+    const lang = resolveLang(req.query.lang);
+    res.json(
+      findOrigin(q, trends, backend, config, {
+        lang,
+        siteUrl,
+        interpretation: resolveInterpretation(lang),
+      })
+    );
   });
 
   app.get("/api/path-between", (req, res) => {
     const q = typeof req.query.q === "string" ? req.query.q : "";
     const country =
       typeof req.query.country === "string" ? req.query.country : "";
-    const lang =
-      typeof req.query.lang === "string"
-        ? req.query.lang
-        : config.default_locale;
+    const lang = resolveLang(req.query.lang);
     res.json(
-      pathBetween(q, country, trends, backend, config, { lang, siteUrl })
+      pathBetween(q, country, trends, backend, config, {
+        lang,
+        siteUrl,
+        interpretation: resolveInterpretation(lang),
+      })
     );
   });
 
   app.get("/api/related", (req, res) => {
     const trend = typeof req.query.trend === "string" ? req.query.trend : "";
-    res.json(relatedTrendsAnswer(trend, trends, backend, config));
+    const lang = resolveLang(req.query.lang);
+    res.json(
+      relatedTrendsAnswer(trend, trends, backend, config, {
+        interpretation: resolveInterpretation(lang),
+      })
+    );
   });
 
   // Machine-readable & static AI endpoints in both dev and prod
@@ -93,79 +120,18 @@ async function startServer(): Promise<void> {
     res.type("text/plain").sendFile(path.join(SITE_DIR, "robots.txt"));
   });
 
-  app.get("/", (_req, res) => {
-    res.redirect(302, `/${config.default_locale}/`);
+  app.get("/", (req, res) => {
+    const targetLang = negotiateLocale(
+      req.headers["accept-language"],
+      locales,
+      config.default_locale
+    );
+    res.redirect(302, `/${targetLang}/`);
   });
 
   if (!isProd) {
-    const noopClientModule = `
-const sheetsMap = new Map();
-const linkSheetsMap = new Map();
-if ("document" in globalThis) {
-  document.querySelectorAll("style[data-vite-dev-id]").forEach((el) => {
-    sheetsMap.set(el.getAttribute("data-vite-dev-id"), el);
-  });
-  document.querySelectorAll('link[rel="stylesheet"][data-vite-dev-id]').forEach((el) => {
-    linkSheetsMap.set(el.getAttribute("data-vite-dev-id"), el);
-  });
-}
-let lastInsertedStyle;
-export function updateStyle(id, content) {
-  if (linkSheetsMap.has(id)) return;
-  let style = sheetsMap.get(id);
-  if (!style) {
-    style = document.createElement("style");
-    style.setAttribute("type", "text/css");
-    style.setAttribute("data-vite-dev-id", id);
-    style.textContent = content;
-    if (!lastInsertedStyle) {
-      document.head.appendChild(style);
-      setTimeout(() => { lastInsertedStyle = undefined; }, 0);
-    } else {
-      lastInsertedStyle.insertAdjacentElement("afterend", style);
-    }
-    lastInsertedStyle = style;
-  } else if (style.textContent !== content) {
-    style.textContent = content;
-  }
-  sheetsMap.set(id, style);
-}
-export function removeStyle(id) {
-  if (linkSheetsMap.has(id)) {
-    document.querySelectorAll('link[rel="stylesheet"][data-vite-dev-id="' + CSS.escape(id) + '"]').forEach((el) => el.remove());
-    linkSheetsMap.delete(id);
-  }
-  const style = sheetsMap.get(id);
-  if (style) {
-    document.head.removeChild(style);
-    sheetsMap.delete(id);
-  }
-}
-export function createHotContext() {
-  const noop = () => {};
-  return {
-    data: {},
-    accept: noop,
-    acceptExports: noop,
-    dispose: noop,
-    prune: noop,
-    decline: noop,
-    invalidate: noop,
-    on: noop,
-    off: noop,
-    send: noop,
-  };
-}
-export function injectQuery(url, queryToInject) {
-  if (url[0] !== "." && url[0] !== "/") return url;
-  const pathname = url.replace(/[?#].*$/, "");
-  const { search, hash } = new URL(url, "http://vite.dev");
-  return pathname + "?" + queryToInject + (search ? "&" + search.slice(1) : "") + (hash || "");
-}
-export class ErrorOverlay extends HTMLElement {}
-`;
     app.get("/@vite/client", (_req, res) => {
-      res.type("application/javascript").send(noopClientModule);
+      res.type("application/javascript").send(NOOP_VITE_CLIENT_MODULE);
     });
     const vite = await createViteServer({
       root: ROOT,

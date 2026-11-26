@@ -1,4 +1,5 @@
 import React from "react";
+import { formatLanguageLabel } from "../../core/iso";
 import { t } from "../i18n";
 import type { RouteState } from "../types";
 
@@ -31,13 +32,13 @@ export const TopBar: React.FC<TopBarProps> = ({
           }}
           className="shrink-0 whitespace-nowrap font-display text-lg font-semibold tracking-tight text-ink transition-colors hover:text-lapis focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:text-xl"
         >
-          {t(strings, "app.name", "First Seen")}
+          {t(strings, "app.name")}
         </a>
 
         {/* Zone 2: Navigation & Auto-discovered Language Switcher */}
         <nav
-          aria-label="Primary"
-          className="flex items-center gap-3 text-xs font-medium text-ink-muted sm:gap-5 sm:text-sm"
+          aria-label={t(strings, "nav.aria_label")}
+          className="flex min-w-0 items-center gap-3 text-xs font-medium text-ink-muted sm:gap-5 sm:text-sm"
         >
           <a
             href={`/${lang}/`}
@@ -45,11 +46,23 @@ export const TopBar: React.FC<TopBarProps> = ({
               e.preventDefault();
               onNavigate({ view: "home", lang });
             }}
-            className={`whitespace-nowrap transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis ${
+            className={`shrink-0 whitespace-nowrap transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis ${
               route.view === "home" ? "text-ink underline underline-offset-4" : ""
             }`}
           >
             {t(strings, "nav.archive")}
+          </a>
+          <a
+            href={`/${lang}/graph/`}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate({ view: "graph", lang });
+            }}
+            className={`shrink-0 whitespace-nowrap transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis ${
+              route.view === "graph" ? "text-ink underline underline-offset-4" : ""
+            }`}
+          >
+            {t(strings, "nav.graph")}
           </a>
           <a
             href={`/${lang}/contribute/`}
@@ -57,7 +70,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               e.preventDefault();
               onNavigate({ view: "contribute", lang });
             }}
-            className={`whitespace-nowrap transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis ${
+            className={`shrink-0 whitespace-nowrap transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis ${
               route.view === "contribute" ? "text-ink underline underline-offset-4" : ""
             }`}
           >
@@ -69,23 +82,28 @@ export const TopBar: React.FC<TopBarProps> = ({
             role="group"
             aria-label={t(strings, "lang.switch_label")}
           >
-            {locales.map((code, idx) => (
-              <React.Fragment key={code}>
-                {idx > 0 && <span className="text-hairline select-none">/</span>}
-                <button
-                  type="button"
-                  onClick={() => onSwitchLanguage(code)}
-                  aria-pressed={code === lang}
-                  className={`cursor-pointer px-1.5 py-0.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis ${
-                    code === lang
-                      ? "font-semibold text-lapis underline underline-offset-4"
-                      : "text-ink-muted hover:text-ink"
-                  }`}
-                >
-                  {code}
-                </button>
-              </React.Fragment>
-            ))}
+            {locales.map((code, idx) => {
+              const accessibleName = formatLanguageLabel(code, lang);
+              return (
+                <React.Fragment key={code}>
+                  {idx > 0 && <span className="text-hairline select-none">/</span>}
+                  <button
+                    type="button"
+                    onClick={() => onSwitchLanguage(code)}
+                    aria-pressed={code === lang}
+                    aria-label={accessibleName || code.toUpperCase()}
+                    title={accessibleName || code.toUpperCase()}
+                    className={`cursor-pointer whitespace-nowrap px-1.5 py-0.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis ${
+                      code === lang
+                        ? "font-semibold text-lapis underline underline-offset-4"
+                        : "text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    {code}
+                  </button>
+                </React.Fragment>
+              );
+            })}
           </div>
         </nav>
 
@@ -96,7 +114,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             e.preventDefault();
             onNavigate({ view: "contribute", lang });
           }}
-          className="hidden border border-ink bg-ink px-4 py-2 text-xs font-semibold tracking-wide text-paper transition-colors hover:bg-lapis hover:border-lapis focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:inline-block"
+          className="hidden shrink-0 whitespace-nowrap border border-ink bg-ink px-4 py-2 text-xs font-semibold tracking-wide text-paper transition-colors hover:border-lapis hover:bg-lapis focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:inline-block"
         >
           {t(strings, "nav.document_cta")}
         </a>

@@ -1,10 +1,10 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { exportTrendJsonSchema } from "../schema/index";
 import {
   discoverLocales,
-  getCountryName,
   loadConfig,
   loadLocale,
   pickLocalizedText,
@@ -20,12 +20,15 @@ import {
 } from "../core/export";
 import { loadRawTrendFiles } from "../core/loader";
 import { validateTrendsCollection } from "../core/validator";
-import { buildSeedStatements } from "../graph/builder";
-import type { Trend } from "../schema/trend.schema";
-import type { AppConfig } from "../schema/config.schema";
+import {
+  buildDeterministicCypherScript,
+  buildSeedStatements,
+} from "../graph/builder";
+import { loadRuleManifest, RelateBackend } from "../graph/queries";
 
 export const SITE_DIR = path.join(ROOT, "site");
 export const DIST_CLIENT_DIR = path.join(ROOT, "dist", "client");
+export const GRAPH_DIR = path.join(ROOT, "graph");
 
 function escapeHtml(text: string): string {
   return text
@@ -35,43 +38,7 @@ function escapeHtml(text: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function buildStoryNoscriptHtml(
-  trend: Trend,
-  lang: string,
-  config: AppConfig,
-  strings: Record<string, string>
-): string {
-  const name = pickLocalizedText(trend.names, lang, config.default_locale);
-  const summary = pickLocalizedText(trend.summary, lang, config.default_locale);
-  const stepsHtml = [...trend.contents]
-    .sort((a, b) => a.published.localeCompare(b.published))
-    .map((c) => {
-      const title = pickLocalizedText(c.title, lang, config.default_locale);
-      const country = c.country ? getCountryName(c.country, lang) : "";
-      const sources = c.sources
-        .map((s) => `<a href="${escapeHtml(s.url)}">${escapeHtml(s.title || s.url)}</a>`)
-        .join(", ");
-      return `<li><strong>${escapeHtml(c.published)}</strong> — ${escapeHtml(title)} (${escapeHtml(c.platform)}${country ? `, ${escapeHtml(country)}` : ""}) — ${sources}</li>`;
-    })
-    .join("\n");
-
-  const claimsHtml = trend.claims
-    .map((k) => {
-      const claimText = pickLocalizedText(k.text, lang, config.default_locale);
-      return `<li>${escapeHtml(claimText)}</li>`;
-    })
-    .join("\n");
-
-  return `<main class="fs-prerender" data-trend-id="${escapeHtml(trend.id)}">
-  <h1>${escapeHtml(name)}</h1>
-  <p>${escapeHtml(summary)}</p>
-  <p><em>${escapeHtml(strings["story.disclaimer"] ?? config.interpretation)}</em></p>
-  <ol>${stepsHtml}</ol>
-  ${claimsHtml ? `<h2>${escapeHtml(strings["conflict.title"] ?? "Two versions exist")}</h2><ul>${claimsHtml}</ul>` : ""}
-</main>`;
-}
-
-function injectHeadAndFallback(
+function injectHeadMetadata(
   templateHtml: string,
   options: {
     lang: string;
@@ -79,7 +46,6 @@ function injectHeadAndFallback(
     description: string;
     canonicalUrl: string;
     jsonLd?: Record<string, unknown>;
-    noscriptHtml?: string;
   }
 ): string {
   let html = templateHtml.replace(
@@ -102,31 +68,52 @@ function injectHeadAndFallback(
       `<script type="application/ld+json">${JSON.stringify(options.jsonLd)}</script>`
     );
   }
-  html = html.replace("</head>", `  ${extraHeadParts.join("\n  ")}\n</head>`);
+  return html.replace("</head>", `  ${extraHeadParts.join("\n  ")}\n</head>`);
+}
 
-  if (options.noscriptHtml) {
-    html = html.replace(
-      '<div id="root"></div>',
-      `<div id="root"></div>\n    <noscript>${options.noscriptHtml}</noscript>`
-    );
+function tryRebuildNativeRelateFile(cypherScriptPath: string, rlPath: string): boolean {
+  try {
+    execFileSync("relate", ["--version"], { stdio: "ignore" });
+  } catch {
+    return false;
   }
-  return html;
+
+  const tempRl = `${rlPath}.tmp`;
+  try {
+    if (fs.existsSync(tempRl)) fs.unlinkSync(tempRl);
+    const scriptContent = fs.readFileSync(cypherScriptPath, "utf-8");
+    execFileSync("relate", [tempRl], {
+      input: scriptContent,
+      stdio: ["pipe", "ignore", "ignore"],
+    });
+    if (fs.existsSync(tempRl)) {
+      fs.renameSync(tempRl, rlPath);
+      return true;
+    }
+    return false;
+  } catch {
+    if (fs.existsSync(tempRl)) fs.unlinkSync(tempRl);
+    return false;
+  }
 }
 
 export interface BuildSiteOptions {
   includeFixtures?: boolean;
   siteUrl?: string;
   copyClientAssets?: boolean;
+  writeGraphSeed?: boolean;
 }
 
 export function buildSiteArtifacts(options?: BuildSiteOptions): {
   trendsCount: number;
   locales: string[];
+  nativeRlUpdated: boolean;
 } {
   const includeFixtures =
     options?.includeFixtures ?? process.env.FIRSTSEEN_FIXTURES === "1";
   const siteUrl = options?.siteUrl ?? process.env.SITE_URL ?? "http://localhost:3000/";
   const copyClientAssets = options?.copyClientAssets ?? true;
+  const writeGraphSeed = options?.writeGraphSeed ?? true;
 
   const config = loadConfig();
   const locales = discoverLocales();
@@ -144,145 +131,190 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
   }
 
   const trends = validated.trends;
+  const backend = RelateBackend.fromTrends(trends, config);
+  let nativeRlUpdated = false;
 
-  fs.mkdirSync(SITE_DIR, { recursive: true });
-  const dataOutDir = path.join(SITE_DIR, "data");
-  fs.mkdirSync(dataOutDir, { recursive: true });
+  try {
+    fs.mkdirSync(SITE_DIR, { recursive: true });
+    const dataOutDir = path.join(SITE_DIR, "data");
+    fs.mkdirSync(dataOutDir, { recursive: true });
 
-  // Clean stale per-trend JSONs
-  for (const entry of fs.readdirSync(dataOutDir)) {
-    if (entry.endsWith(".json")) {
-      fs.unlinkSync(path.join(dataOutDir, entry));
+    // Clean stale per-trend JSONs
+    for (const entry of fs.readdirSync(dataOutDir)) {
+      if (entry.endsWith(".json")) {
+        fs.unlinkSync(path.join(dataOutDir, entry));
+      }
     }
-  }
 
-  const indexPayload = buildIndex(trends, locales, config);
-  fs.writeFileSync(
-    path.join(dataOutDir, "index.json"),
-    JSON.stringify(indexPayload, null, 2),
-    "utf-8"
-  );
-  fs.writeFileSync(
-    path.join(dataOutDir, "config.json"),
-    JSON.stringify(config, null, 2),
-    "utf-8"
-  );
-  fs.writeFileSync(
-    path.join(dataOutDir, "schema.json"),
-    JSON.stringify(exportTrendJsonSchema(), null, 2),
-    "utf-8"
-  );
-  fs.writeFileSync(
-    path.join(dataOutDir, "cypher-seed.json"),
-    JSON.stringify(buildSeedStatements(trends, config), null, 2),
-    "utf-8"
-  );
-
-  for (const trend of trends) {
-    const trendPayload = buildTrendJson(trend, trends, config);
+    const indexPayload = buildIndex(trends, locales, config, backend);
     fs.writeFileSync(
-      path.join(dataOutDir, `${trend.id}.json`),
-      JSON.stringify(trendPayload, null, 2),
+      path.join(dataOutDir, "index.json"),
+      JSON.stringify(indexPayload, null, 2),
       "utf-8"
     );
-  }
+    fs.writeFileSync(
+      path.join(dataOutDir, "config.json"),
+      JSON.stringify(config, null, 2),
+      "utf-8"
+    );
+    fs.writeFileSync(
+      path.join(dataOutDir, "schema.json"),
+      JSON.stringify(exportTrendJsonSchema(), null, 2),
+      "utf-8"
+    );
+    fs.writeFileSync(
+      path.join(dataOutDir, "cypher-seed.json"),
+      JSON.stringify(buildSeedStatements(trends, config), null, 2),
+      "utf-8"
+    );
+    fs.writeFileSync(
+      path.join(dataOutDir, "rules.json"),
+      JSON.stringify(loadRuleManifest(config), null, 2),
+      "utf-8"
+    );
 
-  fs.writeFileSync(
-    path.join(SITE_DIR, "llms.txt"),
-    buildLlmsTxt(trends, config, siteUrl),
-    "utf-8"
-  );
-  fs.writeFileSync(
-    path.join(SITE_DIR, "sitemap.xml"),
-    buildSitemapXml(trends, locales, siteUrl),
-    "utf-8"
-  );
-  fs.writeFileSync(
-    path.join(SITE_DIR, "robots.txt"),
-    buildRobotsTxt(siteUrl),
-    "utf-8"
-  );
-
-  // If Vite client bundle exists, copy assets and emit pre-rendered HTML per locale/trend
-  const clientIndexPath = path.join(DIST_CLIENT_DIR, "index.html");
-  if (copyClientAssets && fs.existsSync(clientIndexPath)) {
-    const clientAssetsDir = path.join(DIST_CLIENT_DIR, "assets");
-    if (fs.existsSync(clientAssetsDir)) {
-      fs.cpSync(clientAssetsDir, path.join(SITE_DIR, "assets"), {
-        recursive: true,
-        force: true,
-      });
+    if (writeGraphSeed) {
+      fs.mkdirSync(GRAPH_DIR, { recursive: true });
+      const cypherSeedPath = path.join(GRAPH_DIR, "firstseen.cypher");
+      fs.writeFileSync(
+        cypherSeedPath,
+        buildDeterministicCypherScript(trends, config),
+        "utf-8"
+      );
+      nativeRlUpdated = tryRebuildNativeRelateFile(
+        cypherSeedPath,
+        path.join(GRAPH_DIR, "firstseen.rl")
+      );
     }
 
-    const templateHtml = fs.readFileSync(clientIndexPath, "utf-8");
-    const base = siteUrl.replace(/\/+$/, "");
+    for (const trend of trends) {
+      const trendPayload = buildTrendJson(trend, config, backend);
+      fs.writeFileSync(
+        path.join(dataOutDir, `${trend.id}.json`),
+        JSON.stringify(trendPayload, null, 2),
+        "utf-8"
+      );
+    }
 
-    // Root redirect HTML
-    const defaultRedirectHtml = `<!doctype html>
-<html lang="${config.default_locale}">
+    fs.writeFileSync(
+      path.join(SITE_DIR, "llms.txt"),
+      buildLlmsTxt(trends, config, siteUrl),
+      "utf-8"
+    );
+    fs.writeFileSync(
+      path.join(SITE_DIR, "sitemap.xml"),
+      buildSitemapXml(trends, locales, siteUrl),
+      "utf-8"
+    );
+    fs.writeFileSync(
+      path.join(SITE_DIR, "robots.txt"),
+      buildRobotsTxt(siteUrl),
+      "utf-8"
+    );
+
+    // If Vite client bundle exists, copy assets and emit pre-rendered HTML per locale/route
+    const clientIndexPath = path.join(DIST_CLIENT_DIR, "index.html");
+    if (copyClientAssets && fs.existsSync(clientIndexPath)) {
+      const clientAssetsDir = path.join(DIST_CLIENT_DIR, "assets");
+      if (fs.existsSync(clientAssetsDir)) {
+        fs.cpSync(clientAssetsDir, path.join(SITE_DIR, "assets"), {
+          recursive: true,
+          force: true,
+        });
+      }
+
+      const templateHtml = fs.readFileSync(clientIndexPath, "utf-8");
+      const base = siteUrl.replace(/\/+$/, "");
+      const defaultStrings = loadLocale(config.default_locale, config.default_locale);
+      const defaultAppName = defaultStrings["app.name"] ?? "First Seen";
+
+      const defaultRedirectHtml = `<!doctype html>
+<html lang="${escapeHtml(config.default_locale)}">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="refresh" content="0; url=/${config.default_locale}/" />
-  <title>First Seen</title>
+  <meta http-equiv="refresh" content="0; url=/${escapeHtml(config.default_locale)}/" />
+  <title>${escapeHtml(defaultAppName)}</title>
 </head>
-<body><a href="/${config.default_locale}/">First Seen</a></body>
+<body><a href="/${escapeHtml(config.default_locale)}/">${escapeHtml(defaultAppName)}</a></body>
 </html>`;
-    fs.writeFileSync(path.join(SITE_DIR, "index.html"), defaultRedirectHtml, "utf-8");
+      fs.writeFileSync(path.join(SITE_DIR, "index.html"), defaultRedirectHtml, "utf-8");
 
-    for (const lang of locales) {
-      const strings = loadLocale(lang, config.default_locale);
-      const langDir = path.join(SITE_DIR, lang);
-      fs.mkdirSync(langDir, { recursive: true });
-      fs.writeFileSync(
-        path.join(langDir, "index.html"),
-        injectHeadAndFallback(templateHtml, {
-          lang,
-          title: `${strings["app.name"] ?? "First Seen"} — ${strings["home.title"] ?? ""}`,
-          description: strings["home.subtitle"] ?? config.interpretation,
-          canonicalUrl: `${base}/${lang}/`,
-        }),
-        "utf-8"
-      );
-
-      const contributeDir = path.join(langDir, "contribute");
-      fs.mkdirSync(contributeDir, { recursive: true });
-      fs.writeFileSync(
-        path.join(contributeDir, "index.html"),
-        injectHeadAndFallback(templateHtml, {
-          lang,
-          title: `${strings["contribute.title"] ?? "Contribute"} — ${strings["app.name"] ?? "First Seen"}`,
-          description: strings["contribute.subtitle"] ?? config.interpretation,
-          canonicalUrl: `${base}/${lang}/contribute/`,
-        }),
-        "utf-8"
-      );
-
-      const trendRootDir = path.join(langDir, "trend");
-      fs.rmSync(trendRootDir, { recursive: true, force: true });
-
-      for (const trend of trends) {
-        const trendDir = path.join(trendRootDir, trend.id);
-        fs.mkdirSync(trendDir, { recursive: true });
-        const name = pickLocalizedText(trend.names, lang, config.default_locale);
-        const summary = pickLocalizedText(trend.summary, lang, config.default_locale);
-        const jsonLd = buildClaimReviewJsonLd(trend, lang, config, siteUrl);
+      for (const lang of locales) {
+        const strings = loadLocale(lang, config.default_locale);
+        const appName = strings["app.name"] ?? defaultAppName;
+        const interpretation = strings["policy.interpretation"] ?? config.interpretation;
+        const langDir = path.join(SITE_DIR, lang);
+        fs.mkdirSync(langDir, { recursive: true });
         fs.writeFileSync(
-          path.join(trendDir, "index.html"),
-          injectHeadAndFallback(templateHtml, {
+          path.join(langDir, "index.html"),
+          injectHeadMetadata(templateHtml, {
             lang,
-            title: `${name} — ${strings["app.name"] ?? "First Seen"}`,
-            description: summary,
-            canonicalUrl: `${base}/${lang}/trend/${trend.id}/`,
-            jsonLd,
-            noscriptHtml: buildStoryNoscriptHtml(trend, lang, config, strings),
+            title: `${appName} — ${strings["home.title"] ?? ""}`,
+            description: strings["home.subtitle"] ?? interpretation,
+            canonicalUrl: `${base}/${lang}/`,
           }),
           "utf-8"
         );
+
+        const graphDir = path.join(langDir, "graph");
+        fs.mkdirSync(graphDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(graphDir, "index.html"),
+          injectHeadMetadata(templateHtml, {
+            lang,
+            title: `${strings["global_graph.title"] ?? "Connected Graph"} — ${appName}`,
+            description: strings["global_graph.subtitle"] ?? interpretation,
+            canonicalUrl: `${base}/${lang}/graph/`,
+          }),
+          "utf-8"
+        );
+
+        const contributeDir = path.join(langDir, "contribute");
+        fs.mkdirSync(contributeDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(contributeDir, "index.html"),
+          injectHeadMetadata(templateHtml, {
+            lang,
+            title: `${strings["contribute.title"] ?? "Contribute"} — ${appName}`,
+            description: strings["contribute.subtitle"] ?? interpretation,
+            canonicalUrl: `${base}/${lang}/contribute/`,
+          }),
+          "utf-8"
+        );
+
+        const trendRootDir = path.join(langDir, "trend");
+        fs.rmSync(trendRootDir, { recursive: true, force: true });
+
+        for (const trend of trends) {
+          const trendDir = path.join(trendRootDir, trend.id);
+          fs.mkdirSync(trendDir, { recursive: true });
+          const name = pickLocalizedText(trend.names, lang, config.default_locale);
+          const summary = pickLocalizedText(trend.summary, lang, config.default_locale);
+          const firstSeen = backend.firstSeen(trend.id);
+          const jsonLd = buildClaimReviewJsonLd(trend, lang, config, siteUrl, {
+            appName,
+            interpretation,
+            firstSeenId: firstSeen?.id ?? null,
+          });
+          fs.writeFileSync(
+            path.join(trendDir, "index.html"),
+            injectHeadMetadata(templateHtml, {
+              lang,
+              title: `${name} — ${appName}`,
+              description: summary,
+              canonicalUrl: `${base}/${lang}/trend/${trend.id}/`,
+              jsonLd,
+            }),
+            "utf-8"
+          );
+        }
       }
     }
-  }
 
-  return { trendsCount: trends.length, locales };
+    return { trendsCount: trends.length, locales, nativeRlUpdated };
+  } finally {
+    backend.close();
+  }
 }
 
 const isEntrypoint =
@@ -295,6 +327,6 @@ if (isEntrypoint) {
     args.has("--include-fixtures") || process.env.FIRSTSEEN_FIXTURES === "1";
   const result = buildSiteArtifacts({ includeFixtures });
   console.log(
-    `Built static/AI archive artifacts in site/: ${result.trendsCount} trend(s), locales [${result.locales.join(", ")}].`
+    `Built static/AI archive artifacts in site/: ${result.trendsCount} trend(s), locales [${result.locales.join(", ")}]${result.nativeRlUpdated ? ", updated graph/firstseen.rl" : ""}.`
   );
 }

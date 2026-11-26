@@ -1,0 +1,104 @@
+fixture: true
+id: demo-dance
+kind: dance
+names:
+  en: "Demo Dance"
+  fr: "Danse démo"
+summary:
+  en: "A fictional dance used to test First Seen. Not real data."
+  fr: "Une danse fictive utilisée pour tester First Seen. Données non réelles."
+creators:
+  - id: p1
+    display: "Creator One"
+  - id: p2
+    display: "Creator Two"
+  - id: p3
+    display: "Creator Three"
+contents:
+  - id: c1
+    platform: tiktok
+    account: "@demo_one"
+    creator: p1
+    published: "2024-03-02"
+    date_precision: day
+    country: CI
+    country_meaning: documented_in
+    url: "https://example.com/tiktok/demo_one/1"
+    derives_from: null
+    derive_type: null
+    certainty: documented
+    source:
+      url: "https://example.com/articles/demo-dance-origin"
+      retrieved: "2026-11-23"
+    note:
+      en: "Earliest documented upload (fictional)."
+      fr: "Plus ancien contenu documenté (fictif)."
+  - id: c2
+    platform: tiktok
+    account: "@demo_two"
+    creator: p2
+    published: "2024-03-09"
+    date_precision: day
+    country: CI
+    country_meaning: documented_in
+    url: "https://example.com/tiktok/demo_two/2"
+    derives_from: c1
+    derive_type: remix
+    certainty: probable
+    source:
+      url: "https://example.com/articles/demo-dance-remix"
+      retrieved: "2026-11-23"
+  - id: c3
+    platform: instagram
+    account: "@demo_two_ig"
+    creator: p2
+    published: "2024-03-15"
+    date_precision: day
+    country: FR
+    country_meaning: documented_in
+    url: "https://example.com/instagram/demo_two_ig/3"
+    derives_from: c2
+    derive_type: copy
+    certainty: documented
+    source:
+      url: "https://example.com/articles/demo-dance-paris"
+      retrieved: "2026-11-23"
+  - id: c4
+    platform: youtube
+    account: "@demo_three"
+    creator: p3
+    published: "2024-04-01"
+    date_precision: day
+    country: NG
+    country_meaning: documented_in
+    url: "https://example.com/youtube/demo_three/4"
+    derives_from: c3
+    derive_type: reply
+    certainty: probable
+    source:
+      url: "https://example.com/articles/demo-dance-lagos"
+      retrieved: "2026-11-23"
+  - id: c5
+    platform: tiktok
+    account: "@demo_three_b"
+    creator: p3
+    published: "2024-05-20"
+    date_precision: day
+    country: NG
+    country_meaning: documented_in
+    url: "https://example.com/tiktok/demo_three_b/5"
+    derives_from: null
+    derive_type: null
+    certainty: to_confirm
+    source:
+      url: "https://example.com/articles/demo-dance-claim"
+      retrieved: "2026-11-23"
+claims:
+  - id: k1
+    by: p3
+    text:
+      en: "Creator Three says they created this dance."
+      fr: "Creator Three dit avoir créé cette danse."
+    source_url: "https://example.com/articles/demo-dance-claim"
+    contradicted_by: [c1]
+    certainty: to_confirm

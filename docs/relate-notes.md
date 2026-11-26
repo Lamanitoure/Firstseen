@@ -30,12 +30,12 @@ PASS - nodes(p) with list comprehension: `MATCH p = (leaf:Content {id: 'c3'})-[:
 PASS - length(p): `MATCH p = (leaf:Content {id: 'c3'})-[:DERIVES_FROM*0..10]->(root:Content) RETURN [x IN nodes(p) | x.id] AS chain, length(p) AS n ORDER BY n DESC LIMIT 1` -> `n=2`
 
 ## 6. WebAssembly in the browser
-- Result (WORKS, DOES NOT WORK, UNKNOWN):
-- Evidence:
+- Result (WORKS, DOES NOT WORK, UNKNOWN): WORKS
+- Evidence: `@relate/relate-wasm@1.3.0` (`relate.js` + `relate_bg.wasm`) loaded via ES module in `scratch/wasm-test.html` on `http://localhost:8000/wasm-test.html`; created 2 nodes in an in-memory `RelateDb` and `MATCH (n) RETURN count(n) AS n` displayed `2` in `#out` (verified by user browser screenshot).
 
 ## 7. Relate MCP server
-- Command:
-- Tools listed:
+- Command: `relate serve --database PATH --mcp stdio [--read-only]` (or `--mcp PORT` for streamable HTTP; NOT RUN — documented at `https://relatedb.ai/docs/reference/server/mcp/`)
+- Tools listed: `get_schema`, `read_cypher`, `write_cypher` (`write_cypher` is omitted when opened `--read-only`; NOT RUN)
 
 ## 8. Decision
 - FALLBACK_RULES (rules computed in Python instead of Cypher, or "none"):

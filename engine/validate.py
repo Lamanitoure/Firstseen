@@ -4,7 +4,7 @@ from datetime import date
 import re
 from typing import Any
 
-from engine.schema import CERTAINTY, COUNTRY_MEANING, DATE_PRECISION, KINDS
+from engine.schema import CERTAINTY, COUNTRY_MEANING, DATE_PRECISION, DERIVE_TYPES, KINDS
 
 REQUIRED_KEYS = ("id", "kind", "names", "summary", "creators", "contents", "claims")
 ID_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -186,6 +186,94 @@ def _check_contents(
     return errors
 
 
+def _content_by_id(contents: list[Any]) -> dict[str, dict[str, Any]]:
+    """Return a mapping of content id to content dict for valid entries."""
+    mapping: dict[str, dict[str, Any]] = {}
+    for item in contents:
+        if isinstance(item, dict) and isinstance(item.get("id"), str):
+            mapping.setdefault(item["id"], item)
+    return mapping
+
+
+def _check_derivation_pair(
+    content: dict[str, Any], cid: str, by_id: dict[str, dict[str, Any]]
+) -> list[str]:
+    """Return V11 errors for derives_from and derive_type mismatches."""
+    derives_from = content.get("derives_from")
+    derive_type = content.get("derive_type")
+    if derives_from is None:
+        if derive_type is not None:
+            return [f"V11: content '{cid}' has derive_type without derives_from"]
+        return []
+    errors: list[str] = []
+    if derives_from == cid:
+        errors.append(f"V11: content '{cid}' cannot derive from itself")
+    elif not isinstance(derives_from, str) or derives_from not in by_id:
+        errors.append(f"V11: content '{cid}' derives_from unknown id {derives_from!r}")
+    if not isinstance(derive_type, str) or derive_type not in DERIVE_TYPES:
+        errors.append(f"V11: content '{cid}' bad derive_type {derive_type!r}")
+    return errors
+
+
+def _check_derivation_date(
+    content: dict[str, Any], cid: str, by_id: dict[str, dict[str, Any]]
+) -> list[str]:
+    """Return V12 error if a derived content is dated earlier than its parent."""
+    derives_from = content.get("derives_from")
+    if not isinstance(derives_from, str) or derives_from == cid:
+        return []
+    parent = by_id.get(derives_from)
+    if parent is None:
+        return []
+    child_date = content.get("published")
+    parent_date = parent.get("published")
+    if _is_valid_date_str(child_date) and _is_valid_date_str(parent_date):
+        if child_date < parent_date:
+            return [
+                f"V12: content '{cid}' ({child_date}) is older than parent '{derives_from}' ({parent_date})"
+            ]
+    return []
+
+
+def _check_derivation_cycle(
+    content: dict[str, Any], cid: str, by_id: dict[str, dict[str, Any]], max_steps: int
+) -> list[str]:
+    """Return V13 error if following derives_from loops back to cid."""
+    parent_id = content.get("derives_from")
+    if not isinstance(parent_id, str) or parent_id == cid:
+        return []
+    current = parent_id
+    for _ in range(max_steps):
+        if current == cid:
+            return [f"V13: content '{cid}' is part of a derivation cycle"]
+        parent = by_id.get(current)
+        if parent is None:
+            return []
+        nxt = parent.get("derives_from")
+        if not isinstance(nxt, str):
+            return []
+        current = nxt
+    return []
+
+
+def _check_derivations(data: dict[str, Any]) -> list[str]:
+    """Return V11-V13 errors for derivation links across contents."""
+    contents = data.get("contents")
+    if not isinstance(contents, list):
+        return []
+    by_id = _content_by_id(contents)
+    max_steps = len(contents)
+    errors: list[str] = []
+    for content in contents:
+        if not isinstance(content, dict):
+            continue
+        cid = str(content.get("id", "<unknown>"))
+        errors.extend(_check_derivation_pair(content, cid, by_id))
+        errors.extend(_check_derivation_date(content, cid, by_id))
+        errors.extend(_check_derivation_cycle(content, cid, by_id, max_steps))
+    return errors
+
+
 def validate_trend(
     data: Any,
     platforms: set[str],
@@ -207,4 +295,5 @@ def validate_trend(
         errors.extend(_check_unique_ids(data.get(section), section))
     errors.extend(_check_contents_non_empty(data.get("contents")))
     errors.extend(_check_contents(data, platforms, countries))
+    errors.extend(_check_derivations(data))
     return errors

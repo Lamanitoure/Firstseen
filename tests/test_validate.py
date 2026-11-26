@@ -121,3 +121,32 @@ def test_bad_certainty() -> None:
     data = load_fixture()
     data["contents"][0]["certainty"] = "sure"
     assert "V10" in codes(data)
+
+
+def test_derive_type_required() -> None:
+    """Setting derives_from without derive_type produces V11."""
+    data = load_fixture()
+    data["contents"][1]["derive_type"] = None
+    assert "V11" in codes(data)
+
+
+def test_derives_from_unknown() -> None:
+    """Pointing derives_from to an unknown content id produces V11."""
+    data = load_fixture()
+    data["contents"][1]["derives_from"] = "c99"
+    assert "V11" in codes(data)
+
+
+def test_derived_before_parent() -> None:
+    """A derived content published earlier than its parent produces V12."""
+    data = load_fixture()
+    data["contents"][1]["published"] = "2024-01-01"
+    assert "V12" in codes(data)
+
+
+def test_cycle() -> None:
+    """A derivation cycle across contents produces V13."""
+    data = load_fixture()
+    data["contents"][0]["derives_from"] = "c3"
+    data["contents"][0]["derive_type"] = "copy"
+    assert "V13" in codes(data)

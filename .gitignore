@@ -1,13 +1,6 @@
-.venv/
-__pycache__/
-*.pyc
-.pytest_cache/
 node_modules/
+dist/
 .DS_Store
 scratch/
-site/en/
-site/fr/
-site/data/
-site/index.html
-site/sitemap.xml
-site/robots.txt
+site/
+.playwright-cli/

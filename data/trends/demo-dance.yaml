@@ -4,18 +4,34 @@ kind: dance
 names:
   en: "Demo Dance"
   fr: "Danse démo"
+aliases:
+  - "Demo Step"
+  - "Danse Demo CI"
+motifs:
+  - "sound:demo-groove-118"
 summary:
-  en: "A fictional dance used to test First Seen. Not real data."
-  fr: "Une danse fictive utilisée pour tester First Seen. Données non réelles."
+  en: "A fictional dance choreography used to test and demonstrate First Seen provenance tracking, multi-country diffusion, and conflicting origin claims."
+  fr: "Une chorégraphie fictive utilisée pour tester et démontrer le suivi d'origine First Seen, la diffusion multi-pays et la gestion des revendications contradictoires."
 creators:
   - id: p1
+    ref: "creator:demo-one"
     display: "Creator One"
   - id: p2
+    ref: "creator:demo-two"
     display: "Creator Two"
+    identity_source: "https://example.com/creators/demo-two-bio"
   - id: p3
+    ref: "creator:demo-three"
     display: "Creator Three"
+    identity_source: "https://example.com/creators/demo-three-bio"
 contents:
   - id: c1
+    title:
+      en: "Original street rehearsal clip in Abidjan"
+      fr: "Clip original de répétition de rue à Abidjan"
+    description:
+      en: "Short vertical rehearsal recording showing the three-step footwork before the challenge name emerged."
+      fr: "Courte vidéo verticale de répétition montrant le pas en trois temps avant l'apparition du nom du défi."
     platform: tiktok
     account: "@demo_one"
     creator: p1
@@ -24,16 +40,30 @@ contents:
     country: CI
     country_meaning: documented_in
     url: "https://example.com/tiktok/demo_one/1"
-    derives_from: null
-    derive_type: null
+    availability: available
+    archive_url: "https://web.archive.org/web/20240305/https://example.com/tiktok/demo_one/1"
+    media:
+      type: video
+      duration_sec: 18
+    derives_from: []
     certainty: documented
-    source:
-      url: "https://example.com/articles/demo-dance-origin"
-      retrieved: "2026-11-23"
-    note:
-      en: "Earliest documented upload (fictional)."
-      fr: "Plus ancien contenu documenté (fictif)."
+    sources:
+      - url: "https://example.com/articles/demo-dance-origin"
+        title: "Tracing the earliest clip of Demo Dance"
+        publisher: "Culture Archive Weekly"
+        kind: press
+        retrieved: "2026-11-23"
+      - url: "https://web.archive.org/web/20240305/https://example.com/tiktok/demo_one/1"
+        title: "Archived capture of @demo_one upload"
+        kind: archive
+        retrieved: "2026-11-23"
   - id: c2
+    title:
+      en: "Synced duet remix adding the hand-clap break"
+      fr: "Remix en duo ajoutant la séquence de claps"
+    description:
+      en: "Creator Two slows down the tempo and introduces the signature hand-clap cue used in later tutorials."
+      fr: "Creator Two ralentit le tempo et introduit le clap devenu la marque des tutoriels suivants."
     platform: tiktok
     account: "@demo_two"
     creator: p2
@@ -42,13 +72,30 @@ contents:
     country: CI
     country_meaning: documented_in
     url: "https://example.com/tiktok/demo_two/2"
-    derives_from: c1
-    derive_type: remix
+    availability: deleted
+    archive_url: "https://web.archive.org/web/20240312/https://example.com/tiktok/demo_two/2"
+    media:
+      type: video
+      duration_sec: 24
+    derives_from:
+      - id: c1
+        type: remix
+        note:
+          en: "Reuses the exact footwork sequence with an added clap break."
+          fr: "Reprend le pas exact en y ajoutant un break de claps."
     certainty: probable
-    source:
-      url: "https://example.com/articles/demo-dance-remix"
-      retrieved: "2026-11-23"
+    sources:
+      - url: "https://example.com/articles/demo-dance-remix"
+        title: "How the hand-clap variation spread locally"
+        kind: press
+        retrieved: "2026-11-23"
   - id: c3
+    title:
+      en: "Paris studio tutorial cross-post"
+      fr: "Tutoriel filmé en studio à Paris"
+    description:
+      en: "Cross-posted by the same creator while touring in Paris, sparking European dance-school covers."
+      fr: "Publié par le même créateur lors d'un passage à Paris, déclenchant les reprises en Europe."
     platform: instagram
     account: "@demo_two_ig"
     creator: p2
@@ -57,13 +104,27 @@ contents:
     country: FR
     country_meaning: documented_in
     url: "https://example.com/instagram/demo_two_ig/3"
-    derives_from: c2
-    derive_type: copy
+    availability: available
+    media:
+      type: video
+      duration_sec: 42
+    derives_from:
+      - id: c2
+        type: copy
     certainty: documented
-    source:
-      url: "https://example.com/articles/demo-dance-paris"
-      retrieved: "2026-11-23"
+    sources:
+      - url: "https://example.com/articles/demo-dance-paris"
+        title: "Demo Dance reaches Paris dance studios"
+        publisher: "Scene Report"
+        kind: press
+        retrieved: "2026-11-23"
   - id: c4
+    title:
+      en: "Lagos breakdown and group reply video"
+      fr: "Décryptage et réponse de groupe à Lagos"
+    description:
+      en: "Widescreen YouTube breakdown combining the Abidjan footwork and Paris tutorial cues in Lagos."
+      fr: "Vidéo YouTube à Lagos combinant le pas initial d'Abidjan et le tutoriel parisien."
     platform: youtube
     account: "@demo_three"
     creator: p3
@@ -71,14 +132,30 @@ contents:
     date_precision: day
     country: NG
     country_meaning: documented_in
-    url: "https://example.com/youtube/demo_three/4"
-    derives_from: c3
-    derive_type: reply
+    url: "https://www.youtube.com/watch?v=demo4"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/demo4"
+      duration_sec: 95
+    derives_from:
+      - id: c3
+        type: reply
+      - id: c1
+        type: inspiration
     certainty: probable
-    source:
-      url: "https://example.com/articles/demo-dance-lagos"
-      retrieved: "2026-11-23"
+    sources:
+      - url: "https://example.com/articles/demo-dance-lagos"
+        title: "West African crews remix Demo Dance"
+        kind: press
+        retrieved: "2026-11-23"
   - id: c5
+    title:
+      en: "Follow-up solo clip claiming origination"
+      fr: "Clip solo revendiquant l'origine du pas"
+    description:
+      en: "A later TikTok upload referenced by Creator Three in interviews as their standalone creation."
+      fr: "Une publication TikTok ultérieure citée par Creator Three comme création indépendante."
     platform: tiktok
     account: "@demo_three_b"
     creator: p3
@@ -87,18 +164,25 @@ contents:
     country: NG
     country_meaning: documented_in
     url: "https://example.com/tiktok/demo_three_b/5"
-    derives_from: null
-    derive_type: null
+    availability: available
+    derives_from: []
     certainty: to_confirm
-    source:
-      url: "https://example.com/articles/demo-dance-claim"
-      retrieved: "2026-11-23"
+    sources:
+      - url: "https://example.com/articles/demo-dance-claim"
+        title: "Creator Three interview on Demo Dance"
+        kind: interview
+        retrieved: "2026-11-23"
 claims:
   - id: k1
     by: p3
     text:
-      en: "Creator Three says they created this dance."
-      fr: "Creator Three dit avoir créé cette danse."
-    source_url: "https://example.com/articles/demo-dance-claim"
-    contradicted_by: [c1]
+      en: "Creator Three says they created this dance independently before seeing earlier clips."
+      fr: "Creator Three affirme avoir créé cette danse indépendamment avant d'avoir vu les clips précédents."
+    sources:
+      - url: "https://example.com/articles/demo-dance-claim"
+        title: "Creator Three interview"
+        kind: interview
+        retrieved: "2026-11-23"
+    contradicted_by:
+      - c1
     certainty: to_confirm

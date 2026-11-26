@@ -1,0 +1,28 @@
+name: Correction or removal request
+description: Report a factual error, broken archive link, or request content removal.
+title: "[Correction / Removal] "
+labels: ["correction-or-removal"]
+body:
+  - type: input
+    id: trend_id
+    attributes:
+      label: Trend ID or URL
+    validations:
+      required: true
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: Request type
+      options:
+        - Earlier documented trace with public source
+        - Competing origin claim with public source
+        - Broken link / archive fallback update
+        - Privacy or removal request
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details and public sources
+    validations:
+      required: true

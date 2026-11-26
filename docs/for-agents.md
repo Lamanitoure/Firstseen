@@ -1,0 +1,11 @@
+# For AI Agents & Crawlers
+
+First Seen provides five machine-readable layers designed for zero-hallucination provenance retrieval:
+
+1. **Discovery index:** `/llms.txt` summarizes endpoints and documented trends.
+2. **Archive catalog & URL map:** `/data/index.json` lists all trends (`names`, `aliases`, `first_country`, `countries_count`, `has_conflict`) plus `urls` mapping canonical URLs to `trend_id`.
+3. **Per-trend JSON:** `/data/<trend-id>.json` provides full `first_seen`, `journey`, `conflicts`, `bridges`, `confidence_by_country`, `related`, and `meta`.
+4. **Schema.org JSON-LD:** Each trend page embeds `WebPage` and `ClaimReview` structured data.
+5. **MCP & WebMCP:** `npm run mcp` (`stdio`) and browser `navigator.modelContext` expose `find_origin` and `path_between` with explicit `not_documented` / `not_documented_in_country` statuses.
+
+Policy invariant: `first documented trace, not proof of invention`.

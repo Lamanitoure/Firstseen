@@ -1,24 +1,27 @@
-# Copy this file to data/trends/<trend-id>.yaml (lowercase letters, digits and hyphens only).
-# Write every date in quotes: "2024-03-02". Every link must start with https://
-# Allowed values: kind = dance | sound | challenge | meme
-#                 certainty = documented | probable | to_confirm
-#                 derive_type = copy | remix | duet | reply
-#                 date_precision = day | month | year (if month or year, use the 1st: "2024-03-01")
-#                 country_meaning = documented_in | creator_based
-# Only public information. Every content needs a public source.
+# Copy this file to data/trends/<trend-id>.yaml (lowercase letters, digits, hyphens).
+# Dates must be quoted "YYYY-MM-DD". All URLs must start with https://
+# Platforms, kinds, certainty_levels, derive_types, and availability_statuses live in data/config.yaml.
+# Countries accept any valid ISO 3166-1 alpha-2 code (or null).
+# Linking >1 account to the same creator requires a public identity_source URL.
 id: my-trend
 kind: dance
 names:
   en: "Trend name"
   fr: "Nom de la tendance"
+aliases: []
+motifs: []
 summary:
-  en: "One or two sentences."
-  fr: "Une ou deux phrases."
+  en: "One or two sentences describing what this trend is."
+  fr: "Une ou deux phrases décrivant cette tendance."
 creators:
   - id: p1
     display: "Name as publicly credited"
 contents:
   - id: c1
+    title:
+      en: "Title or summary of this step"
+    description:
+      en: "Optional context explaining what happens in the clip."
     platform: tiktok
     account: "@account"
     creator: p1
@@ -27,12 +30,11 @@ contents:
     country: CI
     country_meaning: documented_in
     url: "https://..."
-    derives_from: null
-    derive_type: null
+    availability: available
+    derives_from: []
     certainty: to_confirm
-    source:
-      url: "https://..."
-      retrieved: "2026-11-23"
-    note:
-      en: "Optional short note."
+    sources:
+      - url: "https://..."
+        kind: press
+        retrieved: "2026-11-26"
 claims: []

@@ -1,0 +1,98 @@
+import type { PlatformConfig } from "../schema/config.schema";
+
+/**
+ * Normalize a raw URL into canonical host + path (plus preserved significant query params),
+ * applying platform rules declared in data/config.yaml. Returns null for invalid URLs.
+ */
+export function normalizeUrl(
+  raw: unknown,
+  platforms: PlatformConfig[] = []
+): string | null {
+  if (raw === null || raw === undefined) {
+    return null;
+  }
+  let text = String(raw).trim();
+  if (!text || /\s/.test(text)) {
+    return null;
+  }
+  if (!text.includes("://")) {
+    text = `https://${text}`;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(text);
+  } catch {
+    return null;
+  }
+
+  let host = parsed.hostname ? parsed.hostname.toLowerCase() : "";
+  if (!host) {
+    return null;
+  }
+  if (host.startsWith("www.")) {
+    host = host.slice(4);
+  }
+  if (!host.includes(".")) {
+    return null;
+  }
+
+  let pathname = parsed.pathname || "";
+  const searchParams = new URLSearchParams(parsed.search);
+
+  const matchedPlatform = findMatchingPlatform(host, platforms);
+  const keptQueryPairs: string[] = [];
+
+  if (matchedPlatform) {
+    const rules = matchedPlatform.canonical_rules;
+    for (const prefix of rules.strip_prefixes) {
+      if (host.startsWith(prefix)) {
+        host = host.slice(prefix.length);
+      }
+    }
+    if (rules.alias_hosts[host]) {
+      host = rules.alias_hosts[host];
+    }
+
+    if (
+      rules.short_host &&
+      host === rules.short_host &&
+      rules.short_target_host &&
+      rules.short_target_path &&
+      rules.short_target_param
+    ) {
+      const shortId = pathname.replace(/^\/+|\/+$/g, "");
+      if (shortId) {
+        host = rules.short_target_host;
+        pathname = rules.short_target_path;
+        searchParams.set(rules.short_target_param, shortId);
+      }
+    }
+
+    for (const paramKey of [...rules.keep_query_params].sort()) {
+      const value = searchParams.get(paramKey);
+      if (value) {
+        keptQueryPairs.push(`${paramKey}=${value}`);
+      }
+    }
+  }
+
+  const cleanPath = pathname.replace(/\/+$/, "");
+  const querySuffix = keptQueryPairs.length > 0 ? `?${keptQueryPairs.join("&")}` : "";
+  return `${host}${cleanPath}${querySuffix}`;
+}
+
+function findMatchingPlatform(
+  bareHost: string,
+  platforms: PlatformConfig[]
+): PlatformConfig | undefined {
+  return platforms.find((platform) =>
+    platform.hosts.some((candidate) => {
+      const cleanCandidate = candidate.toLowerCase().replace(/^www\./, "");
+      return (
+        bareHost === cleanCandidate ||
+        bareHost.endsWith(`.${cleanCandidate}`)
+      );
+    })
+  );
+}

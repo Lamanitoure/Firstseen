@@ -1,0 +1,105 @@
+default_locale: en
+interpretation: "first documented trace, not proof of invention"
+license: "CC-BY-4.0"
+
+platforms:
+  - id: tiktok
+    name: TikTok
+    hosts:
+      - tiktok.com
+      - vm.tiktok.com
+      - vt.tiktok.com
+      - m.tiktok.com
+    canonical_rules:
+      strip_prefixes: ["www.", "m."]
+      keep_query_params: []
+  - id: instagram
+    name: Instagram
+    hosts:
+      - instagram.com
+      - instagr.am
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
+  - id: youtube
+    name: YouTube
+    hosts:
+      - youtube.com
+      - m.youtube.com
+      - youtu.be
+    canonical_rules:
+      strip_prefixes: ["www.", "m."]
+      keep_query_params: ["v"]
+      short_host: youtu.be
+      short_target_host: youtube.com
+      short_target_path: /watch
+      short_target_param: v
+    embed_template: "https://www.youtube-nocookie.com/embed/{id}"
+  - id: x
+    name: X
+    hosts:
+      - x.com
+      - twitter.com
+      - mobile.twitter.com
+    canonical_rules:
+      strip_prefixes: ["www.", "mobile."]
+      alias_hosts:
+        twitter.com: x.com
+        mobile.twitter.com: x.com
+      keep_query_params: []
+  - id: facebook
+    name: Facebook
+    hosts:
+      - facebook.com
+      - fb.watch
+      - m.facebook.com
+    canonical_rules:
+      strip_prefixes: ["www.", "m."]
+      keep_query_params: ["v"]
+  - id: snapchat
+    name: Snapchat
+    hosts:
+      - snapchat.com
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
+
+taxonomy:
+  kinds:
+    - id: dance
+    - id: sound
+    - id: challenge
+    - id: meme
+    - id: format
+  certainty_levels:
+    - id: documented
+      rank: 3
+    - id: probable
+      rank: 2
+    - id: to_confirm
+      rank: 1
+  date_precision:
+    - id: day
+    - id: month
+    - id: year
+  derive_types:
+    - id: copy
+    - id: remix
+    - id: duet
+    - id: reply
+    - id: inspiration
+  country_meaning:
+    - id: documented_in
+    - id: creator_based
+  availability_statuses:
+    - id: available
+    - id: deleted
+    - id: private
+    - id: geo_blocked
+    - id: unknown
+  source_kinds:
+    - id: press
+    - id: archive
+    - id: platform_post
+    - id: interview
+    - id: research

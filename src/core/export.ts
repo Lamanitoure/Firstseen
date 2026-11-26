@@ -1,0 +1,408 @@
+import type { AppConfig } from "../schema/config.schema";
+import type { Trend } from "../schema/trend.schema";
+import { pickLocalizedText } from "./iso";
+import { normalizeUrl } from "./normalize";
+import {
+  conflictingClaimsRef,
+  firstSeenRef,
+  lineageConfidenceRef,
+  platformBridgesRef,
+  relatedTrendsRef,
+  type ConflictingClaimResult,
+  type LineageConfidenceResult,
+  type PlatformBridgeResult,
+  type RelatedTrendResult,
+} from "./reference";
+
+export interface ExportedTrendPayload {
+  id: string;
+  fixture?: boolean;
+  kind: string;
+  names: Record<string, string>;
+  aliases: string[];
+  motifs: string[];
+  summary: Record<string, string>;
+  creators: Trend["creators"];
+  contents: Trend["contents"];
+  claims: Trend["claims"];
+  first_seen: {
+    id: string;
+    published: string;
+    country: string | null;
+    platform: string;
+    account: string;
+    creator: string;
+    certainty: string;
+    url: string;
+  } | null;
+  journey: Array<{
+    id: string;
+    title: Record<string, string>;
+    description?: Record<string, string>;
+    published: string;
+    date_precision: string;
+    country: string | null;
+    country_meaning: string | null;
+    platform: string;
+    account: string;
+    creator: string;
+    creator_display: string;
+    url: string;
+    availability: string;
+    archive_url?: string;
+    media?: Trend["contents"][number]["media"];
+    derives_from: Trend["contents"][number]["derives_from"];
+    certainty: string;
+    sources: Trend["contents"][number]["sources"];
+  }>;
+  conflicts: ConflictingClaimResult[];
+  bridges: PlatformBridgeResult[];
+  confidence_by_country: Record<string, LineageConfidenceResult>;
+  related: RelatedTrendResult[];
+  meta: {
+    schema_version: string;
+    license: string;
+    interpretation: string;
+    last_verified: string;
+  };
+}
+
+export interface IndexEntry {
+  id: string;
+  fixture?: boolean;
+  kind: string;
+  names: Record<string, string>;
+  aliases: string[];
+  motifs: string[];
+  summary: Record<string, string>;
+  creators: Array<{ id: string; display: string; ref?: string }>;
+  platforms: string[];
+  countries: string[];
+  certainties: string[];
+  first_country: string | null;
+  first_date: string | null;
+  countries_count: number;
+  steps_count: number;
+  has_conflict: boolean;
+  thumbnail_url: string | null;
+}
+
+export interface ArchiveIndexPayload {
+  schema_version: string;
+  default_locale: string;
+  locales: string[];
+  interpretation: string;
+  license: string;
+  trends: IndexEntry[];
+  urls: Record<string, string>;
+}
+
+export function computeLastVerified(trend: Trend): string {
+  const dates: string[] = [];
+  for (const content of trend.contents) {
+    for (const source of content.sources) {
+      dates.push(source.retrieved);
+    }
+  }
+  for (const claim of trend.claims) {
+    for (const source of claim.sources) {
+      dates.push(source.retrieved);
+    }
+  }
+  dates.sort();
+  return dates[dates.length - 1] ?? new Date().toISOString().slice(0, 10);
+}
+
+export function buildTrendJson(
+  trend: Trend,
+  allTrends: Trend[],
+  config: AppConfig
+): ExportedTrendPayload {
+  const creatorDisplayMap = new Map(trend.creators.map((c) => [c.id, c.display]));
+  const sortedContents = [...trend.contents].sort((a, b) =>
+    a.published !== b.published
+      ? a.published < b.published
+        ? -1
+        : 1
+      : a.id.localeCompare(b.id)
+  );
+
+  const first = firstSeenRef(trend);
+  const firstContent = first
+    ? sortedContents.find((c) => c.id === first.id) ?? null
+    : null;
+
+  const countries = Array.from(
+    new Set(
+      sortedContents
+        .map((c) => c.country)
+        .filter((c): c is string => Boolean(c))
+    )
+  ).sort();
+
+  const confidenceByCountry: Record<string, LineageConfidenceResult> = {};
+  for (const country of countries) {
+    const conf = lineageConfidenceRef(trend, country, config);
+    if (conf) {
+      confidenceByCountry[country] = conf;
+    }
+  }
+
+  return {
+    ...(trend.fixture ? { fixture: true } : {}),
+    id: trend.id,
+    kind: trend.kind,
+    names: trend.names,
+    aliases: trend.aliases,
+    motifs: trend.motifs,
+    summary: trend.summary,
+    creators: trend.creators,
+    contents: sortedContents,
+    claims: trend.claims,
+    first_seen: firstContent
+      ? {
+          id: firstContent.id,
+          published: firstContent.published,
+          country: firstContent.country ?? null,
+          platform: firstContent.platform,
+          account: firstContent.account,
+          creator: firstContent.creator,
+          certainty: firstContent.certainty,
+          url: firstContent.url,
+        }
+      : null,
+    journey: sortedContents.map((content) => ({
+      id: content.id,
+      title: content.title,
+      ...(content.description ? { description: content.description } : {}),
+      published: content.published,
+      date_precision: content.date_precision,
+      country: content.country ?? null,
+      country_meaning: content.country_meaning ?? null,
+      platform: content.platform,
+      account: content.account,
+      creator: content.creator,
+      creator_display: creatorDisplayMap.get(content.creator) ?? content.creator,
+      url: content.url,
+      availability: content.availability,
+      ...(content.archive_url ? { archive_url: content.archive_url } : {}),
+      ...(content.media ? { media: content.media } : {}),
+      derives_from: content.derives_from,
+      certainty: content.certainty,
+      sources: content.sources,
+    })),
+    conflicts: conflictingClaimsRef(trend),
+    bridges: platformBridgesRef(trend),
+    confidence_by_country: confidenceByCountry,
+    related: relatedTrendsRef(trend, allTrends),
+    meta: {
+      schema_version: "2.0.0",
+      license: config.license,
+      interpretation: config.interpretation,
+      last_verified: computeLastVerified(trend),
+    },
+  };
+}
+
+export function buildIndex(
+  trends: Trend[],
+  locales: string[],
+  config: AppConfig
+): ArchiveIndexPayload {
+  const urls: Record<string, string> = {};
+  const entries: IndexEntry[] = [];
+
+  const sortedTrends = [...trends].sort((a, b) => a.id.localeCompare(b.id));
+
+  for (const trend of sortedTrends) {
+    const first = firstSeenRef(trend);
+    const firstContent = first
+      ? trend.contents.find((c) => c.id === first.id)
+      : undefined;
+
+    const countries = Array.from(
+      new Set(
+        trend.contents
+          .map((c) => c.country)
+          .filter((c): c is string => Boolean(c))
+      )
+    ).sort();
+
+    const platforms = Array.from(
+      new Set(trend.contents.map((c) => c.platform))
+    ).sort();
+
+    const certainties = Array.from(
+      new Set(trend.contents.map((c) => c.certainty))
+    ).sort();
+
+    const thumbnailUrl =
+      trend.contents.find((c) => c.media?.thumbnail_url)?.media?.thumbnail_url ?? null;
+
+    for (const content of trend.contents) {
+      const canonical = normalizeUrl(content.url, config.platforms);
+      if (canonical && !urls[canonical]) {
+        urls[canonical] = trend.id;
+      }
+    }
+
+    entries.push({
+      ...(trend.fixture ? { fixture: true } : {}),
+      id: trend.id,
+      kind: trend.kind,
+      names: trend.names,
+      aliases: trend.aliases,
+      motifs: trend.motifs,
+      summary: trend.summary,
+      creators: trend.creators.map((c) => ({
+        id: c.id,
+        display: c.display,
+        ...(c.ref ? { ref: c.ref } : {}),
+      })),
+      platforms,
+      countries,
+      certainties,
+      first_country: firstContent?.country ?? null,
+      first_date: firstContent?.published ?? null,
+      countries_count: countries.length,
+      steps_count: trend.contents.length,
+      has_conflict: conflictingClaimsRef(trend).length > 0 || trend.claims.length > 0,
+      thumbnail_url: thumbnailUrl,
+    });
+  }
+
+  return {
+    schema_version: "2.0.0",
+    default_locale: config.default_locale,
+    locales: [...locales].sort(),
+    interpretation: config.interpretation,
+    license: config.license,
+    trends: entries,
+    urls,
+  };
+}
+
+export function buildClaimReviewJsonLd(
+  trend: Trend,
+  lang: string,
+  config: AppConfig,
+  siteUrl: string
+): Record<string, unknown> {
+  const base = siteUrl.replace(/\/+$/, "");
+  const pageUrl = `${base}/${lang}/trend/${trend.id}/`;
+  const name = pickLocalizedText(trend.names, lang, config.default_locale);
+  const description = pickLocalizedText(trend.summary, lang, config.default_locale);
+  const first = firstSeenRef(trend);
+  const firstContent = first ? trend.contents.find((c) => c.id === first.id) : undefined;
+
+  const claimReviews = trend.claims.map((claim) => {
+    const claimAuthor =
+      trend.creators.find((c) => c.id === claim.by)?.display ?? claim.by;
+    return {
+      "@type": "ClaimReview",
+      url: `${pageUrl}#claim-${claim.id}`,
+      claimReviewed: pickLocalizedText(claim.text, lang, config.default_locale),
+      author: {
+        "@type": "Organization",
+        name: "First Seen",
+      },
+      itemReviewed: {
+        "@type": "Claim",
+        author: {
+          "@type": "Person",
+          name: claimAuthor,
+        },
+        datePublished: firstContent?.published ?? undefined,
+      },
+      reviewRating: {
+        "@type": "Rating",
+        alternateName: `${claim.certainty} (${config.interpretation})`,
+      },
+    };
+  });
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": pageUrl,
+        url: pageUrl,
+        name,
+        description,
+        inLanguage: lang,
+        license: config.license,
+        dateModified: computeLastVerified(trend),
+        mainEntity: firstContent
+          ? {
+              "@type": "CreativeWork",
+              name,
+              datePublished: firstContent.published,
+              url: firstContent.url,
+            }
+          : undefined,
+      },
+      ...claimReviews,
+    ],
+  };
+}
+
+export function buildLlmsTxt(
+  trends: Trend[],
+  config: AppConfig,
+  siteUrl: string
+): string {
+  const base = siteUrl.replace(/\/+$/, "");
+  const lines: string[] = [
+    "# First Seen",
+    "",
+    `> Open archive tracing the first documented appearance and geographic/platform propagation of cultural trends. Policy: ${config.interpretation}. License: ${config.license}.`,
+    "",
+    "## Machine-Readable Endpoints",
+    `- Archive index JSON: ${base}/data/index.json`,
+    `- Canonical URL lookup map is included in index.json under \`urls\`.`,
+    "",
+    "## Documented Trends",
+  ];
+
+  for (const trend of [...trends].sort((a, b) => a.id.localeCompare(b.id))) {
+    const title = pickLocalizedText(trend.names, config.default_locale, config.default_locale);
+    const summary = pickLocalizedText(trend.summary, config.default_locale, config.default_locale);
+    lines.push(`- [${title}](${base}/data/${trend.id}.json): ${summary}`);
+  }
+
+  return `${lines.join("\n")}\n`;
+}
+
+export function buildSitemapXml(
+  trends: Trend[],
+  locales: string[],
+  siteUrl: string
+): string {
+  const base = siteUrl.replace(/\/+$/, "");
+  const urls: string[] = [];
+
+  for (const lang of locales) {
+    urls.push(`${base}/${lang}/`);
+    urls.push(`${base}/${lang}/contribute/`);
+    for (const trend of trends) {
+      urls.push(`${base}/${lang}/trend/${trend.id}/`);
+    }
+  }
+  for (const trend of trends) {
+    urls.push(`${base}/data/${trend.id}.json`);
+  }
+  urls.push(`${base}/data/index.json`);
+  urls.push(`${base}/llms.txt`);
+
+  const entries = urls
+    .map((u) => `  <url><loc>${u}</loc></url>`)
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+}
+
+export function buildRobotsTxt(siteUrl: string): string {
+  const base = siteUrl.replace(/\/+$/, "");
+  return `User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`;
+}

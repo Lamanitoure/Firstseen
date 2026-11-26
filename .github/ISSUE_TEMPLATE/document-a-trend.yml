@@ -1,0 +1,31 @@
+name: Document a trend
+description: Submit a sourced cultural trend record for First Seen.
+title: "[Trend] "
+labels: ["trend-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        First Seen records the **first documented trace** (never "proof of invention") from public sources.
+        You can generate valid YAML in `/contribute` or paste the fields below.
+  - type: input
+    id: trend_name
+    attributes:
+      label: Trend name (English)
+    validations:
+      required: true
+  - type: input
+    id: kind
+    attributes:
+      label: Kind (see data/config.yaml)
+      placeholder: dance | sound | challenge | meme | format
+    validations:
+      required: true
+  - type: textarea
+    id: yaml_or_facts
+    attributes:
+      label: Validated YAML or S10 Fact Sheet
+      description: Paste YAML exported from /contribute or earliest link + date + ISO country + public source URLs.
+      render: yaml
+    validations:
+      required: true

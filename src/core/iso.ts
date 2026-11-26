@@ -53,6 +53,69 @@ export function getLanguageName(code: string, uiLang: string): string {
   }
 }
 
+export function formatLanguageLabel(code: string, uiLang?: string): string {
+  const targetLocale = uiLang ?? code;
+  const raw = getLanguageName(code, targetLocale);
+  if (!raw) return "";
+  return raw.charAt(0).toLocaleUpperCase(targetLocale) + raw.slice(1);
+}
+
+function parseAcceptLanguage(header: string): string[] {
+  return header
+    .split(",")
+    .map((part, index) => {
+      const [rawTag, ...params] = part.trim().split(";");
+      let q = 1;
+      for (const param of params) {
+        const match = /^q\s*=\s*([0-9.]+)$/i.exec(param.trim());
+        if (match) {
+          const parsed = Number.parseFloat(match[1]);
+          if (Number.isFinite(parsed)) q = parsed;
+        }
+      }
+      return { tag: rawTag.trim(), q, index };
+    })
+    .filter((entry) => entry.tag.length > 0 && entry.tag !== "*" && entry.q > 0)
+    .sort((a, b) => (b.q !== a.q ? b.q - a.q : a.index - b.index))
+    .map((entry) => entry.tag);
+}
+
+export function negotiateLocale(
+  preferredLocales: readonly string[] | string | null | undefined,
+  availableLocales: readonly string[],
+  defaultLocale: string
+): string {
+  const fallback = availableLocales.includes(defaultLocale)
+    ? defaultLocale
+    : (availableLocales[0] ?? defaultLocale);
+
+  if (!preferredLocales || availableLocales.length === 0) {
+    return fallback;
+  }
+
+  const candidates =
+    typeof preferredLocales === "string"
+      ? parseAcceptLanguage(preferredLocales)
+      : preferredLocales;
+
+  const normalizedAvailable = new Map<string, string>();
+  for (const loc of availableLocales) {
+    normalizedAvailable.set(loc.toLowerCase(), loc);
+  }
+
+  for (const raw of candidates) {
+    const clean = raw.trim().toLowerCase();
+    if (!clean) continue;
+    const exact = normalizedAvailable.get(clean);
+    if (exact) return exact;
+    const primary = clean.split(/[-_]/)[0];
+    const primaryMatch = normalizedAvailable.get(primary);
+    if (primaryMatch) return primaryMatch;
+  }
+
+  return fallback;
+}
+
 export function pickLocalizedText(
   mapping: Record<string, string> | null | undefined,
   lang: string,

@@ -47,6 +47,8 @@ export {
   isValidIsoCountry,
   getCountryName,
   getLanguageName,
+  formatLanguageLabel,
+  negotiateLocale,
   pickLocalizedText,
 } from "./iso";
 

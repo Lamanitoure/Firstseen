@@ -6,6 +6,15 @@ import type {
   ArchiveIndexPayload,
   RouteState,
 } from "./types";
+import {
+  AUTO_LOCALE_OPTION,
+  buildRoutePath,
+  FALLBACK_DEFAULT_LOCALE,
+  getDevicePreferredLocales,
+  parsePathname,
+  readStoredLocale,
+  writeStoredLocale,
+} from "./utils/localePreference";
 import { registerWebMcpTools } from "./webmcp";
 import { ContributeBuilder } from "./components/ContributeBuilder";
 import { GlobalGraphExplorer } from "./components/GlobalGraphExplorer";
@@ -13,69 +22,20 @@ import { HomeExplorer } from "./components/HomeExplorer";
 import { StoryView } from "./components/StoryView";
 import { TopBar } from "./components/TopBar";
 
-function getDevicePreferredLocales(): string[] {
-  if (typeof navigator === "undefined") return [];
-  if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
-    return [...navigator.languages];
-  }
-  return navigator.language ? [navigator.language] : [];
-}
-
-function parsePathname(
-  pathname: string,
-  locales: string[],
-  defaultLocale: string
-): { route: RouteState; hasExplicitLocale: boolean } {
-  const parts = pathname.split("/").filter(Boolean);
-  let lang = negotiateLocale(getDevicePreferredLocales(), locales, defaultLocale);
-  let offset = 0;
-  let hasExplicitLocale = false;
-
-  if (parts[0] && locales.includes(parts[0])) {
-    lang = parts[0];
-    offset = 1;
-    hasExplicitLocale = true;
-  }
-
-  const section = parts[offset];
-  const slug = parts[offset + 1];
-
-  if (section === "trend" && slug) {
-    return {
-      route: { view: "trend", lang, trendId: decodeURIComponent(slug) },
-      hasExplicitLocale,
-    };
-  }
-  if (section === "graph") {
-    return { route: { view: "graph", lang }, hasExplicitLocale };
-  }
-  if (section === "contribute") {
-    return { route: { view: "contribute", lang }, hasExplicitLocale };
-  }
-  return { route: { view: "home", lang }, hasExplicitLocale };
-}
-
-function buildRoutePath(route: RouteState): string {
-  if (route.view === "trend") {
-    return `/${route.lang}/trend/${encodeURIComponent(route.trendId)}/`;
-  }
-  if (route.view === "graph") {
-    return `/${route.lang}/graph/`;
-  }
-  if (route.view === "contribute") {
-    return `/${route.lang}/contribute/`;
-  }
-  return `/${route.lang}/`;
-}
-
 export const App: React.FC = () => {
   const locales = useMemo(() => getDiscoveredLocales(), []);
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [indexData, setIndexData] = useState<ArchiveIndexPayload | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [localePreference, setLocalePreference] = useState<string | null>(() =>
+    readStoredLocale(locales)
+  );
+
   const [route, setRoute] = useState<RouteState>(
-    () => parsePathname(window.location.pathname, locales, locales[0] ?? "").route
+    () =>
+      parsePathname(window.location.pathname, locales, FALLBACK_DEFAULT_LOCALE)
+        .route
   );
 
   useEffect(() => {
@@ -97,10 +57,14 @@ export const App: React.FC = () => {
         setIndexData(idx);
 
         const active = locales.length > 0 ? locales : idx.locales;
+        const stored = readStoredLocale(active);
+        setLocalePreference(stored);
+
         const parsed = parsePathname(
           window.location.pathname,
           active,
-          cfg.default_locale
+          cfg.default_locale,
+          { storedLocale: stored }
         );
         setRoute(parsed.route);
 
@@ -121,17 +85,35 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const onPopState = () => {
-      const def = config?.default_locale ?? locales[0] ?? "";
-      setRoute(parsePathname(window.location.pathname, locales, def).route);
+      const active =
+        locales.length > 0 ? locales : (indexData?.locales ?? locales);
+      const def = config?.default_locale ?? FALLBACK_DEFAULT_LOCALE;
+      setRoute(parsePathname(window.location.pathname, active, def).route);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [config?.default_locale, locales]);
+  }, [config?.default_locale, indexData?.locales, locales]);
 
-  const strings = useMemo(() => {
-    const def = config?.default_locale ?? locales[0] ?? "";
-    return getStrings(route.lang, def);
-  }, [route.lang, config?.default_locale, locales]);
+  const defaultLocale = config?.default_locale ?? FALLBACK_DEFAULT_LOCALE;
+  const activeLocales = useMemo(
+    () => (locales.length > 0 ? locales : (indexData?.locales ?? [])),
+    [locales, indexData?.locales]
+  );
+
+  const deviceResolvedLocale = useMemo(
+    () =>
+      negotiateLocale(
+        getDevicePreferredLocales(),
+        activeLocales,
+        defaultLocale
+      ),
+    [activeLocales, defaultLocale]
+  );
+
+  const strings = useMemo(
+    () => getStrings(route.lang, defaultLocale),
+    [route.lang, defaultLocale]
+  );
 
   useEffect(() => {
     document.documentElement.lang = route.lang;
@@ -164,6 +146,19 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
+  const changeLocalePreference = useCallback(
+    (nextLocale: string | null) => {
+      writeStoredLocale(nextLocale, activeLocales);
+      setLocalePreference(nextLocale);
+      const targetLang =
+        nextLocale && activeLocales.includes(nextLocale)
+          ? nextLocale
+          : deviceResolvedLocale;
+      navigate({ ...route, lang: targetLang });
+    },
+    [activeLocales, deviceResolvedLocale, navigate, route]
+  );
+
   if (loadError) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper p-6 text-ink">
@@ -189,15 +184,26 @@ export const App: React.FC = () => {
     );
   }
 
-  const activeLocales = locales.length > 0 ? locales : indexData.locales;
+  const selectorPreference =
+    localePreference !== null
+      ? localePreference
+      : route.lang === deviceResolvedLocale
+        ? AUTO_LOCALE_OPTION
+        : route.lang;
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
       <TopBar
         lang={route.lang}
+        locales={activeLocales}
+        localePreference={
+          selectorPreference === AUTO_LOCALE_OPTION ? null : selectorPreference
+        }
+        deviceResolvedLocale={deviceResolvedLocale}
         route={route}
         strings={strings}
         onNavigate={navigate}
+        onChangeLocalePreference={changeLocalePreference}
       />
 
       <main className="flex-1">

@@ -13,6 +13,17 @@ import {
   projectIsoCountry,
   resolveAlpha2FromNumeric,
 } from "../src/web/utils/worldGeo";
+import {
+  AUTO_LOCALE_OPTION,
+  buildRoutePath,
+  FALLBACK_DEFAULT_LOCALE,
+  LOCALE_STORAGE_KEY,
+  parsePathname,
+  readStoredLocale,
+  resolveEffectiveLocale,
+  type StorageLike,
+  writeStoredLocale,
+} from "../src/web/utils/localePreference";
 
 const config = loadConfig();
 
@@ -177,4 +188,71 @@ test("negotiateLocale matches device preferred languages and Accept-Language hea
   assert.equal(negotiateLocale("fr-CA,fr;q=0.9,en;q=0.8", ["en", "fr"], "en"), "fr");
   assert.equal(negotiateLocale([], ["en", "fr"], "en"), "en");
 });
+
+test("localePreference defaults to English fallback, honors stored overrides, and resets on auto", () => {
+  assert.equal(FALLBACK_DEFAULT_LOCALE, "en");
+
+  const backing = new Map<string, string>();
+  const storage: StorageLike = {
+    getItem: (k) => backing.get(k) ?? null,
+    setItem: (k, v) => {
+      backing.set(k, v);
+    },
+    removeItem: (k) => {
+      backing.delete(k);
+    },
+  };
+
+  // Unsupported device locale falls back to English
+  assert.equal(
+    resolveEffectiveLocale({
+      deviceLocales: ["es-ES"],
+      availableLocales: ["en", "fr"],
+      defaultLocale: FALLBACK_DEFAULT_LOCALE,
+    }),
+    "en"
+  );
+
+  // French device negotiates to French when no override is stored
+  assert.equal(readStoredLocale(["en", "fr"], storage), null);
+  assert.equal(
+    parsePathname("/", ["en", "fr"], "en", {
+      storedLocale: readStoredLocale(["en", "fr"], storage),
+      deviceLocales: ["fr-FR"],
+    }).route.lang,
+    "fr"
+  );
+
+  // User override to English persists over French device language
+  writeStoredLocale("en", ["en", "fr"], storage);
+  assert.equal(backing.get(LOCALE_STORAGE_KEY), "en");
+  assert.equal(
+    parsePathname("/", ["en", "fr"], "en", {
+      storedLocale: readStoredLocale(["en", "fr"], storage),
+      deviceLocales: ["fr-FR"],
+    }).route.lang,
+    "en"
+  );
+
+  // Explicit URL locale still wins for deep links
+  const explicitParsed = parsePathname("/fr/trend/renegade-dance/", ["en", "fr"], "en", {
+    storedLocale: readStoredLocale(["en", "fr"], storage),
+    deviceLocales: ["en-US"],
+  });
+  assert.equal(explicitParsed.hasExplicitLocale, true);
+  assert.equal(explicitParsed.route.lang, "fr");
+  assert.equal(buildRoutePath(explicitParsed.route), "/fr/trend/renegade-dance/");
+
+  // Selecting auto clears stored override and returns to device preference
+  writeStoredLocale(AUTO_LOCALE_OPTION, ["en", "fr"], storage);
+  assert.equal(readStoredLocale(["en", "fr"], storage), null);
+  assert.equal(
+    parsePathname("/", ["en", "fr"], "en", {
+      storedLocale: readStoredLocale(["en", "fr"], storage),
+      deviceLocales: ["fr-FR"],
+    }).route.lang,
+    "fr"
+  );
+});
+
 

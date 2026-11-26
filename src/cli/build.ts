@@ -237,8 +237,15 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
     (function () {
       var available = ${JSON.stringify(locales)};
       var fallback = ${JSON.stringify(config.default_locale)};
-      var prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || fallback]);
       var target = fallback;
+      try {
+        var stored = window.localStorage.getItem("firstseen.locale");
+        if (stored && available.indexOf(stored) !== -1) {
+          window.location.replace("/" + stored + "/");
+          return;
+        }
+      } catch (e) {}
+      var prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || fallback]);
       for (var i = 0; i < prefs.length; i++) {
         var raw = String(prefs[i] || "").trim().toLowerCase();
         if (!raw) continue;

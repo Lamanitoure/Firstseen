@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { negotiateLocale } from "../core/iso";
 import { getDiscoveredLocales, getStrings, t } from "./i18n";
 import type {
   AppConfig,
@@ -12,33 +13,46 @@ import { HomeExplorer } from "./components/HomeExplorer";
 import { StoryView } from "./components/StoryView";
 import { TopBar } from "./components/TopBar";
 
+function getDevicePreferredLocales(): string[] {
+  if (typeof navigator === "undefined") return [];
+  if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
+    return [...navigator.languages];
+  }
+  return navigator.language ? [navigator.language] : [];
+}
+
 function parsePathname(
   pathname: string,
   locales: string[],
   defaultLocale: string
-): RouteState {
+): { route: RouteState; hasExplicitLocale: boolean } {
   const parts = pathname.split("/").filter(Boolean);
-  let lang = defaultLocale;
+  let lang = negotiateLocale(getDevicePreferredLocales(), locales, defaultLocale);
   let offset = 0;
+  let hasExplicitLocale = false;
 
   if (parts[0] && locales.includes(parts[0])) {
     lang = parts[0];
     offset = 1;
+    hasExplicitLocale = true;
   }
 
   const section = parts[offset];
   const slug = parts[offset + 1];
 
   if (section === "trend" && slug) {
-    return { view: "trend", lang, trendId: decodeURIComponent(slug) };
+    return {
+      route: { view: "trend", lang, trendId: decodeURIComponent(slug) },
+      hasExplicitLocale,
+    };
   }
   if (section === "graph") {
-    return { view: "graph", lang };
+    return { route: { view: "graph", lang }, hasExplicitLocale };
   }
   if (section === "contribute") {
-    return { view: "contribute", lang };
+    return { route: { view: "contribute", lang }, hasExplicitLocale };
   }
-  return { view: "home", lang };
+  return { route: { view: "home", lang }, hasExplicitLocale };
 }
 
 function buildRoutePath(route: RouteState): string {
@@ -60,8 +74,8 @@ export const App: React.FC = () => {
   const [indexData, setIndexData] = useState<ArchiveIndexPayload | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [route, setRoute] = useState<RouteState>(() =>
-    parsePathname(window.location.pathname, locales, locales[0] ?? "")
+  const [route, setRoute] = useState<RouteState>(
+    () => parsePathname(window.location.pathname, locales, locales[0] ?? "").route
   );
 
   useEffect(() => {
@@ -82,16 +96,16 @@ export const App: React.FC = () => {
         setConfig(cfg);
         setIndexData(idx);
 
+        const active = locales.length > 0 ? locales : idx.locales;
         const parsed = parsePathname(
           window.location.pathname,
-          locales.length > 0 ? locales : idx.locales,
+          active,
           cfg.default_locale
         );
-        setRoute(parsed);
+        setRoute(parsed.route);
 
-        const expectedPath = buildRoutePath(parsed);
-        if (window.location.pathname === "/") {
-          window.history.replaceState(null, "", expectedPath);
+        if (!parsed.hasExplicitLocale) {
+          window.history.replaceState(null, "", buildRoutePath(parsed.route));
         }
       })
       .catch((err) => {
@@ -108,7 +122,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const onPopState = () => {
       const def = config?.default_locale ?? locales[0] ?? "";
-      setRoute(parsePathname(window.location.pathname, locales, def));
+      setRoute(parsePathname(window.location.pathname, locales, def).route);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -150,50 +164,40 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  const switchLanguage = useCallback(
-    (nextLang: string) => {
-      navigate({ ...route, lang: nextLang });
-    },
-    [navigate, route]
-  );
-
   if (loadError) {
     return (
-      <div className="mx-auto max-w-xl px-6 py-20 text-center">
-        <h1 className="font-display text-2xl font-semibold text-ink">
-          {t(strings, "app.name")}
-        </h1>
-        <p className="mt-3 font-mono-tabular text-sm text-ochre">
-          {loadError === "__LOAD_FAILED__"
-            ? t(strings, "error.load_failed")
-            : loadError}
-        </p>
+      <div className="flex min-h-screen items-center justify-center bg-paper p-6 text-ink">
+        <div className="max-w-md border border-hairline bg-surface p-6 text-center">
+          <h1 className="font-serif text-xl font-semibold">
+            {t(strings, "app.name")}
+          </h1>
+          <p className="mt-2 text-sm text-ink-muted">
+            {loadError === "__LOAD_FAILED__"
+              ? t(strings, "error.load_failed")
+              : `${t(strings, "error.load_failed")}: ${loadError}`}
+          </p>
+        </div>
       </div>
     );
   }
 
   if (!config || !indexData) {
     return (
-      <div className="mx-auto max-w-6xl px-6 py-20">
-        <p className="font-mono-tabular text-sm text-ink-muted">
-          {t(strings, "app.loading", "…")}
-        </p>
+      <div className="flex min-h-screen items-center justify-center bg-paper text-sm text-ink-muted">
+        {t(strings, "app.loading")}
       </div>
     );
   }
 
-  const activeLocales =
-    locales.length > 0 ? locales : indexData.locales;
+  const activeLocales = locales.length > 0 ? locales : indexData.locales;
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
       <TopBar
         lang={route.lang}
-        locales={activeLocales}
         route={route}
         strings={strings}
         onNavigate={navigate}
-        onSwitchLanguage={switchLanguage}
       />
 
       <main className="flex-1">

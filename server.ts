@@ -13,7 +13,6 @@ import {
   discoverLocales,
   loadConfig,
   loadLocale,
-  negotiateLocale,
   ROOT,
 } from "./src/core/config";
 import { loadRawTrendFiles } from "./src/core/loader";
@@ -118,15 +117,6 @@ async function startServer(): Promise<void> {
   });
   app.get("/robots.txt", (_req, res) => {
     res.type("text/plain").sendFile(path.join(SITE_DIR, "robots.txt"));
-  });
-
-  app.get("/", (req, res) => {
-    const targetLang = negotiateLocale(
-      req.headers["accept-language"],
-      locales,
-      config.default_locale
-    );
-    res.redirect(302, `/${targetLang}/`);
   });
 
   if (!isProd) {

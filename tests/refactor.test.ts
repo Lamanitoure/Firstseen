@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadConfig } from "../src/core/config";
 import { buildIndex, buildTrendJson } from "../src/core/export";
+import { negotiateLocale } from "../src/core/iso";
 import { loadRawTrendFiles } from "../src/core/loader";
 import { resolvePlatformEmbedUrl } from "../src/core/normalize";
 import { validateTrendObject, validateTrendsCollection } from "../src/core/validator";
@@ -168,3 +169,12 @@ test("validateTrendObject attaches structured template params for localized UI e
   assert.equal(v16?.params?.creator, "p1");
   assert.equal(v16?.params?.count, 2);
 });
+
+test("negotiateLocale matches device preferred languages and Accept-Language headers", () => {
+  assert.equal(negotiateLocale(["fr-FR", "en-US"], ["en", "fr"], "en"), "fr");
+  assert.equal(negotiateLocale(["en-GB", "fr-FR"], ["en", "fr"], "en"), "en");
+  assert.equal(negotiateLocale(["es-ES"], ["en", "fr"], "en"), "en");
+  assert.equal(negotiateLocale("fr-CA,fr;q=0.9,en;q=0.8", ["en", "fr"], "en"), "fr");
+  assert.equal(negotiateLocale([], ["en", "fr"], "en"), "en");
+});
+

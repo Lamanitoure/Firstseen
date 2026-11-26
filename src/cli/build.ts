@@ -232,8 +232,24 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
 <html lang="${escapeHtml(config.default_locale)}">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="refresh" content="0; url=/${escapeHtml(config.default_locale)}/" />
   <title>${escapeHtml(defaultAppName)}</title>
+  <script>
+    (function () {
+      var available = ${JSON.stringify(locales)};
+      var fallback = ${JSON.stringify(config.default_locale)};
+      var prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || fallback]);
+      var target = fallback;
+      for (var i = 0; i < prefs.length; i++) {
+        var raw = String(prefs[i] || "").trim().toLowerCase();
+        if (!raw) continue;
+        var primary = raw.split(/[-_]/)[0];
+        if (available.indexOf(raw) !== -1) { target = raw; break; }
+        if (available.indexOf(primary) !== -1) { target = primary; break; }
+      }
+      window.location.replace("/" + target + "/");
+    })();
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=/${escapeHtml(config.default_locale)}/" /></noscript>
 </head>
 <body><a href="/${escapeHtml(config.default_locale)}/">${escapeHtml(defaultAppName)}</a></body>
 </html>`;

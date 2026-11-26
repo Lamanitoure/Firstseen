@@ -274,6 +274,55 @@ def _check_derivations(data: dict[str, Any]) -> list[str]:
     return errors
 
 
+def _check_single_claim(
+    claim: Any, creator_ids: set[str], content_ids: set[str]
+) -> list[str]:
+    """Return V06, V09, V10, and V14 errors for a single claim entry."""
+    if not isinstance(claim, dict):
+        return ["V14: claim entry is not a mapping"]
+    kid = str(claim.get("id", "<unknown>"))
+    errors: list[str] = []
+    by = claim.get("by")
+    if not isinstance(by, str) or by not in creator_ids:
+        errors.append(f"V06: claim '{kid}' unknown creator {by!r}")
+    text = claim.get("text")
+    if not isinstance(text, dict) or not isinstance(text.get("en"), str) or not text["en"].strip():
+        errors.append(f"V14: claim '{kid}' missing English text")
+    source_url = claim.get("source_url")
+    if not _is_https_url(source_url):
+        errors.append(f"V09: claim '{kid}' source_url must start with https:// ({source_url!r})")
+    certainty = claim.get("certainty")
+    if not isinstance(certainty, str) or certainty not in CERTAINTY:
+        errors.append(f"V10: claim '{kid}' bad certainty {certainty!r}")
+    contradicted = claim.get("contradicted_by")
+    if contradicted is not None:
+        if not isinstance(contradicted, list):
+            errors.append(f"V14: claim '{kid}' contradicted_by must be a list")
+        else:
+            for cid in contradicted:
+                if not isinstance(cid, str) or cid not in content_ids:
+                    errors.append(
+                        f"V14: claim '{kid}' unknown contradicted_by content {cid!r}"
+                    )
+    return errors
+
+
+def _check_claims(data: dict[str, Any]) -> list[str]:
+    """Return validation errors for all claims in the trend."""
+    claims = data.get("claims")
+    if claims is None:
+        return []
+    if not isinstance(claims, list):
+        return ["V14: claims must be a list"]
+    creator_ids = _creator_ids(data)
+    contents = data.get("contents")
+    content_ids = set(_content_by_id(contents)) if isinstance(contents, list) else set()
+    errors: list[str] = []
+    for claim in claims:
+        errors.extend(_check_single_claim(claim, creator_ids, content_ids))
+    return errors
+
+
 def validate_trend(
     data: Any,
     platforms: set[str],
@@ -296,4 +345,5 @@ def validate_trend(
     errors.extend(_check_contents_non_empty(data.get("contents")))
     errors.extend(_check_contents(data, platforms, countries))
     errors.extend(_check_derivations(data))
+    errors.extend(_check_claims(data))
     return errors

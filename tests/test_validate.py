@@ -150,3 +150,10 @@ def test_cycle() -> None:
     data["contents"][0]["derives_from"] = "c3"
     data["contents"][0]["derive_type"] = "copy"
     assert "V13" in codes(data)
+
+
+def test_claim_unknown_content() -> None:
+    """A claim referencing an unknown content in contradicted_by produces V14."""
+    data = load_fixture()
+    data["claims"][0]["contradicted_by"] = ["c99"]
+    assert "V14" in codes(data)

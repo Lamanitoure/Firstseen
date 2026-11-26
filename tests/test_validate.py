@@ -1,4 +1,4 @@
-"""Tests for trend structural validation."""
+"""Tests for First Seen trend data validation."""
 
 from pathlib import Path
 
@@ -17,13 +17,13 @@ def load_fixture() -> dict:
         return yaml.safe_load(handle)
 
 
-def codes(data: object) -> set[str]:
-    """Return the set of validation error code prefixes for data."""
+def codes(data) -> set[str]:
+    """Return the set of Vxx error code prefixes returned by validate_trend."""
     return {err.split(":", 1)[0] for err in validate_trend(data, PLATFORMS, COUNTRIES)}
 
 
 def test_fixture_is_valid() -> None:
-    """The demo-dance fixture passes validation with zero errors."""
+    """The demo-dance fixture passes all validation checks."""
     assert validate_trend(load_fixture(), PLATFORMS, COUNTRIES) == []
 
 
@@ -33,91 +33,91 @@ def test_not_a_mapping() -> None:
 
 
 def test_missing_key() -> None:
-    """Deleting a required top-level key produces V01."""
+    """Missing required top-level key produces V01."""
     data = load_fixture()
     del data["claims"]
     assert "V01" in codes(data)
 
 
 def test_bad_id() -> None:
-    """An id with uppercase or spaces produces V02."""
+    """Invalid trend id format produces V02."""
     data = load_fixture()
     data["id"] = "Bad Id"
     assert "V02" in codes(data)
 
 
 def test_bad_kind() -> None:
-    """An unknown kind produces V02."""
+    """Unknown trend kind produces V02."""
     data = load_fixture()
     data["kind"] = "song"
     assert "V02" in codes(data)
 
 
 def test_missing_english_name() -> None:
-    """Missing names.en produces V03."""
+    """Missing English name produces V03."""
     data = load_fixture()
     data["names"] = {"fr": "Seulement français"}
     assert "V03" in codes(data)
 
 
 def test_duplicate_content_id() -> None:
-    """Duplicate content ids produce V04."""
+    """Duplicate content id produces V04."""
     data = load_fixture()
     data["contents"][1]["id"] = "c1"
     assert "V04" in codes(data)
 
 
 def test_no_contents() -> None:
-    """An empty contents list produces V15."""
+    """Empty contents list produces V15."""
     data = load_fixture()
     data["contents"] = []
     assert "V15" in codes(data)
 
 
 def test_unknown_platform() -> None:
-    """An unknown platform on a content produces V05."""
+    """Unknown content platform produces V05."""
     data = load_fixture()
     data["contents"][0]["platform"] = "myspace"
     assert "V05" in codes(data)
 
 
 def test_unknown_creator() -> None:
-    """An unknown creator on a content produces V06."""
+    """Unknown content creator produces V06."""
     data = load_fixture()
     data["contents"][0]["creator"] = "p99"
     assert "V06" in codes(data)
 
 
 def test_bad_date() -> None:
-    """An invalid calendar date on a content produces V07."""
+    """Invalid published date produces V07."""
     data = load_fixture()
     data["contents"][0]["published"] = "2024-13-40"
     assert "V07" in codes(data)
 
 
 def test_unknown_country() -> None:
-    """An unknown country code on a content produces V08."""
+    """Unknown country code produces V08."""
     data = load_fixture()
     data["contents"][0]["country"] = "XX"
     assert "V08" in codes(data)
 
 
 def test_country_meaning_required() -> None:
-    """A non-null country with null country_meaning produces V08."""
+    """Null country_meaning when country is set produces V08."""
     data = load_fixture()
     data["contents"][0]["country_meaning"] = None
     assert "V08" in codes(data)
 
 
 def test_url_must_be_https() -> None:
-    """A non-https content url produces V09."""
+    """Non-https content url produces V09."""
     data = load_fixture()
     data["contents"][0]["url"] = "http://example.com/x"
     assert "V09" in codes(data)
 
 
 def test_bad_certainty() -> None:
-    """An unknown certainty on a content produces V10."""
+    """Invalid certainty produces V10."""
     data = load_fixture()
     data["contents"][0]["certainty"] = "sure"
     assert "V10" in codes(data)
@@ -131,21 +131,21 @@ def test_derive_type_required() -> None:
 
 
 def test_derives_from_unknown() -> None:
-    """Pointing derives_from to an unknown content id produces V11."""
+    """Referencing unknown parent in derives_from produces V11."""
     data = load_fixture()
     data["contents"][1]["derives_from"] = "c99"
     assert "V11" in codes(data)
 
 
 def test_derived_before_parent() -> None:
-    """A derived content published earlier than its parent produces V12."""
+    """Derived content dated earlier than parent produces V12."""
     data = load_fixture()
     data["contents"][1]["published"] = "2024-01-01"
     assert "V12" in codes(data)
 
 
 def test_cycle() -> None:
-    """A derivation cycle across contents produces V13."""
+    """Circular derivation chain produces V13."""
     data = load_fixture()
     data["contents"][0]["derives_from"] = "c3"
     data["contents"][0]["derive_type"] = "copy"
@@ -153,7 +153,7 @@ def test_cycle() -> None:
 
 
 def test_claim_unknown_content() -> None:
-    """A claim referencing an unknown content in contradicted_by produces V14."""
+    """Unknown content id in claim contradicted_by produces V14."""
     data = load_fixture()
     data["claims"][0]["contradicted_by"] = ["c99"]
     assert "V14" in codes(data)

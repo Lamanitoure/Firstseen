@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from engine.normalize import normalize_url
 from engine.reference import first_seen
 from engine.schema import INTERPRETATION, LANGS, SCHEMA_VERSION
 
@@ -101,4 +102,34 @@ def build_trend_json(trend: dict[str, Any]) -> dict[str, Any]:
         "contents": public_contents,
         "claims": _build_claims(trend, creators),
         "meta": _build_meta(trend_id, raw_contents),
+    }
+
+
+def build_index(trends: list[dict[str, Any]]) -> dict[str, Any]:
+    """Build the S5 public index JSON dict across all given trends."""
+    summaries: list[dict[str, Any]] = []
+    urls: dict[str, str] = {}
+    for trend in trends:
+        trend_id = trend["id"]
+        summaries.append(
+            {
+                "id": trend_id,
+                "kind": trend["kind"],
+                "names": trend["names"],
+            }
+        )
+        for content in trend.get("contents") or []:
+            normalized = normalize_url(content.get("url"))
+            if normalized is None:
+                continue
+            existing = urls.get(normalized)
+            if existing is not None and existing != trend_id:
+                raise ValueError(
+                    f"duplicate url '{normalized}' in '{existing}' and '{trend_id}'"
+                )
+            urls[normalized] = trend_id
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "trends": summaries,
+        "urls": urls,
     }

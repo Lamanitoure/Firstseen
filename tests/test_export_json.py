@@ -1,6 +1,10 @@
 """Tests for public JSON export builders."""
 
-from engine.export_json import build_trend_json
+import copy
+
+import pytest
+
+from engine.export_json import build_index, build_trend_json
 from engine.load import load_trends
 
 
@@ -31,3 +35,27 @@ def test_trend_json() -> None:
         "en": "/en/trend/demo-dance/",
         "fr": "/fr/trend/demo-dance/",
     }
+
+
+def test_index() -> None:
+    """build_index returns schema_version, trends summary list, and normalized urls map."""
+    index = build_index([load_demo_trend()])
+    assert index["schema_version"] == "1"
+    assert index["trends"] == [
+        {
+            "id": "demo-dance",
+            "kind": "dance",
+            "names": {"en": "Demo Dance", "fr": "Danse démo"},
+        }
+    ]
+    assert index["urls"]["example.com/tiktok/demo_one/1"] == "demo-dance"
+    assert len(index["urls"]) == 5
+
+
+def test_index_duplicate_url() -> None:
+    """Same normalized url across two different trends raises ValueError."""
+    first = load_demo_trend()
+    second = copy.deepcopy(first)
+    second["id"] = "demo-dance-copy"
+    with pytest.raises(ValueError, match="duplicate url"):
+        build_index([first, second])

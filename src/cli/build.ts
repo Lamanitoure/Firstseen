@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { exportTrendJsonSchema } from "../schema/index";
 import {
   discoverLocales,
+  getLocaleDirection,
   loadConfig,
   loadLocale,
   pickLocalizedText,
@@ -50,7 +51,7 @@ function injectHeadMetadata(
 ): string {
   let html = templateHtml.replace(
     /<html[^>]*lang="[^"]*"[^>]*>/i,
-    `<html lang="${escapeHtml(options.lang)}">`
+    `<html lang="${escapeHtml(options.lang)}" dir="${getLocaleDirection(options.lang)}">`
   );
   html = html.replace(
     /<title>[\s\S]*?<\/title>/i,
@@ -229,30 +230,20 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
       const defaultAppName = defaultStrings["app.name"] ?? "First Seen";
 
       const defaultRedirectHtml = `<!doctype html>
-<html lang="${escapeHtml(config.default_locale)}">
+<html lang="${escapeHtml(config.default_locale)}" dir="${getLocaleDirection(config.default_locale)}">
 <head>
   <meta charset="utf-8" />
   <title>${escapeHtml(defaultAppName)}</title>
   <script>
     (function () {
       var available = ${JSON.stringify(locales)};
-      var fallback = ${JSON.stringify(config.default_locale)};
-      var target = fallback;
+      var target = ${JSON.stringify(config.default_locale)};
       try {
         var stored = window.localStorage.getItem("firstseen.locale");
         if (stored && available.indexOf(stored) !== -1) {
-          window.location.replace("/" + stored + "/");
-          return;
+          target = stored;
         }
       } catch (e) {}
-      var prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || fallback]);
-      for (var i = 0; i < prefs.length; i++) {
-        var raw = String(prefs[i] || "").trim().toLowerCase();
-        if (!raw) continue;
-        var primary = raw.split(/[-_]/)[0];
-        if (available.indexOf(raw) !== -1) { target = raw; break; }
-        if (available.indexOf(primary) !== -1) { target = primary; break; }
-      }
       window.location.replace("/" + target + "/");
     })();
   </script>

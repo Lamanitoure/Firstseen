@@ -1,52 +1,43 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Globe } from "lucide-react";
 import { formatLanguageLabel } from "../../core/iso";
-import { t, tf } from "../i18n";
-import { AUTO_LOCALE_OPTION } from "../utils/localePreference";
+import { t } from "../i18n";
 
 interface LanguageSelectorProps {
+  lang: string;
+  defaultLocale: string;
   locales: string[];
-  selectedPreference: string | null;
-  deviceResolvedLocale: string;
   strings: Record<string, string>;
-  onChangePreference: (nextLocale: string | null) => void;
+  onChangeLocale: (nextLocale: string) => void;
 }
 
 export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
+  lang,
+  defaultLocale,
   locales,
-  selectedPreference,
-  deviceResolvedLocale,
   strings,
-  onChangePreference,
+  onChangeLocale,
 }) => {
-  if (locales.length <= 1) return null;
+  const orderedLocales = useMemo(() => {
+    const rest = locales.filter((code) => code !== defaultLocale);
+    return locales.includes(defaultLocale) ? [defaultLocale, ...rest] : locales;
+  }, [defaultLocale, locales]);
 
-  const value =
-    selectedPreference && locales.includes(selectedPreference)
-      ? selectedPreference
-      : AUTO_LOCALE_OPTION;
+  if (orderedLocales.length <= 1) return null;
 
   return (
     <label className="relative inline-flex shrink-0 items-center border border-hairline bg-surface text-xs text-ink transition-colors focus-within:border-lapis hover:border-ink-muted">
       <Globe
-        className="pointer-events-none ml-2 h-3.5 w-3.5 shrink-0 text-ink-muted"
+        className="pointer-events-none ms-2 h-3.5 w-3.5 shrink-0 text-ink-muted"
         aria-hidden="true"
       />
       <select
         aria-label={t(strings, "lang.switch_label")}
-        value={value}
-        onChange={(e) => {
-          const next = e.target.value;
-          onChangePreference(next === AUTO_LOCALE_OPTION ? null : next);
-        }}
-        className="cursor-pointer appearance-none bg-transparent py-1 pr-5 pl-1 text-[11px] font-medium text-ink focus:outline-none sm:py-1.5 sm:pr-6 sm:pl-1.5 sm:text-xs"
+        value={lang}
+        onChange={(e) => onChangeLocale(e.target.value)}
+        className="cursor-pointer appearance-none bg-transparent py-1 pe-5 ps-1 text-[11px] font-medium text-ink focus:outline-none sm:py-1.5 sm:pe-6 sm:ps-1.5 sm:text-xs"
       >
-        <option value={AUTO_LOCALE_OPTION}>
-          {tf(strings, "lang.auto_option", {
-            lang: deviceResolvedLocale.toUpperCase(),
-          })}
-        </option>
-        {locales.map((code) => (
+        {orderedLocales.map((code) => (
           <option key={code} value={code}>
             {formatLanguageLabel(code, code)}
           </option>
@@ -54,7 +45,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
       </select>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-1.5 text-[10px] text-ink-muted sm:right-2"
+        className="pointer-events-none absolute end-1.5 text-[10px] text-ink-muted sm:end-2"
       >
         ▾
       </span>

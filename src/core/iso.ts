@@ -60,6 +60,44 @@ export function formatLanguageLabel(code: string, uiLang?: string): string {
   return raw.charAt(0).toLocaleUpperCase(targetLocale) + raw.slice(1);
 }
 
+const RTL_PRIMARY_LANGS = new Set([
+  "ar",
+  "arc",
+  "dv",
+  "fa",
+  "ha",
+  "he",
+  "iw",
+  "khw",
+  "ks",
+  "ku",
+  "ps",
+  "sd",
+  "ug",
+  "ur",
+  "yi",
+]);
+
+export function getLocaleDirection(lang: string | null | undefined): "rtl" | "ltr" {
+  if (!lang) return "ltr";
+  const clean = lang.trim();
+  if (!clean) return "ltr";
+  try {
+    const loc = new Intl.Locale(clean) as Intl.Locale & {
+      getTextInfo?: () => { direction?: string };
+      textInfo?: { direction?: string };
+    };
+    const dir = loc.getTextInfo?.().direction ?? loc.textInfo?.direction;
+    if (dir === "rtl" || dir === "ltr") {
+      return dir;
+    }
+  } catch {
+    // Fallback below
+  }
+  const primary = clean.toLowerCase().split(/[-_]/)[0];
+  return RTL_PRIMARY_LANGS.has(primary) ? "rtl" : "ltr";
+}
+
 function parseAcceptLanguage(header: string): string[] {
   return header
     .split(",")

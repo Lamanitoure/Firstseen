@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadConfig } from "../src/core/config";
 import { buildIndex, buildTrendJson } from "../src/core/export";
-import { negotiateLocale } from "../src/core/iso";
+import { getLocaleDirection, negotiateLocale } from "../src/core/iso";
 import { loadRawTrendFiles } from "../src/core/loader";
 import { resolvePlatformEmbedUrl } from "../src/core/normalize";
 import { validateTrendObject, validateTrendsCollection } from "../src/core/validator";
@@ -14,7 +14,6 @@ import {
   resolveAlpha2FromNumeric,
 } from "../src/web/utils/worldGeo";
 import {
-  AUTO_LOCALE_OPTION,
   buildRoutePath,
   FALLBACK_DEFAULT_LOCALE,
   LOCALE_STORAGE_KEY,
@@ -189,7 +188,7 @@ test("negotiateLocale matches device preferred languages and Accept-Language hea
   assert.equal(negotiateLocale([], ["en", "fr"], "en"), "en");
 });
 
-test("localePreference defaults to English fallback, honors stored overrides, and resets on auto", () => {
+test("localePreference defaults to English, honors stored overrides, and preserves deep links", () => {
   assert.equal(FALLBACK_DEFAULT_LOCALE, "en");
 
   const backing = new Map<string, string>();
@@ -203,56 +202,50 @@ test("localePreference defaults to English fallback, honors stored overrides, an
     },
   };
 
-  // Unsupported device locale falls back to English
+  const localesWithArFirst = ["ar", "en", "es", "fr", "ja", "pt"];
+
+  // Defaults to English when no preference or URL locale is present, even when ar sorts first
+  assert.equal(readStoredLocale(localesWithArFirst, storage), null);
   assert.equal(
     resolveEffectiveLocale({
-      deviceLocales: ["es-ES"],
-      availableLocales: ["en", "fr"],
+      availableLocales: localesWithArFirst,
       defaultLocale: FALLBACK_DEFAULT_LOCALE,
     }),
     "en"
   );
-
-  // French device negotiates to French when no override is stored
-  assert.equal(readStoredLocale(["en", "fr"], storage), null);
   assert.equal(
-    parsePathname("/", ["en", "fr"], "en", {
-      storedLocale: readStoredLocale(["en", "fr"], storage),
-      deviceLocales: ["fr-FR"],
-    }).route.lang,
-    "fr"
-  );
-
-  // User override to English persists over French device language
-  writeStoredLocale("en", ["en", "fr"], storage);
-  assert.equal(backing.get(LOCALE_STORAGE_KEY), "en");
-  assert.equal(
-    parsePathname("/", ["en", "fr"], "en", {
-      storedLocale: readStoredLocale(["en", "fr"], storage),
-      deviceLocales: ["fr-FR"],
+    parsePathname("/", localesWithArFirst, "en", {
+      storedLocale: readStoredLocale(localesWithArFirst, storage),
     }).route.lang,
     "en"
   );
 
-  // Explicit URL locale still wins for deep links
-  const explicitParsed = parsePathname("/fr/trend/renegade-dance/", ["en", "fr"], "en", {
-    storedLocale: readStoredLocale(["en", "fr"], storage),
-    deviceLocales: ["en-US"],
-  });
-  assert.equal(explicitParsed.hasExplicitLocale, true);
-  assert.equal(explicitParsed.route.lang, "fr");
-  assert.equal(buildRoutePath(explicitParsed.route), "/fr/trend/renegade-dance/");
-
-  // Selecting auto clears stored override and returns to device preference
-  writeStoredLocale(AUTO_LOCALE_OPTION, ["en", "fr"], storage);
-  assert.equal(readStoredLocale(["en", "fr"], storage), null);
+  // User selection persists across visits to root
+  writeStoredLocale("fr", localesWithArFirst, storage);
+  assert.equal(backing.get(LOCALE_STORAGE_KEY), "fr");
   assert.equal(
-    parsePathname("/", ["en", "fr"], "en", {
-      storedLocale: readStoredLocale(["en", "fr"], storage),
-      deviceLocales: ["fr-FR"],
+    parsePathname("/", localesWithArFirst, "en", {
+      storedLocale: readStoredLocale(localesWithArFirst, storage),
     }).route.lang,
     "fr"
   );
+
+  // Explicit URL locale still wins for deep links
+  const explicitParsed = parsePathname("/ar/trend/renegade-dance/", localesWithArFirst, "en", {
+    storedLocale: readStoredLocale(localesWithArFirst, storage),
+  });
+  assert.equal(explicitParsed.hasExplicitLocale, true);
+  assert.equal(explicitParsed.route.lang, "ar");
+  assert.equal(buildRoutePath(explicitParsed.route), "/ar/trend/renegade-dance/");
 });
+
+test("getLocaleDirection detects RTL for Arabic and LTR for other locales", () => {
+  assert.equal(getLocaleDirection("ar"), "rtl");
+  assert.equal(getLocaleDirection("ar-EG"), "rtl");
+  assert.equal(getLocaleDirection("en"), "ltr");
+  assert.equal(getLocaleDirection("fr"), "ltr");
+  assert.equal(getLocaleDirection("ja"), "ltr");
+});
+
 
 

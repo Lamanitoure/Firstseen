@@ -1,8 +1,6 @@
-import { negotiateLocale } from "../../core/iso";
 import type { RouteState } from "../types";
 
 export const LOCALE_STORAGE_KEY = "firstseen.locale";
-export const AUTO_LOCALE_OPTION = "auto";
 export const FALLBACK_DEFAULT_LOCALE = "en";
 
 export interface StorageLike {
@@ -19,14 +17,6 @@ function getSafeStorage(storage?: StorageLike | null): StorageLike | null {
   } catch {
     return null;
   }
-}
-
-export function getDevicePreferredLocales(): string[] {
-  if (typeof navigator === "undefined") return [];
-  if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
-    return [...navigator.languages];
-  }
-  return navigator.language ? [navigator.language] : [];
 }
 
 export function readStoredLocale(
@@ -52,7 +42,7 @@ export function writeStoredLocale(
   const target = getSafeStorage(storage);
   if (!target) return;
   try {
-    if (!locale || locale === AUTO_LOCALE_OPTION || !availableLocales.includes(locale)) {
+    if (!locale || !availableLocales.includes(locale)) {
       target.removeItem(LOCALE_STORAGE_KEY);
       return;
     }
@@ -65,17 +55,10 @@ export function writeStoredLocale(
 export function resolveEffectiveLocale(options: {
   explicitPathLocale?: string | null;
   storedLocale?: string | null;
-  deviceLocales: readonly string[];
   availableLocales: readonly string[];
   defaultLocale: string;
 }): string {
-  const {
-    explicitPathLocale,
-    storedLocale,
-    deviceLocales,
-    availableLocales,
-    defaultLocale,
-  } = options;
+  const { explicitPathLocale, storedLocale, availableLocales, defaultLocale } = options;
 
   if (explicitPathLocale && availableLocales.includes(explicitPathLocale)) {
     return explicitPathLocale;
@@ -83,7 +66,9 @@ export function resolveEffectiveLocale(options: {
   if (storedLocale && availableLocales.includes(storedLocale)) {
     return storedLocale;
   }
-  return negotiateLocale(deviceLocales, availableLocales, defaultLocale);
+  return availableLocales.includes(defaultLocale)
+    ? defaultLocale
+    : (availableLocales[0] ?? defaultLocale);
 }
 
 export function parsePathname(
@@ -92,7 +77,6 @@ export function parsePathname(
   defaultLocale: string,
   options?: {
     storedLocale?: string | null;
-    deviceLocales?: readonly string[];
   }
 ): { route: RouteState; hasExplicitLocale: boolean } {
   const parts = pathname.split("/").filter(Boolean);
@@ -107,7 +91,6 @@ export function parsePathname(
   const lang = resolveEffectiveLocale({
     explicitPathLocale,
     storedLocale: options?.storedLocale ?? readStoredLocale(locales),
-    deviceLocales: options?.deviceLocales ?? getDevicePreferredLocales(),
     availableLocales: locales,
     defaultLocale,
   });

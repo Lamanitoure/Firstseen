@@ -12,7 +12,7 @@ Online dances, sounds, challenges, and memes cross borders and platforms in days
 
 ## 2. The Solution
 
-**First Seen** is an open, bilingual (`en` / `fr`, auto-discovered from `locales/*.json`), AI-readable provenance archive built on a single-file TypeScript + **Relate** (`@relate/relate-wasm@1.3.0`) graph stack:
+**First Seen** is an open, multilingual (auto-discovered from `locales/*.json` — currently `en`, `fr`, `es`, `pt`, `ja`, `ar`), AI-readable provenance archive built on a single-file TypeScript + **Relate** (`@relate/relate-wasm@1.3.0`) graph stack:
 
 - **Honest Provenance Invariant:** States *"first documented trace, not proof of invention"*, never scrapes social platforms, and returns explicit `not_documented` / `not_documented_in_country` statuses instead of guessing.
 - **"Two Versions Exist" Comparator:** Rather than adjudicating authorship disputes, displays the earliest documented trace side by side with competing claims, dates, and contradicting public sources (with `Schema.org` `ClaimReview` JSON-LD).
@@ -57,5 +57,5 @@ AI coding assistance was used during development for scaffolding TypeScript modu
 1. **Home Explorer (`/en/`):** Paste a `youtu.be` or full TikTok/YouTube link or search `"Renegade"` / `"Jawsh 685"` — instant client-side canonical match with zero server leakage; filter dynamically by kind, platform, country, certainty, or conflicts; test an unknown query to show the honest *"not documented yet"* message.
 2. **Global Relate Graph (`/en/graph/`):** Open **Graph** from the top bar to explore how trends, shared motifs, creators, countries, platforms, and claims connect across the whole archive; filter by node kind, inspect connected neighbors, and run openCypher queries live.
 3. **Story Page (`/en/trend/renegade-dance/` & `/en/trend/jerusalema-dance-challenge/`):** Switch between **Timeline**, **Propagation Graph**, and **Diffusion Map** (TopoJSON Natural Earth projection); click a country button to highlight the lineage path and automatically sync the **Relate openCypher Inspector**; examine **Two Versions Exist** side-by-side sources; download a PNG share card.
-4. **Bilingual & V2 Contributor Flow (`/fr/contribute/`):** Adapts automatically to the user's device language (defaulting to English `en` when unsupported) and provides a top-bar language selector for persistent manual overrides; open the V2 Contribution Builder to compose creators (`ref`, `identity_source`), multi-step derivation DAGs, media metadata, and competing claims with localized `V01`–`V18` validation.
+4. **Multilingual & V2 Contributor Flow (`/fr/contribute/`):** Defaults to English (`en`) with a top-bar language selector across all 6 auto-discovered languages (including RTL Arabic support); open the V2 Contribution Builder to compose creators (`ref`, `identity_source`), multi-step derivation DAGs, media metadata, and competing claims with localized `V01`–`V18` validation.
 5. **AI & MCP Endpoints:** Show `/llms.txt`, `/data/index.json`, `/data/rules.json`, and run `npm run mcp` (`find_origin` / `path_between` / `related_trends`).

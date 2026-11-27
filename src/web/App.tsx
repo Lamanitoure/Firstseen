@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { negotiateLocale } from "../core/iso";
+import { getLocaleDirection } from "../core/iso";
 import { getDiscoveredLocales, getStrings, t } from "./i18n";
 import type {
   AppConfig,
@@ -7,10 +7,8 @@ import type {
   RouteState,
 } from "./types";
 import {
-  AUTO_LOCALE_OPTION,
   buildRoutePath,
   FALLBACK_DEFAULT_LOCALE,
-  getDevicePreferredLocales,
   parsePathname,
   readStoredLocale,
   writeStoredLocale,
@@ -27,10 +25,6 @@ export const App: React.FC = () => {
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [indexData, setIndexData] = useState<ArchiveIndexPayload | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-
-  const [localePreference, setLocalePreference] = useState<string | null>(() =>
-    readStoredLocale(locales)
-  );
 
   const [route, setRoute] = useState<RouteState>(
     () =>
@@ -58,7 +52,6 @@ export const App: React.FC = () => {
 
         const active = locales.length > 0 ? locales : idx.locales;
         const stored = readStoredLocale(active);
-        setLocalePreference(stored);
 
         const parsed = parsePathname(
           window.location.pathname,
@@ -100,16 +93,6 @@ export const App: React.FC = () => {
     [locales, indexData?.locales]
   );
 
-  const deviceResolvedLocale = useMemo(
-    () =>
-      negotiateLocale(
-        getDevicePreferredLocales(),
-        activeLocales,
-        defaultLocale
-      ),
-    [activeLocales, defaultLocale]
-  );
-
   const strings = useMemo(
     () => getStrings(route.lang, defaultLocale),
     [route.lang, defaultLocale]
@@ -117,6 +100,7 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     document.documentElement.lang = route.lang;
+    document.documentElement.dir = getLocaleDirection(route.lang);
     const appName = t(strings, "app.name");
     if (route.view === "home") {
       document.title = `${appName} — ${t(strings, "home.title")}`;
@@ -146,17 +130,13 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  const changeLocalePreference = useCallback(
-    (nextLocale: string | null) => {
+  const changeLocale = useCallback(
+    (nextLocale: string) => {
+      if (!activeLocales.includes(nextLocale)) return;
       writeStoredLocale(nextLocale, activeLocales);
-      setLocalePreference(nextLocale);
-      const targetLang =
-        nextLocale && activeLocales.includes(nextLocale)
-          ? nextLocale
-          : deviceResolvedLocale;
-      navigate({ ...route, lang: targetLang });
+      navigate({ ...route, lang: nextLocale });
     },
-    [activeLocales, deviceResolvedLocale, navigate, route]
+    [activeLocales, navigate, route]
   );
 
   if (loadError) {
@@ -184,26 +164,16 @@ export const App: React.FC = () => {
     );
   }
 
-  const selectorPreference =
-    localePreference !== null
-      ? localePreference
-      : route.lang === deviceResolvedLocale
-        ? AUTO_LOCALE_OPTION
-        : route.lang;
-
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
       <TopBar
         lang={route.lang}
+        defaultLocale={defaultLocale}
         locales={activeLocales}
-        localePreference={
-          selectorPreference === AUTO_LOCALE_OPTION ? null : selectorPreference
-        }
-        deviceResolvedLocale={deviceResolvedLocale}
         route={route}
         strings={strings}
         onNavigate={navigate}
-        onChangeLocalePreference={changeLocalePreference}
+        onChangeLocale={changeLocale}
       />
 
       <main className="flex-1">

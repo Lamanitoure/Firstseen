@@ -5,24 +5,22 @@ import { LanguageSelector } from "./LanguageSelector";
 
 interface TopBarProps {
   lang: string;
+  defaultLocale: string;
   locales: string[];
-  localePreference: string | null;
-  deviceResolvedLocale: string;
   route: RouteState;
   strings: Record<string, string>;
   onNavigate: (next: RouteState) => void;
-  onChangeLocalePreference: (nextLocale: string | null) => void;
+  onChangeLocale: (nextLocale: string) => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
   lang,
+  defaultLocale,
   locales,
-  localePreference,
-  deviceResolvedLocale,
   route,
   strings,
   onNavigate,
-  onChangeLocalePreference,
+  onChangeLocale,
 }) => {
   return (
     <header className="sticky top-0 z-30 border-b border-hairline bg-paper/95 backdrop-blur-sm">
@@ -82,14 +80,14 @@ export const TopBar: React.FC<TopBarProps> = ({
           </a>
         </nav>
 
-        {/* Zone 3: Language Override & Primary CTA */}
+        {/* Zone 3: Language Selector & Primary CTA */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <LanguageSelector
+            lang={lang}
+            defaultLocale={defaultLocale}
             locales={locales}
-            selectedPreference={localePreference}
-            deviceResolvedLocale={deviceResolvedLocale}
             strings={strings}
-            onChangePreference={onChangeLocalePreference}
+            onChangeLocale={onChangeLocale}
           />
           <a
             href={`/${lang}/contribute/`}

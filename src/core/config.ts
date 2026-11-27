@@ -48,6 +48,7 @@ export {
   getCountryName,
   getLanguageName,
   formatLanguageLabel,
+  getLocaleDirection,
   negotiateLocale,
   pickLocalizedText,
 } from "./iso";

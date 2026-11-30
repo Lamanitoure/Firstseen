@@ -3,6 +3,7 @@ import { LogOut, RefreshCw } from "lucide-react";
 import type { Trend } from "../../../schema/trend.schema";
 import type {
   ModerationAuthStatus,
+  ModerationSubmission,
   SignalRecord,
   StoredSubmission,
 } from "../../../submissions/types";
@@ -49,7 +50,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
   );
 
   const [signals, setSignals] = useState<SignalRecord[]>([]);
-  const [items, setItems] = useState<StoredSubmission[]>([]);
+  const [items, setItems] = useState<ModerationSubmission[]>([]);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -95,7 +96,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
           subRes.json(),
           sigRes.json(),
         ])) as [
-          { items?: StoredSubmission[] },
+          { items?: ModerationSubmission[] },
           { items?: SignalRecord[] },
         ];
 
@@ -152,9 +153,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
         return;
       }
       const payload = (await res.json()) as { item: StoredSubmission };
-      setItems((prev) =>
-        prev.map((entry) => (entry.id === id ? payload.item : entry))
-      );
+      await loadQueue(activeToken);
 
       if (action === "approve") {
         if (payload.item.provider === "local") {

@@ -1,5 +1,5 @@
 import type { Trend } from "../schema/trend.schema";
-import type { ArchiveOperation } from "./proposal";
+import type { ArchiveProposal } from "./proposal";
 
 export type ContributionMode = "new" | "correction" | "earlier_trace";
 export type ContributeLane = "express" | "dossier";
@@ -43,13 +43,11 @@ export interface StoredSubmission {
   id: string;
   mode: ContributionMode;
   targetTrendId: string;
-  /** Revision of the target when the proposal was created; null for a new trend. */
-  baseTrendRevision: string | null;
+  /** Immutable command set; this is the persistent source of truth. */
+  proposal?: ArchiveProposal;
+  /** Read-only compatibility payload for records persisted before atomic proposals. */
+  legacyCandidate?: Trend;
   trendTitle: string;
-  yaml: string;
-  candidate: Trend;
-  /** Auditable mutation set. Approval applies this, never the candidate snapshot. */
-  operations: ArchiveOperation[];
   summary: SubmissionDiffSummary;
   urlChecks: UrlCheckResult[];
   status: SubmissionStatus;
@@ -65,6 +63,13 @@ export interface StoredSubmission {
   createdAt: string;
   reviewedAt?: string;
   reviewNote?: string;
+}
+
+/** Computed when the queue is read; never persisted as an approval source. */
+export interface ModerationSubmission extends StoredSubmission {
+  preview: Trend | null;
+  previewYaml: string | null;
+  previewError?: string;
 }
 
 export interface SubmissionCreateResult {

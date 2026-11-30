@@ -270,7 +270,7 @@ test("single-language draft validates via validateDraftSubmission and end-to-end
         if (item.sourceSignalId) {
           await signalService.markPromoted(item.sourceSignalId, {
             submissionId: item.id,
-            trendId: item.candidate.id,
+            trendId: item.targetTrendId,
             reviewNote: item.reviewNote,
           });
         }
@@ -383,19 +383,20 @@ test("single-language draft validates via validateDraftSubmission and end-to-end
 
     // ModerationPivotUtils completes missing English fields
     const pendingSub = storedSubmissions[0];
-    const spec = inspectMissingPivotFields(pendingSub.candidate, "en");
+    assert.ok(pendingSub.preview);
+    const spec = inspectMissingPivotFields(pendingSub.preview, "en");
     assert.equal(spec.missingTrendName, true);
     assert.equal(spec.missingTrendSummary, true);
     assert.deepEqual(spec.missingContentIds, ["c1"]);
 
-    const edits = createInitialPivotEdits(pendingSub.candidate, "en");
+    const edits = createInitialPivotEdits(pendingSub.preview, "en");
     edits.trendName = "Autumn Dance";
     edits.trendSummary = "Summary drafted in French and translated for publication.";
     edits.contentTitles["c1"] = "Inaugural clip";
-    assert.equal(hasCompletePivotEdits(pendingSub.candidate, edits, "en"), true);
+    assert.equal(hasCompletePivotEdits(pendingSub.preview, edits, "en"), true);
 
     const translatedCandidate = applyPivotTranslations(
-      pendingSub.candidate,
+      pendingSub.preview,
       edits,
       "en"
     );

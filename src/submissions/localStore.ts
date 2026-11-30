@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ID_REGEX } from "../schema/trend.schema";
+import { ArchiveProposalSchema } from "./proposal";
 import type { SubmissionRepository } from "./repositories";
 import type { StoredSubmission, SubmissionStatus } from "./types";
 
@@ -19,11 +20,43 @@ export class LocalSubmissionStore implements SubmissionRepository {
     this.trendsDir = path.resolve(options.trendsDir);
   }
 
+  private migrateRecord(record: unknown): StoredSubmission | null {
+    if (!record || typeof record !== "object") return null;
+    const legacy = record as Record<string, unknown>;
+    if (typeof legacy.id !== "string" || typeof legacy.targetTrendId !== "string") {
+      return null;
+    }
+    if (legacy.proposal) return legacy as unknown as StoredSubmission;
+
+    const proposal = ArchiveProposalSchema.safeParse({
+      targetTrendId: legacy.targetTrendId,
+      baseTrendRevision: legacy.baseTrendRevision ?? null,
+      operations: legacy.operations,
+    });
+    if (proposal.success) {
+      const { candidate: _candidate, yaml: _yaml, operations: _operations, baseTrendRevision: _revision, ...rest } = legacy;
+      return { ...rest, proposal: proposal.data } as unknown as StoredSubmission;
+    }
+
+    if (legacy.candidate && typeof legacy.candidate === "object") {
+      const { candidate, yaml: _yaml, operations: _operations, baseTrendRevision: _revision, ...rest } = legacy;
+      return {
+        ...rest,
+        legacyCandidate: candidate as StoredSubmission["legacyCandidate"],
+      } as StoredSubmission;
+    }
+    return null;
+  }
+
   private readAll(): StoredSubmission[] {
     if (!fs.existsSync(this.storeFilePath)) return [];
     try {
       const parsed = JSON.parse(fs.readFileSync(this.storeFilePath, "utf-8"));
-      return Array.isArray(parsed) ? (parsed as StoredSubmission[]) : [];
+      return Array.isArray(parsed)
+        ? parsed
+            .map((record) => this.migrateRecord(record))
+            .filter((record): record is StoredSubmission => record !== null)
+        : [];
     } catch {
       return [];
     }

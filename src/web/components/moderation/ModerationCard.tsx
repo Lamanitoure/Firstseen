@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import type { Trend } from "../../../schema/trend.schema";
-import type { StoredSubmission } from "../../../submissions/types";
+import type { ModerationSubmission } from "../../../submissions/types";
 import { t } from "../../i18n";
 import { ModerationPivotEditor } from "./ModerationPivotEditor";
 import {
@@ -21,7 +21,7 @@ import {
 } from "./moderationPivotUtils";
 
 interface ModerationCardProps {
-  item: StoredSubmission;
+  item: ModerationSubmission;
   strings: Record<string, string>;
   busy: boolean;
   onApprove: (id: string, note?: string, editedCandidate?: Trend) => void;
@@ -39,23 +39,26 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
 }) => {
   const missingPivotLocales = item.missingPivotLocales ?? [];
   const needsPivotTranslation =
-    item.status === "pending" && missingPivotLocales.length > 0;
+    item.status === "pending" && missingPivotLocales.length > 0 && Boolean(item.preview);
 
   const [showYaml, setShowYaml] = useState(false);
   const [reviewNote, setReviewNote] = useState("");
   const [pivotEditorOpen, setPivotEditorOpen] = useState(needsPivotTranslation);
   const [pivotEdits, setPivotEdits] = useState<PivotFieldEdits>(() =>
-    createInitialPivotEdits(item.candidate, DEFAULT_PIVOT_LOCALE)
+    item.preview
+      ? createInitialPivotEdits(item.preview, DEFAULT_PIVOT_LOCALE)
+      : { trendName: "", trendSummary: "", contentTitles: {}, claimTexts: {} }
   );
 
   const canApprovePivot = useMemo(() => {
+    if (!item.preview) return false;
     if (!needsPivotTranslation) return true;
     return hasCompletePivotEdits(
-      item.candidate,
+      item.preview,
       pivotEdits,
       DEFAULT_PIVOT_LOCALE
     );
-  }, [needsPivotTranslation, item.candidate, pivotEdits]);
+  }, [needsPivotTranslation, item.preview, pivotEdits]);
 
   const modeLabel =
     item.mode === "earlier_trace"
@@ -85,8 +88,8 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
       setPivotEditorOpen(true);
       return;
     }
-    const editedCandidate = needsPivotTranslation
-      ? applyPivotTranslations(item.candidate, pivotEdits, DEFAULT_PIVOT_LOCALE)
+    const editedCandidate = needsPivotTranslation && item.preview
+      ? applyPivotTranslations(item.preview, pivotEdits, DEFAULT_PIVOT_LOCALE)
       : undefined;
     onApprove(item.id, reviewNote, editedCandidate);
   };
@@ -225,6 +228,12 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
           </p>
         )}
 
+        {item.previewError && (
+          <p role="alert" className="border border-ochre-ink/40 bg-paper p-3 text-ochre-ink">
+            {item.previewError}
+          </p>
+        )}
+
         {item.prUrl && (
           <p>
             <a
@@ -240,9 +249,9 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
         )}
       </div>
 
-      {needsPivotTranslation && (
+      {needsPivotTranslation && item.preview && (
         <ModerationPivotEditor
-          candidate={item.candidate}
+          candidate={item.preview}
           defaultLocale={DEFAULT_PIVOT_LOCALE}
           sourceLocale={item.sourceLocale}
           strings={strings}
@@ -253,7 +262,7 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
         />
       )}
 
-      {item.yaml && (
+      {item.previewYaml && (
         <div className="mt-4 border-t border-hairline pt-3">
           <button
             type="button"
@@ -269,7 +278,7 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
           </button>
           {showYaml && (
             <pre className="mt-2 max-h-72 overflow-auto border border-stage-border bg-stage p-3 font-mono-tabular text-xs text-stage-ink">
-              {item.yaml}
+              {item.previewYaml}
             </pre>
           )}
         </div>

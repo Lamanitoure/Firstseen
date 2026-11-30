@@ -298,6 +298,10 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
     assert.match(created.trackingId, /^FS-\d{4}-[0-9A-F]{4}$/);
     assert.equal(created.provider, "local");
     assert.equal(created.status, "pending");
+    const persisted = store.getById(created.trackingId)!;
+    assert.ok(persisted.proposal);
+    assert.equal("candidate" in persisted, false);
+    assert.equal("yaml" in persisted, false);
 
     // Approves submission, writes YAML, and reloads runtime
     const approved = await service.approveSubmission(created.trackingId, "Looks clean");

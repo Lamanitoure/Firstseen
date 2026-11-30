@@ -1,6 +1,6 @@
 import type { Trend } from "../../../schema/trend.schema";
 import type { SignalRecord, SignalStatus } from "../../../submissions/types";
-import type { StoredSubmission, SubmissionStatus } from "../../../submissions/types";
+import type { ModerationSubmission, SubmissionStatus } from "../../../submissions/types";
 
 export interface PivotFieldEdits {
   trendName: string;
@@ -125,7 +125,7 @@ export type ModerationStatusFilter = "pending" | "all";
 
 export type UnifiedModerationEntry =
   | { kind: "signal"; createdAt: string; item: SignalRecord }
-  | { kind: "submission"; createdAt: string; item: StoredSubmission };
+  | { kind: "submission"; createdAt: string; item: ModerationSubmission };
 
 function isSignalPending(status: SignalStatus): boolean {
   return status === "pending";
@@ -137,7 +137,7 @@ function isSubmissionPending(status: SubmissionStatus): boolean {
 
 export function buildUnifiedModerationQueue(options: {
   signals: SignalRecord[];
-  submissions: StoredSubmission[];
+  submissions: ModerationSubmission[];
   typeFilter: ModerationQueueTypeFilter;
   statusFilter: ModerationStatusFilter;
 }): UnifiedModerationEntry[] {

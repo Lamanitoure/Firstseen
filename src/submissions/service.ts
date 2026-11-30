@@ -20,6 +20,7 @@ import type { RemoteSubmissionGateway, SubmissionRepository } from "./repositori
 import { calculateTrendRevision } from "./trendRevision";
 import type {
   ContributionMode,
+  ModerationSubmission,
   StoredSubmission,
   SubmissionCreateResult,
   SubmissionOrigin,
@@ -220,11 +221,8 @@ export class SubmissionService {
       id: trackingId,
       mode: input.mode,
       targetTrendId: candidate.id,
-      baseTrendRevision: atomicProposal.data.baseTrendRevision,
+      proposal: atomicProposal.data,
       trendTitle: summary.trendTitle,
-      yaml,
-      candidate,
-      operations: atomicProposal.data.operations,
       summary,
       urlChecks,
       status: "pending" as const,
@@ -283,10 +281,41 @@ export class SubmissionService {
     };
   }
 
-  async listModerationItems(): Promise<StoredSubmission[]> {
+  private materializeModerationItem(item: StoredSubmission): ModerationSubmission {
+    const currentTrend =
+      this.runtime.getTrends().find((trend) => trend.id === item.targetTrendId) ?? null;
+    if (!item.proposal) {
+      return {
+        ...item,
+        preview: item.legacyCandidate ?? null,
+        previewYaml: null,
+        previewError: "Legacy snapshot proposal: resubmission required.",
+      };
+    }
+    try {
+      const preview = applyTrendProposal(currentTrend, item.proposal.operations);
+      return {
+        ...item,
+        preview,
+        previewYaml: dumpYaml(preview, { lineWidth: 100, noRefs: true }),
+      };
+    } catch (err) {
+      return {
+        ...item,
+        preview: null,
+        previewYaml: null,
+        previewError:
+          err instanceof ProposalConflictError
+            ? err.message
+            : "The proposal preview is unavailable.",
+      };
+    }
+  }
+
+  async listModerationItems(): Promise<ModerationSubmission[]> {
     const localItems = this.repository.list();
     if (!this.github) {
-      return localItems;
+      return localItems.map((item) => this.materializeModerationItem(item));
     }
 
     try {
@@ -302,9 +331,11 @@ export class SubmissionService {
           merged.push(prItem);
         }
       }
-      return merged.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      return merged
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map((item) => this.materializeModerationItem(item));
     } catch {
-      return localItems;
+      return localItems.map((item) => this.materializeModerationItem(item));
     }
   }
 
@@ -340,36 +371,30 @@ export class SubmissionService {
       throw new SubmissionServiceError("Submission already reviewed", 409);
     }
 
-    const candidateSource = editedCandidate ?? item.candidate;
-    const validated = validateTrendObject(candidateSource, this.config, undefined, {
-      requirePivotLocale: true,
-    });
-    if (!validated.valid || !validated.trend) {
-      throw new SubmissionServiceError(
-        `Submission must provide required "${this.config.default_locale}" fields and pass canonical validation before publication.`,
-        400,
-        validated.issues
-      );
-    }
-
-    const editedTrend = validated.trend;
-    if (editedTrend.id !== item.targetTrendId) {
-      throw new SubmissionServiceError(
-        "The reviewed record must keep the proposal target ID.",
-        400
-      );
-    }
     const currentTrend =
       this.runtime.getTrends().find((trend) => trend.id === item.targetTrendId) ?? null;
-    const operations =
-      editedCandidate === undefined
-        ? item.operations
-        : compileTrendProposal(item.candidate, editedTrend);
-    if (!operations) {
+    if (!item.proposal) {
       throw new SubmissionServiceError(
         "This legacy snapshot proposal must be resubmitted as an atomic change set.",
         409
       );
+    }
+    let operations = item.proposal.operations;
+    if (editedCandidate !== undefined) {
+      const validated = validateTrendObject(editedCandidate, this.config, undefined, {
+        requirePivotLocale: true,
+      });
+      if (!validated.valid || !validated.trend) {
+        throw new SubmissionServiceError(
+          `Submission must provide required "${this.config.default_locale}" fields and pass canonical validation before publication.`,
+          400,
+          validated.issues
+        );
+      }
+      if (!currentTrend || validated.trend.id !== item.targetTrendId) {
+        throw new SubmissionServiceError("The reviewed record no longer has a valid target.", 409);
+      }
+      operations = compileTrendProposal(currentTrend, validated.trend);
     }
     let publishTrend: Trend;
     try {
@@ -406,9 +431,11 @@ export class SubmissionService {
       });
       this.repository.save({
         ...item,
-        candidate: publishTrend,
-        operations,
-        yaml: publishYaml,
+        proposal: {
+          targetTrendId: item.targetTrendId,
+          baseTrendRevision: currentTrend ? calculateTrendRevision(currentTrend) : null,
+          operations,
+        },
         trendTitle: refreshedSummary.trendTitle,
         summary: refreshedSummary,
         missingPivotLocales: [],

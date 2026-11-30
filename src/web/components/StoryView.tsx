@@ -57,6 +57,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
             config={config}
             strings={strings}
             onOpenShare={() => setShareOpen(true)}
+            analysisHref={`/${lang}/trend/${trend.id}/analysis/`}
             onOpenAnalysis={() =>
               onNavigate({ view: "trend-analysis", lang, trendId: trend.id })
             }

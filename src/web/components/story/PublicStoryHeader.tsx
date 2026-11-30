@@ -11,6 +11,7 @@ interface PublicStoryHeaderProps {
   config: AppConfig;
   strings: Record<string, string>;
   onOpenShare: () => void;
+  analysisHref: string;
   onOpenAnalysis: () => void;
   onReportEarlierTrace: () => void;
   onProposeCorrection: () => void;
@@ -22,6 +23,7 @@ export const PublicStoryHeader: React.FC<PublicStoryHeaderProps> = ({
   config,
   strings,
   onOpenShare,
+  analysisHref,
   onOpenAnalysis,
   onReportEarlierTrace,
   onProposeCorrection,
@@ -55,14 +57,17 @@ export const PublicStoryHeader: React.FC<PublicStoryHeaderProps> = ({
           onReportEarlierTrace={onReportEarlierTrace}
           onProposeCorrection={onProposeCorrection}
         />
-        <button
-          type="button"
-          onClick={onOpenAnalysis}
+        <a
+          href={analysisHref}
+          onClick={(event) => {
+            event.preventDefault();
+            onOpenAnalysis();
+          }}
           className="inline-flex cursor-pointer items-center gap-1.5 px-2 py-2 text-xs font-medium text-ink-muted transition-colors hover:text-lapis-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
         >
           <span>{t(strings, "story.open_analysis")}</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+        </a>
       </div>
     </header>
   );

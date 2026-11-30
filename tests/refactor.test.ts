@@ -238,6 +238,21 @@ test("localePreference defaults to English, honors stored overrides, and preserv
   assert.equal(explicitParsed.hasExplicitLocale, true);
   assert.equal(explicitParsed.route.lang, "ar");
   assert.equal(buildRoutePath(explicitParsed.route), "/ar/trend/renegade-dance/");
+
+  const analysisParsed = parsePathname(
+    "/fr/trend/renegade-dance/analysis/",
+    localesWithArFirst,
+    "en"
+  );
+  assert.deepEqual(analysisParsed.route, {
+    view: "trend-analysis",
+    lang: "fr",
+    trendId: "renegade-dance",
+  });
+  assert.equal(
+    buildRoutePath(analysisParsed.route),
+    "/fr/trend/renegade-dance/analysis/"
+  );
 });
 
 test("getLocaleDirection detects RTL for Arabic and LTR for other locales", () => {
@@ -247,4 +262,3 @@ test("getLocaleDirection detects RTL for Arabic and LTR for other locales", () =
   assert.equal(getLocaleDirection("fr"), "ltr");
   assert.equal(getLocaleDirection("ja"), "ltr");
 });
-

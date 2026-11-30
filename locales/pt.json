@@ -448,6 +448,13 @@
   "motif_label.viral-choreography": "Coreografia viral",
   "motif_label.demo-groove-118": "Groove demo 118",
   "motif_label.jerusalema": "Jerusalema",
+  "story.open_analysis": "Abrir análise",
+  "story.analysis_title": "Análise Relate",
+  "story.analysis_kicker": "Área de análise",
+  "story.analysis_description": "Examine o grafo de evidências, os vínculos e as versões documentadas desta tendência.",
+  "story.back_to_story": "Voltar à história",
+  "story.public_chronology": "O que aconteceu, em ordem",
+  "story.public_first_trace": "Primeiro registro documentado",
   "footer.license": "Dados: CC BY 4.0 · Código: MIT",
   "footer.report": "Reportar um erro ou pedir remoção"
 }

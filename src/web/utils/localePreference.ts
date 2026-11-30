@@ -130,6 +130,12 @@ export function parsePathname(
   const section = parts[offset];
   const slug = parts[offset + 1];
 
+  if (section === "trend" && slug && parts[offset + 2] === "analysis") {
+    return {
+      route: { view: "trend-analysis", lang, trendId: decodeURIComponent(slug) },
+      hasExplicitLocale,
+    };
+  }
   if (section === "trend" && slug) {
     return {
       route: { view: "trend", lang, trendId: decodeURIComponent(slug) },
@@ -163,6 +169,9 @@ export function parsePathname(
 export function buildRoutePath(route: RouteState): string {
   if (route.view === "trend") {
     return `/${route.lang}/trend/${encodeURIComponent(route.trendId)}/`;
+  }
+  if (route.view === "trend-analysis") {
+    return `/${route.lang}/trend/${encodeURIComponent(route.trendId)}/analysis/`;
   }
   if (route.view === "graph") {
     return `/${route.lang}/graph/`;

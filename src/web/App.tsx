@@ -15,12 +15,26 @@ import {
 } from "./utils/localePreference";
 import { registerWebMcpTools } from "./webmcp";
 import { AppFooter } from "./components/AppFooter";
-import { ContributeBuilder } from "./components/ContributeBuilder";
-import { GlobalGraphExplorer } from "./components/GlobalGraphExplorer";
 import { HomeExplorer } from "./components/HomeExplorer";
-import { ModerationView } from "./components/moderation/ModerationView";
 import { StoryView } from "./components/StoryView";
 import { TopBar } from "./components/TopBar";
+
+const GlobalGraphExplorer = React.lazy(async () => ({
+  default: (await import("./components/GlobalGraphExplorer")).GlobalGraphExplorer,
+}));
+const StoryAnalysisView = React.lazy(async () => ({
+  default: (await import("./components/StoryAnalysisView")).StoryAnalysisView,
+}));
+const ContributeBuilder = React.lazy(async () => ({
+  default: (await import("./components/ContributeBuilder")).ContributeBuilder,
+}));
+const ModerationView = React.lazy(async () => ({
+  default: (await import("./components/moderation/ModerationView")).ModerationView,
+}));
+
+const RouteLoading: React.FC = () => (
+  <div className="fs-container py-16 font-mono-tabular text-sm text-ink-muted">…</div>
+);
 
 export const App: React.FC = () => {
   const locales = useMemo(() => getDiscoveredLocales(), []);
@@ -185,8 +199,8 @@ export const App: React.FC = () => {
   }
 
   const routeKey =
-    route.view === "trend"
-      ? `trend-${route.trendId}-${route.lang}`
+    route.view === "trend" || route.view === "trend-analysis"
+      ? `${route.view}-${route.trendId}-${route.lang}`
       : route.view === "contribute"
         ? `contribute-${route.lane ?? "auto"}-${route.mode ?? "new"}-${route.trendId ?? "none"}-${route.signalId ?? "none"}-${route.prefillUrl ?? ""}-${route.lang}`
         : `${route.view}-${route.lang}`;
@@ -215,54 +229,66 @@ export const App: React.FC = () => {
             />
           )}
 
-          {route.view === "graph" && (
-            <GlobalGraphExplorer
-              lang={route.lang}
-              config={config}
-              indexData={indexData}
-              strings={strings}
-              onNavigate={navigate}
-            />
-          )}
-
           {route.view === "trend" && (
             <StoryView
               trendId={route.trendId}
               lang={route.lang}
               config={config}
-              indexData={indexData}
               strings={strings}
               onNavigate={navigate}
             />
           )}
 
-          {route.view === "contribute" && (
-            <ContributeBuilder
-              lang={route.lang}
-              locales={activeLocales}
-              config={config}
-              indexData={indexData}
-              strings={strings}
-              initialLane={route.lane}
-              prefillUrl={route.prefillUrl}
-              initialMode={route.mode}
-              targetTrendId={route.trendId}
-              signalId={route.signalId}
-              signalPrefill={route.signalPrefill}
-              onNavigate={navigate}
-            />
-          )}
+          <React.Suspense fallback={<RouteLoading />}>
+            {route.view === "graph" && (
+              <GlobalGraphExplorer
+                lang={route.lang}
+                config={config}
+                indexData={indexData}
+                strings={strings}
+                onNavigate={navigate}
+              />
+            )}
 
-          {route.view === "moderation" && (
-            <ModerationView
-              lang={route.lang}
-              strings={strings}
-              token={moderationToken}
-              onTokenChange={setModerationToken}
-              onArchiveUpdated={refreshIndex}
-              onNavigate={navigate}
-            />
-          )}
+            {route.view === "trend-analysis" && (
+              <StoryAnalysisView
+                trendId={route.trendId}
+                lang={route.lang}
+                config={config}
+                indexData={indexData}
+                strings={strings}
+                onNavigate={navigate}
+              />
+            )}
+
+            {route.view === "contribute" && (
+              <ContributeBuilder
+                lang={route.lang}
+                locales={activeLocales}
+                config={config}
+                indexData={indexData}
+                strings={strings}
+                initialLane={route.lane}
+                prefillUrl={route.prefillUrl}
+                initialMode={route.mode}
+                targetTrendId={route.trendId}
+                signalId={route.signalId}
+                signalPrefill={route.signalPrefill}
+                onNavigate={navigate}
+              />
+            )}
+
+            {route.view === "moderation" && (
+              <ModerationView
+                lang={route.lang}
+                strings={strings}
+                token={moderationToken}
+                onTokenChange={setModerationToken}
+                onArchiveUpdated={refreshIndex}
+                onNavigate={navigate}
+              />
+            )}
+          </React.Suspense>
         </div>
       </main>
 

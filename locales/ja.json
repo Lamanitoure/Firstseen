@@ -448,6 +448,13 @@
   "motif_label.viral-choreography": "バイラル振付",
   "motif_label.demo-groove-118": "デモグルーヴ 118",
   "motif_label.jerusalema": "Jerusalema",
+  "story.open_analysis": "分析を開く",
+  "story.analysis_title": "Relate 分析",
+  "story.analysis_kicker": "分析ワークスペース",
+  "story.analysis_description": "このトレンドの根拠グラフ、つながり、記録された異説を確認します。",
+  "story.back_to_story": "ストーリーに戻る",
+  "story.public_chronology": "何が起きたか、順を追って",
+  "story.public_first_trace": "最初に記録された痕跡",
   "footer.license": "データ: CC BY 4.0 · コード: MIT",
   "footer.report": "誤りの報告または削除依頼"
 }

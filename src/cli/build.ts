@@ -48,6 +48,7 @@ function injectHeadMetadata(
     description: string;
     canonicalUrl: string;
     jsonLd?: Record<string, unknown>;
+    robots?: string;
   }
 ): string {
   let html = templateHtml.replace(
@@ -65,6 +66,9 @@ function injectHeadMetadata(
     `<meta property="og:description" content="${escapeHtml(options.description)}" />`,
     `<link rel="canonical" href="${escapeHtml(options.canonicalUrl)}" />`,
   ];
+  if (options.robots) {
+    extraHeadParts.push(`<meta name="robots" content="${escapeHtml(options.robots)}" />`);
+  }
   if (options.jsonLd) {
     extraHeadParts.push(
       `<script type="application/ld+json">${JSON.stringify(options.jsonLd)}</script>`
@@ -319,6 +323,20 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
               description: summary,
               canonicalUrl: `${base}/${lang}/trend/${trend.id}/`,
               jsonLd,
+            }),
+            "utf-8"
+          );
+
+          const analysisDir = path.join(trendDir, "analysis");
+          fs.mkdirSync(analysisDir, { recursive: true });
+          fs.writeFileSync(
+            path.join(analysisDir, "index.html"),
+            injectHeadMetadata(templateHtml, {
+              lang,
+              title: `${strings["story.analysis_title"] ?? "Analysis"} · ${name} — ${appName}`,
+              description: strings["story.analysis_description"] ?? summary,
+              canonicalUrl: `${base}/${lang}/trend/${trend.id}/`,
+              robots: "noindex,follow",
             }),
             "utf-8"
           );

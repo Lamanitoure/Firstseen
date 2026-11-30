@@ -448,6 +448,13 @@
   "motif_label.viral-choreography": "رقصة منتشرة",
   "motif_label.demo-groove-118": "إيقاع تجريبي 118",
   "motif_label.jerusalema": "جيروزاليما",
+  "story.open_analysis": "فتح التحليل",
+  "story.analysis_title": "تحليل Relate",
+  "story.analysis_kicker": "مساحة التحليل",
+  "story.analysis_description": "افحص رسم الأدلة والروابط والروايات الموثقة لهذا الاتجاه.",
+  "story.back_to_story": "العودة إلى القصة",
+  "story.public_chronology": "ما حدث، بالترتيب",
+  "story.public_first_trace": "أول أثر موثق",
   "footer.license": "البيانات: CC BY 4.0 · الشيفرة: MIT",
   "footer.report": "الإبلاغ عن خطأ أو طلب إزالة"
 }

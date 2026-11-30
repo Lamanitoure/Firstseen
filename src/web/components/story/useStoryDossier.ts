@@ -1,10 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { pickOriginalText } from "../../../core/iso";
-import { t } from "../../i18n";
-import type { AppConfig, ExportedTrendPayload } from "../../types";
+import type { ExportedTrendPayload } from "../../types";
 import type { StoryPresetKey } from "../CypherExplorer";
 import {
-  buildStoryJsonLd,
   filterStorySteps,
   resolveAdjacentStepId,
 } from "./storyUtils";
@@ -12,14 +9,8 @@ import {
 export type VisualizationTab = "timeline" | "graph" | "map";
 
 export function useStoryDossier(
-  trendId: string,
-  lang: string,
-  config: AppConfig,
-  strings: Record<string, string>
+  trend: ExportedTrendPayload | null
 ) {
-  const [trend, setTrend] = useState<ExportedTrendPayload | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
   const [activeTab, setActiveTab] = useState<VisualizationTab>("timeline");
   const [activeCountry, setActiveCountry] = useState<string | null>(null);
   const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
@@ -29,71 +20,14 @@ export function useStoryDossier(
   const [syncedRule, setSyncedRule] = useState<StoryPresetKey | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setNotFound(false);
     setActiveCountry(null);
     setSelectedStepId(null);
     setFocusedStepId(null);
     setIsPlayingTrace(false);
     setSyncedRule(null);
 
-    fetch(`/data/${encodeURIComponent(trendId)}.json`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Not found");
-        return res.json() as Promise<ExportedTrendPayload>;
-      })
-      .then((payload) => {
-        if (!cancelled) {
-          setTrend(payload);
-          setFocusedStepId(payload.first_seen?.id ?? payload.journey[0]?.id ?? null);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setTrend(null);
-          setNotFound(true);
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [trendId]);
-
-  useEffect(() => {
-    if (!trend) return;
-    const title = pickOriginalText(trend.names, trend.name_origin_locale);
-    const appName = t(strings, "app.name");
-    const interpretation = t(
-      strings,
-      "policy.interpretation",
-      trend.meta.interpretation
-    );
-    document.title = `${title} — ${appName}`;
-    const pageUrl = `${window.location.origin}/${lang}/trend/${trend.id}/`;
-    const jsonLd = buildStoryJsonLd(
-      trend,
-      lang,
-      config,
-      appName,
-      interpretation,
-      pageUrl
-    );
-
-    let script = document.getElementById(
-      "fs-dynamic-jsonld"
-    ) as HTMLScriptElement | null;
-    if (!script) {
-      script = document.createElement("script");
-      script.id = "fs-dynamic-jsonld";
-      script.type = "application/ld+json";
-      document.head.appendChild(script);
-    }
-    script.textContent = JSON.stringify(jsonLd);
-  }, [trend, lang, config, strings]);
+    setFocusedStepId(trend?.first_seen?.id ?? trend?.journey[0]?.id ?? null);
+  }, [trend?.id, trend?.first_seen?.id, trend?.journey]);
 
   const countries = useMemo(
     () => (trend ? Object.keys(trend.confidence_by_country) : []),
@@ -190,9 +124,6 @@ export function useStoryDossier(
   );
 
   return {
-    trend,
-    loading,
-    notFound,
     activeTab,
     setActiveTab,
     activeCountry,

@@ -27,7 +27,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
-    if (route.view !== "trend") {
+    if (route.view !== "trend" && route.view !== "trend-analysis") {
       setScrollProgress(0);
       return;
     }
@@ -39,7 +39,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
-  }, [route.view, route.view === "trend" ? route.trendId : ""]);
+  }, [route.view, route.view === "trend" || route.view === "trend-analysis" ? route.trendId : ""]);
 
   return (
     <header className="sticky top-0 z-30 border-b border-hairline/80 bg-paper/85 backdrop-blur-xl">
@@ -128,7 +128,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
       </div>
 
-      {route.view === "trend" && (
+      {(route.view === "trend" || route.view === "trend-analysis") && (
         <div
           aria-hidden="true"
           className="h-[2px] w-full origin-left bg-lapis transition-transform duration-150 ease-out rtl:origin-right"

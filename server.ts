@@ -142,7 +142,7 @@ async function startServer(): Promise<void> {
     const lang = archive.resolveLang(req.query.lang);
     res.json({
       interpretation: archive.resolveInterpretation(lang),
-      hubs: archive.getBackend().crossTrendHubs(),
+      hubs: archive.getBackend().crossTrendHubs?.() ?? [],
     });
   });
 

@@ -346,7 +346,7 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
   }
 });
 
-test("SubmissionService refuses a stale correction instead of overwriting a newer archive revision", async () => {
+test("SubmissionService composes independent atomic corrections on the latest archive revision", async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fs-revision-"));
   const trendsDir = path.join(tmpDir, "trends");
   const storageDir = path.join(tmpDir, "store");
@@ -400,7 +400,7 @@ test("SubmissionService refuses a stale correction instead of overwriting a newe
       targetTrendId: original.id,
       candidate: firstRevision,
     });
-    const stale = await service.createSubmission({
+    const second = await service.createSubmission({
       mode: "earlier_trace",
       targetTrendId: original.id,
       candidate: staleRevision,
@@ -409,20 +409,70 @@ test("SubmissionService refuses a stale correction instead of overwriting a newe
     await service.approveSubmission(first.trackingId);
     archive = [firstRevision]; // Models the archive reload after the first publication.
 
-    await assert.rejects(
-      () => service.approveSubmission(stale.trackingId),
-      (err: unknown) =>
-        err instanceof SubmissionServiceError &&
-        err.statusCode === 409 &&
-        err.message.includes("older revision")
-    );
-    assert.equal(store.getById(stale.trackingId)?.status, "pending");
+    const approvedSecond = await service.approveSubmission(second.trackingId);
+    assert.equal(approvedSecond.status, "approved");
     const published = fs.readFileSync(
       path.join(trendsDir, "sample-origin-dance.yaml"),
       "utf-8"
     );
     assert.match(published, /FirstEarlierTrace/);
-    assert.doesNotMatch(published, /staleTrace1/);
+    assert.match(published, /staleTrace1/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("SubmissionService rejects an atomic operation when its target record changed", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fs-operation-conflict-"));
+  const trendsDir = path.join(tmpDir, "trends");
+  const storageDir = path.join(tmpDir, "store");
+  fs.mkdirSync(trendsDir, { recursive: true });
+
+  try {
+    const original = makeSampleTrend();
+    const firstEdit = makeSampleTrend({
+      contents: [{ ...original.contents[0], account: "@first-correction" }],
+    });
+    const conflictingEdit = makeSampleTrend({
+      contents: [{ ...original.contents[0], account: "@second-correction" }],
+    });
+    let archive: Trend[] = [original];
+    const store = new LocalSubmissionStore({ storageDir, trendsDir });
+    const service = new SubmissionService({
+      config,
+      runtime: { getTrends: () => archive, reloadArchive: () => undefined },
+      repository: store,
+      github: null,
+      probeFn: async (url) => ({
+        url,
+        ok: true,
+        statusCategory: "reachable",
+        statusCode: 200,
+        checkedAt: "2026-11-30T00:00:00.000Z",
+      }),
+    });
+
+    const first = await service.createSubmission({
+      mode: "correction",
+      targetTrendId: original.id,
+      candidate: firstEdit,
+    });
+    const second = await service.createSubmission({
+      mode: "correction",
+      targetTrendId: original.id,
+      candidate: conflictingEdit,
+    });
+
+    await service.approveSubmission(first.trackingId);
+    archive = [firstEdit];
+    await assert.rejects(
+      () => service.approveSubmission(second.trackingId),
+      (err: unknown) =>
+        err instanceof SubmissionServiceError &&
+        err.statusCode === 409 &&
+        err.message.includes("c1 record changed")
+    );
+    assert.equal(store.getById(second.trackingId)?.status, "pending");
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

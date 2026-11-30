@@ -258,6 +258,9 @@ export class GitHubSubmissionAdapter
             ? "correction"
             : "new",
         targetTrendId: trendId,
+        // The Git provider cannot recover a base revision from an arbitrary
+        // external PR. Git's own merge check remains the concurrency guard.
+        baseTrendRevision: null,
         trendTitle: pr.title.replace(/^\[[^\]]+\]\s*/, "").replace(/\s*\(FS-[^)]+\)$/, ""),
         yaml: "",
         candidate: {
@@ -271,6 +274,7 @@ export class GitHubSubmissionAdapter
           contents: [],
           claims: [],
         },
+        operations: [],
         summary: {
           mode: pr.title.includes("Earlier trace")
             ? "earlier_trace"

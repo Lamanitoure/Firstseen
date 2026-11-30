@@ -10,6 +10,11 @@ import {
 import type { AppConfig } from "../schema/config.schema";
 import type { Trend } from "../schema/trend.schema";
 import { buildSubmissionDiffSummary } from "./diffSummary";
+import {
+  applyTrendProposal,
+  compileTrendProposal,
+  ProposalConflictError,
+} from "./proposal";
 import type { RemoteSubmissionGateway, SubmissionRepository } from "./repositories";
 import { calculateTrendRevision } from "./trendRevision";
 import type {
@@ -205,6 +210,7 @@ export class SubmissionService {
       trendTitle: summary.trendTitle,
       yaml,
       candidate,
+      operations: compileTrendProposal(existingForId, candidate),
       summary,
       urlChecks,
       status: "pending" as const,
@@ -320,30 +326,6 @@ export class SubmissionService {
       throw new SubmissionServiceError("Submission already reviewed", 409);
     }
 
-    const currentTrend =
-      this.runtime.getTrends().find((trend) => trend.id === item.targetTrendId) ?? null;
-    if (item.mode === "new") {
-      if (currentTrend) {
-        throw new SubmissionServiceError(
-          "A trend with this ID was published after this proposal was created. Review and resubmit the proposal.",
-          409
-        );
-      }
-    } else {
-      if (!currentTrend || !item.baseTrendRevision) {
-        throw new SubmissionServiceError(
-          "This proposal cannot be applied safely because its target changed or is unavailable. Review and resubmit it.",
-          409
-        );
-      }
-      if (calculateTrendRevision(currentTrend) !== item.baseTrendRevision) {
-        throw new SubmissionServiceError(
-          "This proposal is based on an older revision of the archive. Review the current record and resubmit it; no changes were published.",
-          409
-        );
-      }
-    }
-
     const candidateSource = editedCandidate ?? item.candidate;
     const validated = validateTrendObject(candidateSource, this.config, undefined, {
       requirePivotLocale: true,
@@ -356,13 +338,48 @@ export class SubmissionService {
       );
     }
 
-    const publishTrend = validated.trend;
-    if (publishTrend.id !== item.targetTrendId) {
+    const editedTrend = validated.trend;
+    if (editedTrend.id !== item.targetTrendId) {
       throw new SubmissionServiceError(
         "The reviewed record must keep the proposal target ID.",
         400
       );
     }
+    const currentTrend =
+      this.runtime.getTrends().find((trend) => trend.id === item.targetTrendId) ?? null;
+    const operations =
+      editedCandidate === undefined
+        ? item.operations
+        : compileTrendProposal(item.candidate, editedTrend);
+    if (!operations) {
+      throw new SubmissionServiceError(
+        "This legacy snapshot proposal must be resubmitted as an atomic change set.",
+        409
+      );
+    }
+    let publishTrend: Trend;
+    try {
+      publishTrend = applyTrendProposal(currentTrend, operations);
+    } catch (err) {
+      if (err instanceof ProposalConflictError) {
+        throw new SubmissionServiceError(
+          `${err.message} No changes were published.`,
+          409
+        );
+      }
+      throw err;
+    }
+    const publishValidation = validateTrendObject(publishTrend, this.config, undefined, {
+      requirePivotLocale: true,
+    });
+    if (!publishValidation.valid || !publishValidation.trend) {
+      throw new SubmissionServiceError(
+        "The proposed operations produce an invalid archive record.",
+        400,
+        publishValidation.issues
+      );
+    }
+    publishTrend = publishValidation.trend;
     const publishYaml = dumpYaml(publishTrend, { lineWidth: 100, noRefs: true });
 
     if (editedCandidate !== undefined) {
@@ -376,6 +393,7 @@ export class SubmissionService {
       this.repository.save({
         ...item,
         candidate: publishTrend,
+        operations,
         yaml: publishYaml,
         trendTitle: refreshedSummary.trendTitle,
         summary: refreshedSummary,

@@ -1,4 +1,5 @@
 import type { Trend } from "../schema/trend.schema";
+import type { ArchiveOperation } from "./proposal";
 
 export type ContributionMode = "new" | "correction" | "earlier_trace";
 export type ContributeLane = "express" | "dossier";
@@ -47,6 +48,8 @@ export interface StoredSubmission {
   trendTitle: string;
   yaml: string;
   candidate: Trend;
+  /** Auditable mutation set. Approval applies this, never the candidate snapshot. */
+  operations: ArchiveOperation[];
   summary: SubmissionDiffSummary;
   urlChecks: UrlCheckResult[];
   status: SubmissionStatus;

@@ -34,4 +34,4 @@ Include demo fixture trends when testing without curated trend YAML files (`FIRS
 
 ## Browser WebMCP tools
 
-Browser WebMCP exposes `find_origin`, `path_between`, and `related_trends` against the in-browser Relate WASM projection. This intentionally smaller, read-only surface keeps visitor-side agents from submitting or moderating archive data.
+Browser WebMCP exposes `find_origin`, `path_between`, and `related_trends` against the in-browser Relate WASM projection. This intentionally smaller, read-only surface keeps visitor-side agents from submitting or moderating archive data. Its module is loaded only when the browser advertises `navigator.modelContext`; ordinary public readers do not download the agent integration.

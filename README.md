@@ -19,7 +19,7 @@ First Seen embeds **Relate (`@relate/relate-wasm` v1.3.0)** in two complementary
 2. **In-Browser Relate WebAssembly (`src/web/utils/relateRuntime.ts`)**
    - Hydrates `/data/cypher-seed.json` directly inside the browser in WebAssembly to run:
      - **Global Connected Graph Explorer (`/<lang>/graph/`)**: interactive multi-trend graph across Trends, Creators, Motifs, Platforms, and Countries with node inspection, cross-trend hub ranking, and entity path-finding;
-     - **Live openCypher Inspector**: story-synchronized read-only Cypher console on every trend dossier;
+     - **Trend Analysis Workspace (`/<lang>/trend/<id>/analysis/`)**: a read-only Relate workspace for a dossier’s propagation graph, geographic map, competing claims, connections, and openCypher inspector;
      - **Real-Time Contribution Cross-Check (`src/web/utils/relateCrossCheck.ts`)**: checks contributor drafts against the live archive in Relate before submission to catch duplicate canonical URLs (`V18`), link recurring creators, highlight shared motifs, and detect earlier traces.
 
 ### Persistence & Rule Parity
@@ -38,8 +38,9 @@ First Seen embeds **Relate (`@relate/relate-wasm` v1.3.0)** in two complementary
 - **Protected Moderation Workspace (`/<lang>/moderation/`)**:
   - Direct-URL curator workspace (hidden from public footer navigation) secured with scrypt-hashed passcodes and HMAC-SHA256 Bearer tokens.
   - Works out of the box in **Local Queue mode** (`.firstseen-data/`, approving writes `data/trends/<id>.yaml` and hot-reloads the Relate graph) and switches to **GitHub Pull Request mode** when `GITHUB_TOKEN` + `GITHUB_REPO` are configured. GitHub PRs carry a validated atomic-operation manifest; before merge, the server verifies both the proposed YAML and its one-file scope against that manifest.
-- **Multi-View Archival Exploration**:
-  - Synchronized **Timeline**, **Derivation DAG**, and **`d3-geo` Diffusion Map**, side-by-side **"Two versions exist"** conflict comparator, fuzzy search + canonical URL lookup (`MiniSearch`), and privacy-facade media embeds.
+- **Audience-separated archival exploration**:
+  - The public dossier is a concise chronological reading experience with essential sources and privacy-facade media embeds.
+  - The separate, non-indexed **Analysis Workspace** contains the Relate graph, map, conflicts, cross-trend connections, and read-only Cypher inspection. MCP and agent contracts stay machine-facing rather than becoming reader UI.
 - **Multilingual & AI-Readable**:
   - 6 auto-discovered locales (`en`, `fr`, `es`, `pt`, `ja`, and RTL `ar`), Schema.org `WebPage` + `ClaimReview` JSON-LD, `/llms.txt`, `/sitemap.xml`, stdio MCP server (`npm run mcp`), and browser WebMCP (`navigator.modelContext`).
 
@@ -69,7 +70,7 @@ Open `http://localhost:3000`.
 
 1. **Explore the Archive & Relate Graph**
    - Browse the home archive, search by name or paste a trend URL, and open any dossier (e.g. `Renegade Dance` or `Jerusalema Dance Challenge`).
-   - Switch between **Timeline**, **Derivation graph**, and **Diffusion map**, then expand **Relate openCypher Inspector** at the bottom of the dossier or open **Graph** (`/<lang>/graph/`) to inspect cross-trend hubs and entity paths.
+   - Read the public chronological dossier first. Open **Analysis** (`/<lang>/trend/<id>/analysis/`) for the **Derivation graph**, **Diffusion map**, competing claims, and Relate openCypher inspector; open **Graph** (`/<lang>/graph/`) to inspect cross-trend hubs and entity paths.
 2. **Test Layperson Contributions & Live Verification**
    - Click **Report an earlier trace** or **Propose a correction** on any trend dossier (or open `/<lang>/contribute/` and switch modes directly).
    - Paste a public `https://` URL to trigger live HTTP reachability verification and automatic Relate cross-checking, then click **Submit proposal** to receive a tracking ID (`FS-YYYY-XXXX`).

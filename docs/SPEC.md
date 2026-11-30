@@ -31,11 +31,9 @@ First Seen is a modern, AI-readable open archive that documents where trends com
 
 **Core capabilities:**
 - **Instant local exploration & lookup:** fuzzy multi-language search (names, aliases, creators), canonical URL lookup across platform shortlinks/domains, and archive filtering by kind, country, platform, certainty, and conflict status.
-- **Rich Story Page:**
-  - Editorial chronological narrative with **privacy-facade media previews** (thumbnails, click-to-load video/embeds via privacy-enhanced domains, availability badges, and Wayback/Perma archive fallbacks when originals disappear).
-  - Synchronized **interactive propagation graph** (DAG of derivations across platforms and countries) and **TopoJSON/d3-geo SVG geographic diffusion map**.
-  - Side-by-side **"Two versions exist"** comparison when origin claims conflict with documented earlier traces.
-  - Synchronized **Relate openCypher Inspector** powered by `@relate/relate-wasm` alongside a dedicated **Global Connected Graph** view (`/<lang>/graph/`) showing cross-trend motifs, creators, countries, platforms, and competing claims.
+- **Reader and expert surfaces:**
+  - The public story is an editorial chronology with **privacy-facade media previews** (thumbnails, click-to-load video/embeds via privacy-enhanced domains, availability badges, and Wayback/Perma archive fallbacks when originals disappear).
+  - A distinct, non-indexed analysis route holds the synchronized **interactive propagation graph**, **TopoJSON/d3-geo SVG geographic diffusion map**, competing-claim comparison, and Relate openCypher inspector. The dedicated **Global Connected Graph** (`/<lang>/graph/`) shows cross-trend motifs, creators, countries, platforms, and competing claims.
 - **Guided Contribution Builder (V2):** schema-validated multi-creator, multi-step DAG, media, multi-source, and competing-claims browser form that outputs clean trend YAML or pre-fills GitHub Issue templates (no raw YAML editing required for casual contributors).
 - **AI & Agent Readability (5 layers):**
   1. Pre-rendered / SSR HTML pages readable without JavaScript.
@@ -191,7 +189,7 @@ Every Cypher rule has an exact TypeScript twin in `src/core/reference.ts`; parit
   - `/data/<trend-id>.json`: full language-neutral trend payload (including `first_seen`, `journey`, `contents`, `claims`, `confidence_summary`, `bridges`, `meta`).
   - `/data/index.json`: `schema_version`, `locales`, `trends[]` (with `names`, `name_origin_locale`, `aliases`, `kind`, `first_country`, `countries_count`, `has_conflict`, `thumbnail_url`), `urls` (`canonical_url -> trend_id`).
   - `/llms.txt`: concise machine-readable index for AI agents pointing to `/data/index.json`, per-trend JSON endpoints, and `ClaimReview` semantics.
-  - `/<lang>/index.html`, `/<lang>/trend/<id>/index.html`, `/index.html`, `sitemap.xml`, `robots.txt`.
+  - `/<lang>/index.html`, `/<lang>/trend/<id>/index.html`, `/<lang>/trend/<id>/analysis/index.html`, `/index.html`, `sitemap.xml`, `robots.txt`. Analysis pages are `noindex,follow` and canonicalize to their public dossier.
 - **Server API routes (Express on port 3000):**
   - `GET /api/health`
   - `GET /api/trends`
@@ -208,12 +206,14 @@ Every Cypher rule has an exact TypeScript twin in `src/core/reference.ts`; parit
   - Visual trend cards showing origin metadata, country reach count, and conflict indicator.
 - **Global Relate Connected Graph (`/<lang>/graph/`):**
   - Interactive connected provenance graph across all trends, shared motifs, cross-trend creators, countries, platforms, and competing claims, paired with a live node provenance inspector and read-only openCypher console.
-- **Story Page (`/<lang>/trend/<id>/`):**
+- **Public Story Page (`/<lang>/trend/<id>/`):**
   - **Privacy-Facade Media Player:** renders thumbnail, title, duration, and availability badge (`available` / `deleted` + `archive_url` fallback); loads third-party video/embeds only on explicit user click (`youtube-nocookie.com` driven by `data/config.yaml`).
+  - **Reading-first chronology:** dates, places, concise context, and essential sources without graph controls, certainty terminology, Cypher, or competing-claim machinery.
+  - **Share Card:** clean Canvas/PNG social card export with trend title, origin trace, countries, and disclaimer.
+- **Trend Analysis Workspace (`/<lang>/trend/<id>/analysis/`):**
   - **Synchronized Views:** Editorial chronological **Timeline** ↔ **Interactive Propagation Graph** (DAG nodes colored by certainty/conflict, clickable to inspect proofs) ↔ **TopoJSON/d3-geo SVG Diffusion Map** showing country-to-country arcs and dynamic projected centroids.
   - **Two Versions Exist:** side-by-side comparison of the earliest documented trace vs competing claims, dates, and contradicting evidence.
   - **Synchronized Relate openCypher Inspector:** read-only inspector powered by `@relate/relate-wasm` and `rules/*.cypher`, automatically syncing with selected countries, bridges, conflicts, and related trends.
-  - **Share Card:** clean Canvas/PNG social card export with trend title, origin trace, countries, and disclaimer.
 - **Guided Contribution Builder V2 (`/<lang>/contribute/`):**
   - Client-side V2 form (multi-creator with `ref`/`identity_source`, multi-step DAG with media/sources, competing claims) validated in real time by the shared Zod schema with localized `V01`–`V18` messages; outputs ready-to-submit YAML or opens a pre-filled GitHub Issue.
 
@@ -222,7 +222,7 @@ Every Cypher rule has an exact TypeScript twin in `src/core/reference.ts`; parit
 - **Strict honesty contract:** every MCP, WebMCP, and REST answer carries `status` (`documented` | `not_documented` | `not_documented_in_country`), `sources`, `certainty`, `last_verified`, `license`, `permalink`, and `interpretation`.
 - **Schema.org JSON-LD:** `WebPage` + `ClaimReview` markup on conflicting origin claims.
 - **Local MCP Server (`src/mcp/server.ts`):** official `@modelcontextprotocol/sdk` over `stdio`, exposing `find_origin`, `path_between`, and `related_trends` backed by the Relate graph (`RelateBackend` with `ReferenceBackend` parity).
-- **Browser WebMCP (`src/web/webmcp.ts`):** registers `find_origin`, `path_between`, and `related_trends` on `navigator.modelContext` backed by the shared `@relate/relate-wasm` runtime when supported by the user's browser/agent.
+- **Browser WebMCP (`src/web/webmcp.ts`):** registers `find_origin`, `path_between`, and `related_trends` on `navigator.modelContext` backed by the shared `@relate/relate-wasm` runtime when supported by the user's browser/agent. It is dynamically loaded only for compatible agent browsers, never presented as public reader UI.
 
 ### S8 — Safety, Privacy & Licences
 
@@ -361,14 +361,14 @@ CLAIM k1: <creator id> | <en text> | <fr text or none> | <https://source> | <con
 ### T4.4 — Story page: Media Facade, Graph, Geo Map & Conflict Comparator
 
 **READ:** S6.
-**Goal:** Build the Story Page with privacy-facade media/video preview + availability/archive fallback, synchronized Timeline ↔ Interactive DAG Propagation Graph ↔ SVG Geo Diffusion Map, and side-by-side "Two versions exist" comparator.
-**Check:** Browser check verifies zero third-party embed loads prior to click, synchronized country highlight, and conflict rendering.
+**Goal:** Build a reading-first public Story Page with privacy-facade media/video preview + availability/archive fallback, plus a distinct Analysis Workspace with synchronized Timeline ↔ Interactive DAG Propagation Graph ↔ SVG Geo Diffusion Map and the side-by-side "Two versions exist" comparator.
+**Check:** Browser check verifies zero third-party embed loads prior to click, public route isolation from analysis controls, synchronized country highlight, and conflict rendering in Analysis.
 
 ### T4.5 — In-browser Cypher Explorer & WebMCP
 
 **READ:** S1, S7.
-**Goal:** Add the optional collapsible "Under the hood: Cypher Explorer" drawer powered by `@relate/relate-wasm`, and register `find_origin` + `path_between` via `navigator.modelContext` (WebMCP).
-**Check:** Read-only Cypher queries run cleanly in-browser and WebMCP registration succeeds when `navigator.modelContext` is present.
+**Goal:** Add the Analysis Workspace’s read-only Cypher Explorer powered by `@relate/relate-wasm`, and register `find_origin` + `path_between` via `navigator.modelContext` (WebMCP).
+**Check:** Read-only Cypher queries run cleanly in Analysis, and WebMCP registration succeeds when `navigator.modelContext` is present without loading the agent module for ordinary readers.
 
 ### T4.6 — Guided Contribution Builder & Share Card export
 

@@ -39,6 +39,15 @@ export interface SubmissionDiffSummary {
 export type SubmissionStatus = "pending" | "approved" | "rejected";
 export type SubmissionProvider = "github" | "local";
 
+/** Immutable review history; proposal entries always contain atomic operations. */
+export interface SubmissionAuditEvent {
+  type: "submitted" | "proposal_amended" | "approved" | "rejected";
+  at: string;
+  actor: "contributor" | "agent" | "moderator";
+  note?: string;
+  proposal?: ArchiveProposal;
+}
+
 export interface StoredSubmission {
   id: string;
   mode: ContributionMode;
@@ -61,6 +70,7 @@ export interface StoredSubmission {
   prUrl?: string;
   branchName?: string;
   createdAt: string;
+  audit?: SubmissionAuditEvent[];
   reviewedAt?: string;
   reviewNote?: string;
 }

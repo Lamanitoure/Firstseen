@@ -21,6 +21,7 @@ import { calculateTrendRevision } from "./trendRevision";
 import type {
   ContributionMode,
   ModerationSubmission,
+  SubmissionAuditEvent,
   StoredSubmission,
   SubmissionCreateResult,
   SubmissionOrigin,
@@ -48,6 +49,13 @@ function generateTrackingId(now: Date = new Date()): string {
   const year = now.getUTCFullYear();
   const suffix = crypto.randomBytes(2).toString("hex").toUpperCase();
   return `FS-${year}-${suffix}`;
+}
+
+function appendAudit(
+  item: StoredSubmission,
+  event: SubmissionAuditEvent
+): StoredSubmission {
+  return { ...item, audit: [...(item.audit ?? []), event] };
 }
 
 export class SubmissionService {
@@ -223,6 +231,7 @@ export class SubmissionService {
     if (!atomicProposal.success) {
       throw new SubmissionServiceError("The proposed operations are invalid.", 400);
     }
+    const createdAt = new Date().toISOString();
 
     const sharedFields = {
       id: trackingId,
@@ -240,7 +249,15 @@ export class SubmissionService {
       ...(input.sourceSignalId?.trim()
         ? { sourceSignalId: input.sourceSignalId.trim() }
         : {}),
-      createdAt: new Date().toISOString(),
+      createdAt,
+      audit: [
+        {
+          type: "submitted" as const,
+          at: createdAt,
+          actor: origin === "agent" ? ("agent" as const) : ("contributor" as const),
+          proposal: atomicProposal.data,
+        },
+      ],
     };
 
     if (this.github) {
@@ -436,7 +453,7 @@ export class SubmissionService {
         defaultLocale: this.config.default_locale,
         contributorNote: item.summary.contributorNote,
       });
-      this.repository.save({
+      this.repository.save(appendAudit({
         ...item,
         proposal: {
           targetTrendId: item.targetTrendId,
@@ -446,19 +463,28 @@ export class SubmissionService {
         trendTitle: refreshedSummary.trendTitle,
         summary: refreshedSummary,
         missingPivotLocales: [],
-      });
+      }, {
+        type: "proposal_amended",
+        at: new Date().toISOString(),
+        actor: "moderator",
+        proposal: {
+          targetTrendId: item.targetTrendId,
+          baseTrendRevision: currentTrend ? calculateTrendRevision(currentTrend) : null,
+          operations,
+        },
+      }));
     }
 
     if (item.provider === "github" && item.prNumber && this.github) {
       await this.github.mergePullRequest(item.prNumber);
-      const updated = this.repository.updateStatus(id, "approved", reviewNote);
+      const updated = this.updateStatusWithAudit(item.id, "approved", reviewNote);
       if (updated) await this.onSubmissionApproved?.(updated);
       return updated!;
     }
 
     this.repository.writeApprovedTrendYaml(publishTrend.id, publishYaml);
     this.runtime.reloadArchive();
-    const updated = this.repository.updateStatus(id, "approved", reviewNote);
+    const updated = this.updateStatusWithAudit(item.id, "approved", reviewNote);
     if (updated) await this.onSubmissionApproved?.(updated);
     return updated!;
   }
@@ -498,7 +524,23 @@ export class SubmissionService {
       await this.github.closePullRequest(item.prNumber);
     }
 
-    const updated = this.repository.updateStatus(id, "rejected", reviewNote);
+    const updated = this.updateStatusWithAudit(item.id, "rejected", reviewNote);
     return updated!;
+  }
+
+  private updateStatusWithAudit(
+    id: string,
+    status: "approved" | "rejected",
+    reviewNote?: string
+  ): StoredSubmission | null {
+    const updated = this.repository.updateStatus(id, status, reviewNote);
+    if (!updated) return null;
+    const audited = appendAudit(updated, {
+      type: status,
+      at: updated.reviewedAt ?? new Date().toISOString(),
+      actor: "moderator",
+      ...(reviewNote?.trim() ? { note: reviewNote.trim() } : {}),
+    });
+    return this.repository.save(audited);
   }
 }

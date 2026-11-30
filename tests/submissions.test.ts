@@ -320,10 +320,13 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
     assert.ok(persisted.proposal);
     assert.equal("candidate" in persisted, false);
     assert.equal("yaml" in persisted, false);
+    assert.deepEqual(persisted.audit?.map((event) => event.type), ["submitted"]);
+    assert.ok(persisted.audit?.[0].proposal);
 
     // Approves submission, writes YAML, and reloads runtime
     const approved = await service.approveSubmission(created.trackingId, "Looks clean");
     assert.equal(approved.status, "approved");
+    assert.deepEqual(approved.audit?.map((event) => event.type), ["submitted", "approved"]);
     assert.equal(reloadCount, 1);
     assert.equal(fs.existsSync(path.join(trendsDir, "second-unique-trend.yaml")), true);
 
@@ -363,6 +366,7 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
     );
     assert.equal(rejected.status, "rejected");
     assert.equal(rejected.reviewNote, "Needs stronger source");
+    assert.deepEqual(rejected.audit?.map((event) => event.type), ["submitted", "rejected"]);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

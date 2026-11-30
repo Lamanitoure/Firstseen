@@ -417,6 +417,11 @@ test("single-language draft validates via validateDraftSubmission and end-to-end
     );
     assert.equal(approved.status, "approved");
     assert.deepEqual(approved.missingPivotLocales, []);
+    assert.deepEqual(approved.audit?.map((event) => event.type), [
+      "submitted",
+      "proposal_amended",
+      "approved",
+    ]);
     assert.equal(reloads, 1);
     assert.equal(
       fs.existsSync(path.join(trendsDir, "danse-automne.yaml")),

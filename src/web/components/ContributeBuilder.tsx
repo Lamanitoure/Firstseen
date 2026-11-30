@@ -25,7 +25,6 @@ import {
 import { CrossCheckPanel } from "./contribute/CrossCheckPanel";
 import {
   buildCandidateTrendObject,
-  buildContributionIssueHref,
   buildHumanValidationDiagnostics,
   collectArchiveMotifs,
   countIssuesByStep,
@@ -357,16 +356,6 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
   const yamlOutput = useMemo(
     () => serializeTrendYaml(candidateObject),
     [candidateObject]
-  );
-
-  const defaultName =
-    (names[config.default_locale] ?? "").trim() || trendId.trim();
-  const issueHref = useMemo(
-    () =>
-      config.repo_url
-        ? buildContributionIssueHref(config.repo_url, defaultName, yamlOutput)
-        : null,
-    [config.repo_url, defaultName, yamlOutput]
   );
 
   const handleCopy = async () => {
@@ -721,7 +710,6 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
           validation={validation}
           yamlOutput={yamlOutput}
           copied={copied}
-          issueHref={issueHref}
           showTechnical={showTechnical}
           onToggleTechnical={() => setShowTechnical((v) => !v)}
           onCopy={() => void handleCopy()}

@@ -1,5 +1,5 @@
 import React from "react";
-import { Check, ChevronDown, ChevronUp, Code2, Copy, ExternalLink } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Code2, Copy } from "lucide-react";
 import type { ValidateTrendResult } from "../../../core/validator";
 import { t, tf } from "../../i18n";
 
@@ -8,7 +8,6 @@ interface ExportValidationAsideProps {
   validation: ValidateTrendResult;
   yamlOutput: string;
   copied: boolean;
-  issueHref: string | null;
   showTechnical: boolean;
   onToggleTechnical: () => void;
   topSlot?: React.ReactNode;
@@ -21,7 +20,6 @@ export const ExportValidationAside: React.FC<ExportValidationAsideProps> = ({
   validation,
   yamlOutput,
   copied,
-  issueHref,
   showTechnical,
   onToggleTechnical,
   topSlot,
@@ -71,7 +69,7 @@ export const ExportValidationAside: React.FC<ExportValidationAsideProps> = ({
             </div>
 
             <div className="border border-stage-border bg-stage p-4 text-stage-ink">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={onCopy}
@@ -88,18 +86,6 @@ export const ExportValidationAside: React.FC<ExportValidationAsideProps> = ({
                       : t(strings, "contribute.copy_yaml")}
                   </span>
                 </button>
-
-                {issueHref && (
-                  <a
-                    href={issueHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap border border-stage-border bg-stage-elevated px-3 py-1.5 text-xs font-medium text-stage-ink transition-colors hover:border-lapis-bright"
-                  >
-                    <span>{t(strings, "contribute.open_issue")}</span>
-                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                  </a>
-                )}
               </div>
 
               <pre className="max-h-[420px] overflow-auto border border-stage-border bg-stage-elevated p-3 font-mono-tabular text-xs leading-relaxed text-stage-ink">

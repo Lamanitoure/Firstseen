@@ -258,12 +258,7 @@ export const App: React.FC = () => {
         </div>
       </main>
 
-      <AppFooter
-        lang={route.lang}
-        config={config}
-        strings={strings}
-        onNavigate={navigate}
-      />
+      <AppFooter config={config} strings={strings} />
     </div>
   );
 };

@@ -257,7 +257,7 @@
   "contribute.cc_account_match": "Compte social déjà documenté dans l’archive",
   "contribute.cc_shared_motif": "Motif partagé avec des tendances existantes",
   "contribute.cc_earlier_trace": "Date plus ancienne que la première trace actuelle",
-  "contribute.cc_apply_ref": "Appliquer ref",
+  "contribute.cc_apply_ref": "Relier ce créateur",
   "contribute.mode_new_short": "Nouvelle tendance",
   "contribute.mode_earlier_short": "Trace plus ancienne",
   "contribute.mode_correction_short": "Modifier une fiche",

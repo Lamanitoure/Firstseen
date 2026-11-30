@@ -257,7 +257,7 @@
   "contribute.cc_account_match": "اسم الحساب موثّق مسبقاً في الأرشيف",
   "contribute.cc_shared_motif": "السمة المشتركة ترتبط باتجاهات قائمة",
   "contribute.cc_earlier_trace": "تاريخ أقدم من أقدم أثر حالي في الأرشيف",
-  "contribute.cc_apply_ref": "تطبيق المرجع",
+  "contribute.cc_apply_ref": "ربط المنشئ",
   "contribute.mode_new_short": "اتجاه جديد",
   "contribute.mode_earlier_short": "أثر أقدم",
   "contribute.mode_correction_short": "تعديل سجل حالي",

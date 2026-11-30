@@ -257,7 +257,7 @@
   "contribute.cc_account_match": "アカウント名はすでにアーカイブに記録されています",
   "contribute.cc_shared_motif": "共通モチーフが既存トレンドと接続します",
   "contribute.cc_earlier_trace": "現在の最古記録より前の日付です",
-  "contribute.cc_apply_ref": "参照を適用",
+  "contribute.cc_apply_ref": "クリエイターを紐付け",
   "contribute.mode_new_short": "新しいトレンド",
   "contribute.mode_earlier_short": "より古い痕跡",
   "contribute.mode_correction_short": "既存の記録を修正",

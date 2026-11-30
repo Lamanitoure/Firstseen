@@ -95,7 +95,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               e.preventDefault();
               onNavigate({ view: "contribute", lang });
             }}
-            className={`shrink-0 whitespace-nowrap transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis ${
+            className={`shrink-0 whitespace-nowrap transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:hidden ${
               route.view === "contribute"
                 ? "font-semibold text-ink underline decoration-lapis decoration-2 underline-offset-8"
                 : ""

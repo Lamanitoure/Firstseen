@@ -257,7 +257,7 @@
   "contribute.cc_account_match": "Account handle already documented in archive",
   "contribute.cc_shared_motif": "Shared motif links to existing trends",
   "contribute.cc_earlier_trace": "Earlier clip date than current earliest trace",
-  "contribute.cc_apply_ref": "Apply ref",
+  "contribute.cc_apply_ref": "Link creator",
   "contribute.mode_new_short": "New trend",
   "contribute.mode_earlier_short": "Earlier trace",
   "contribute.mode_correction_short": "Edit existing record",

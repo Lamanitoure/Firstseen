@@ -111,8 +111,8 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
   };
 
   return (
-    <section className="fs-stage-surface mt-6 text-stage-ink">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stage-border px-4 py-3">
+    <section className="mt-6 border-y border-stage-border text-stage-ink">
+      <div className="flex flex-wrap items-center justify-between gap-2 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -151,7 +151,7 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
       </div>
 
       {mode === "hubs" && (
-        <div className="p-4 sm:p-5">
+        <div className="border-t border-stage-border py-4 sm:py-5">
           <div className="flex flex-wrap justify-end gap-1.5 text-xs">
               {(["all", "creator", "motif", "platform", "country"] as const).map(
                 (kind) => (
@@ -222,7 +222,7 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
       )}
 
       {mode === "path" && (
-        <div className="p-4 sm:p-5">
+        <div className="border-t border-stage-border py-4 sm:py-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
             <label className="min-w-0 sm:col-span-5">
               <span className="mb-1 block font-mono-tabular text-[11px] text-stage-muted">

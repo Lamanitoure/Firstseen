@@ -350,7 +350,7 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
           }}
         />
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-stage-border py-3.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stage-border py-3.5 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="me-1 font-medium text-stage-muted">
               {t(strings, "global_graph.filter_label")}:

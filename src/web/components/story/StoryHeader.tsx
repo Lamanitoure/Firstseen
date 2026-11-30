@@ -71,7 +71,7 @@ export const StoryHeader: React.FC<StoryHeaderProps> = ({
           <button
             type="button"
             onClick={onOpenShare}
-            className="inline-flex cursor-pointer items-center gap-2 bg-stage px-4 py-2 text-xs font-semibold text-stage-ink transition-colors hover:bg-lapis"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-stage px-4 py-2 text-xs font-semibold text-stage-ink transition-colors hover:bg-lapis"
           >
             <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(strings, "story.share")}</span>

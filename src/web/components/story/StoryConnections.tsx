@@ -33,7 +33,7 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
   return (
     <section className="mt-10 grid gap-6 border-t border-hairline pt-8 lg:grid-cols-12">
       {trend.bridges.length > 0 && (
-        <div className="border border-hairline bg-surface p-5 lg:col-span-5">
+        <div className="rounded-2xl border border-hairline bg-surface p-5 lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-display text-lg font-semibold text-ink">
               {t(strings, "story.bridges")}
@@ -51,7 +51,7 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
             {trend.bridges.map((b) => (
               <div
                 key={`${b.from_id}-${b.to_id}`}
-                className="flex items-center justify-between gap-3 border border-hairline bg-paper px-3.5 py-2.5 text-xs"
+                className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-paper px-3.5 py-2.5 text-xs"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 font-mono-tabular font-semibold text-ink">
@@ -73,7 +73,7 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
                     {getPlatformDisplayName(b.from_platform, config.platforms)} →{" "}
                     {getPlatformDisplayName(b.to_platform, config.platforms)}
                   </p>
-                  <p>{b.published}</p>
+                  <p dir="ltr">{b.published}</p>
                 </div>
               </div>
             ))}
@@ -82,7 +82,7 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
       )}
 
       {trend.related.length > 0 && (
-        <div className="border border-hairline bg-surface p-5 lg:col-span-7">
+        <div className="rounded-2xl border border-hairline bg-surface p-5 lg:col-span-7">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-display text-lg font-semibold text-ink">
               {t(strings, "story.related")}
@@ -96,7 +96,7 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
             </button>
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
             {trend.related.map((rel) => {
               const relTitle = trendTitleById.get(rel.trend_id) ?? rel.trend_id;
               const coverSrc = resolveTrendCoverUrl(rel.trend_id);
@@ -116,25 +116,27 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
                       trendId: rel.trend_id,
                     });
                   }}
-                  className="group flex items-center gap-3 border border-hairline bg-paper p-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-lapis"
+                  className="group relative flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-xl bg-stage text-white transition-transform duration-200 hover:-translate-y-0.5"
                 >
-                  <div className="aspect-video w-24 shrink-0 overflow-hidden bg-stage">
-                    <img
-                      src={coverSrc}
-                      alt={relTitle}
-                      loading="lazy"
-                      className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
-                        rel.trend_id === "jerusalema-dance-challenge"
-                          ? "scale-110"
-                          : ""
-                      }`}
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="line-clamp-1 font-display text-sm font-semibold text-ink transition-colors group-hover:text-lapis">
+                  <img
+                    src={coverSrc}
+                    alt={relTitle}
+                    loading="lazy"
+                    className={`absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+                      rel.trend_id === "jerusalema-dance-challenge"
+                        ? "scale-110"
+                        : ""
+                    }`}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
+                  />
+                  <div className="relative z-10 border-t border-white/15 bg-black/40 p-3 backdrop-blur-md">
+                    <p className="line-clamp-1 font-display text-sm font-semibold text-white transition-colors group-hover:text-blue-200">
                       {relTitle}
                     </p>
-                    <p className="mt-0.5 truncate font-mono-tabular text-[11px] text-ink-muted">
+                    <p className="mt-0.5 truncate font-mono-tabular text-[11px] text-white/75">
                       {reasonText}
                     </p>
                   </div>

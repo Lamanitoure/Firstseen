@@ -1,9 +1,16 @@
 import React, { useMemo, useState } from "react";
-import { Archive, ExternalLink, Play } from "lucide-react";
+import {
+  Archive,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Play,
+} from "lucide-react";
 import { resolvePlatformEmbedUrl } from "../../core/normalize";
 import type { PlatformConfig } from "../../schema/config.schema";
 import type { Media } from "../../schema/trend.schema";
 import { t } from "../i18n";
+import { isYouTubeLetterboxedThumb } from "../utils/carousel";
 
 interface MediaFacadeProps {
   title: string;
@@ -16,6 +23,12 @@ interface MediaFacadeProps {
   media?: Media;
   fallbackCoverUrl?: string;
   strings: Record<string, string>;
+  isHighlighted?: boolean;
+  showStepNav?: boolean;
+  isRtl?: boolean;
+  onPrevStep?: () => void;
+  onNextStep?: () => void;
+  children?: React.ReactNode;
 }
 
 export const MediaFacade: React.FC<MediaFacadeProps> = ({
@@ -29,6 +42,12 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
   media,
   fallbackCoverUrl,
   strings,
+  isHighlighted = false,
+  showStepNav = false,
+  isRtl = false,
+  onPrevStep,
+  onNextStep,
+  children,
 }) => {
   const [loaded, setLoaded] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
@@ -65,10 +84,122 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
     media?.thumbnail_url && !thumbFailed
       ? media.thumbnail_url
       : fallbackCoverUrl ?? null;
+  const cropYouTube = isYouTubeLetterboxedThumb(visualSrc);
+
+  const actionsBar = (
+    <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        {!loaded && canPlayInline && (
+          <button
+            type="button"
+            onClick={() => setLoaded(true)}
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-lapis px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright"
+          >
+            <Play className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t(strings, "story.load_media")}</span>
+          </button>
+        )}
+
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+        >
+          <span>{t(strings, "story.open_original")}</span>
+          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+        </a>
+
+        {archiveUrl && (
+          <a
+            href={archiveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-blue-300/35 bg-white/10 px-3 py-1.5 text-xs font-medium text-blue-200 backdrop-blur-sm transition-colors hover:bg-white/20"
+          >
+            <Archive className="h-3 w-3" aria-hidden="true" />
+            <span>{t(strings, "story.open_archive")}</span>
+          </a>
+        )}
+      </div>
+
+      {!loaded && isUnavailable && (
+        <span className="font-mono-tabular text-[11px] text-orange-300">
+          {t(strings, "story.media_unavailable")}
+        </span>
+      )}
+    </div>
+  );
+
+  if (loaded && (resolvedEmbedUrl || media?.video_url)) {
+    return (
+      <div
+        className={`overflow-hidden rounded-2xl bg-stage text-white shadow-[0_14px_34px_-18px_rgba(17,19,24,0.3)] ${
+          isHighlighted ? "ring-2 ring-lapis/60" : "border border-white/10"
+        }`}
+      >
+        <div className="aspect-video w-full overflow-hidden bg-black">
+          {resolvedEmbedUrl ? (
+            <iframe
+              src={resolvedEmbedUrl}
+              title={title}
+              className="h-full w-full"
+              sandbox="allow-scripts allow-same-origin allow-presentation"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          ) : (
+            <video
+              controls
+              preload="none"
+              className="h-full w-full"
+              src={media?.video_url}
+            />
+          )}
+        </div>
+        <div className="border-t border-white/10 bg-stage-elevated p-5">
+          {children}
+          {actionsBar}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="overflow-hidden border border-hairline bg-stage text-stage-ink">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stage-border px-4 py-2 font-mono-tabular text-xs text-stage-muted">
+    <div
+      className={`group/card relative flex min-h-[430px] w-full flex-col justify-end overflow-hidden rounded-2xl bg-stage text-white shadow-[0_16px_38px_-18px_rgba(17,19,24,0.34)] sm:min-h-[470px] ${
+        isHighlighted ? "ring-2 ring-lapis/70" : ""
+      }`}
+    >
+      {visualSrc && (
+        <img
+          src={visualSrc}
+          alt={title}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => {
+            if (media?.thumbnail_url && !thumbFailed) {
+              setThumbFailed(true);
+            }
+          }}
+          className={`absolute inset-0 h-full w-full object-cover transition-transform duration-500 ${
+            cropYouTube
+              ? "scale-[1.16] group-hover/card:scale-[1.19]"
+              : "group-hover/card:scale-[1.03]"
+          }`}
+        />
+      )}
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/25"
+      />
+
+      {/* Quiet unboxed top platform / status readout */}
+      <div
+        dir={isRtl ? "rtl" : "ltr"}
+        className="pointer-events-none relative z-10 mb-auto flex items-center justify-between gap-3 px-5 pt-4 font-mono-tabular text-[11px] text-white/85 drop-shadow"
+      >
         <span>
           {platformName}
           {mediaTypeLabel ? ` · ${mediaTypeLabel}` : ""}
@@ -76,101 +207,47 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
         </span>
         <span
           className={
-            isUnavailable
-              ? "font-medium text-ochre-bright"
-              : "font-medium text-forest-bright"
+            isUnavailable ? "font-medium text-orange-300" : "font-medium text-emerald-300"
           }
         >
           {availabilityLabel}
         </span>
       </div>
 
-      {loaded && resolvedEmbedUrl ? (
-        <div className="aspect-video w-full overflow-hidden bg-stage">
-          <iframe
-            src={resolvedEmbedUrl}
-            title={title}
-            className="h-full w-full"
-            sandbox="allow-scripts allow-same-origin allow-presentation"
-            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
-        </div>
-      ) : loaded && media?.video_url ? (
-        <div className="aspect-video w-full overflow-hidden bg-stage">
-          <video
-            controls
-            preload="none"
-            className="h-full w-full"
-            src={media.video_url}
-          />
-        </div>
-      ) : (
-        <div className="relative aspect-video w-full overflow-hidden bg-stage-elevated">
-          {visualSrc && (
-            <img
-              src={visualSrc}
-              alt={title}
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              onError={() => {
-                if (media?.thumbnail_url && !thumbFailed) {
-                  setThumbFailed(true);
-                }
-              }}
-              className="h-full w-full object-cover"
-            />
-          )}
+      {/* Hover-revealed circular glass Prev/Next buttons for Focus Carousel */}
+      {showStepNav && onPrevStep && onNextStep && (
+        <div
+          dir={isRtl ? "rtl" : "ltr"}
+          className="pointer-events-none absolute inset-x-3.5 top-[28%] z-20 flex -translate-y-1/2 items-center justify-between"
+        >
+          <button
+            type="button"
+            onClick={onPrevStep}
+            aria-label={t(strings, "story.prev_step")}
+            className="pointer-events-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-md transition-all duration-200 hover:bg-black/60 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-lapis-bright md:opacity-0 md:group-hover/card:opacity-100 md:group-focus-within/card:opacity-100"
+          >
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+          </button>
 
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-stage/95 via-stage/35 to-transparent"
-          />
-
-          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {canPlayInline && (
-                <button
-                  type="button"
-                  onClick={() => setLoaded(true)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap bg-lapis px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright"
-                >
-                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t(strings, "story.load_media")}</span>
-                </button>
-              )}
-
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap border border-stage-border bg-stage/90 px-3 py-1.5 text-xs font-medium text-stage-ink transition-colors hover:border-stage-muted"
-              >
-                <span>{t(strings, "story.open_original")}</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-
-              {archiveUrl && (
-                <a
-                  href={archiveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap border border-lapis-bright/40 bg-stage/90 px-3 py-1.5 text-xs font-medium text-lapis-bright transition-colors hover:border-lapis-bright"
-                >
-                  <Archive className="h-3 w-3" aria-hidden="true" />
-                  <span>{t(strings, "story.open_archive")}</span>
-                </a>
-              )}
-            </div>
-
-            <span className="font-mono-tabular text-[11px] text-stage-muted">
-              {isUnavailable
-                ? t(strings, "story.media_unavailable")
-                : t(strings, "story.media_privacy")}
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={onNextStep}
+            aria-label={t(strings, "story.next_step")}
+            className="pointer-events-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-md transition-all duration-200 hover:bg-black/60 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-lapis-bright md:opacity-0 md:group-hover/card:opacity-100 md:group-focus-within/card:opacity-100"
+          >
+            <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+          </button>
         </div>
       )}
+
+      {/* Bottom Frosted Glass Panel */}
+      <div
+        dir={isRtl ? "rtl" : "ltr"}
+        className="relative z-10 border-t border-white/15 bg-black/45 px-5 pb-4 pt-3.5 backdrop-blur-md"
+      >
+        {children}
+        {actionsBar}
+      </div>
     </div>
   );
 };

@@ -138,7 +138,7 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
               <label htmlFor="archive-search-input" className="sr-only">
                 {t(strings, "home.input_label")}
               </label>
-              <div className="flex flex-col gap-2 border border-hairline bg-surface p-2 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-2 sm:flex-row sm:items-center">
                 <div className="flex flex-1 items-center gap-3 px-3">
                   <Search
                     className="h-4 w-4 shrink-0 text-ink-muted"
@@ -158,7 +158,7 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
                 </div>
                 <button
                   type="submit"
-                  className="cursor-pointer whitespace-nowrap bg-stage px-5 py-2.5 text-sm font-semibold text-stage-ink transition-colors hover:bg-lapis focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                  className="cursor-pointer whitespace-nowrap rounded-xl bg-stage px-5 py-2.5 text-sm font-semibold text-stage-ink transition-colors hover:bg-lapis focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
                 >
                   {t(strings, "home.submit")}
                 </button>

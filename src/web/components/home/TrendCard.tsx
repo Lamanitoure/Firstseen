@@ -8,7 +8,6 @@ import {
   findSlideIndexForCountry,
   normalizeTrendPreviewSlides,
 } from "../../utils/carousel";
-import { getPlatformDisplayName } from "../../utils/platformMeta";
 import { TrendVisualCover } from "../TrendVisualCover";
 
 interface TrendCardProps {
@@ -31,39 +30,155 @@ export const TrendCard: React.FC<TrendCardProps> = ({
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
   const slides = normalizeTrendPreviewSlides(trend);
   const safeSlideIdx = Math.min(Math.max(0, activeSlideIdx), slides.length - 1);
-  const activeSlideCountry = slides[safeSlideIdx]?.country?.toUpperCase() ?? null;
+  const currentSlide = slides[safeSlideIdx];
+  const activeSlideCountry = currentSlide?.country?.toUpperCase() ?? null;
 
   const title = pickLocalizedText(trend.names, lang, config.default_locale);
   const summary = pickLocalizedText(trend.summary, lang, config.default_locale);
-  const firstCountryName = trend.first_country
-    ? getCountryName(trend.first_country, lang)
-    : "";
+  const slideCountryName = currentSlide?.country
+    ? getCountryName(currentSlide.country, lang)
+    : trend.first_country
+      ? getCountryName(trend.first_country, lang)
+      : "";
+  const slideDate = currentSlide?.published || trend.first_date;
+  const slideStepTitle = pickLocalizedText(
+    currentSlide.title,
+    lang,
+    config.default_locale
+  );
   const kindLabel = t(strings, `kind.${trend.kind}`, trend.kind);
   const pathCodes =
     trend.country_path && trend.country_path.length > 0
       ? trend.country_path
       : trend.countries;
-  const platformNames = trend.platforms
-    .map((pid) => getPlatformDisplayName(pid, config.platforms))
-    .join(" · ");
   const trendHref = `/${lang}/trend/${trend.id}/`;
   const openTrend = () => onNavigate({ view: "trend", lang, trendId: trend.id });
+
+  const glassOverlay = (
+    <div>
+      <div className="flex items-center justify-between gap-2 font-mono-tabular text-[11px] text-white/75">
+        <span className="flex min-w-0 items-center gap-1.5 truncate">
+          {safeSlideIdx === 0 && (
+            <span className="font-semibold text-blue-300">t₀</span>
+          )}
+          {slideDate && <span dir="ltr">{slideDate}</span>}
+          {slideCountryName && (
+            <>
+              <span aria-hidden="true" className="text-white/40">
+                ·
+              </span>
+              <span className="truncate">{slideCountryName}</span>
+            </>
+          )}
+        </span>
+        <span className="shrink-0 text-white/65">{kindLabel}</span>
+      </div>
+
+      <h3 className="mt-1.5 font-display text-xl font-semibold leading-tight text-white sm:text-2xl">
+        <a
+          href={trendHref}
+          onClick={(e) => {
+            e.preventDefault();
+            openTrend();
+          }}
+          className="pointer-events-auto line-clamp-2 transition-colors duration-150 hover:text-blue-200 focus:outline-none focus-visible:underline"
+        >
+          {title}
+        </a>
+      </h3>
+
+      {safeSlideIdx > 0 && slideStepTitle ? (
+        <p className="mt-1.5 truncate text-xs font-medium text-blue-200">
+          {slideStepTitle}
+        </p>
+      ) : (
+        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/75">
+          {summary}
+        </p>
+      )}
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-2.5">
+        {pathCodes.length > 0 && (
+          <div
+            className="pointer-events-auto flex items-center gap-1.5 overflow-hidden font-mono-tabular text-[11px]"
+            dir="ltr"
+          >
+            {pathCodes.slice(0, 5).map((code, stopIdx) => {
+              const targetSlideIdx = findSlideIndexForCountry(slides, code);
+              const isActiveStop = activeSlideCountry === code.toUpperCase();
+              return (
+                <React.Fragment key={code}>
+                  {stopIdx > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="h-px w-3 shrink-0 bg-white/30"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    disabled={targetSlideIdx < 0}
+                    onClick={() => {
+                      if (targetSlideIdx >= 0) {
+                        setActiveSlideIdx(targetSlideIdx);
+                      }
+                    }}
+                    aria-pressed={isActiveStop}
+                    className={`inline-flex shrink-0 items-center gap-1 transition-colors ${
+                      targetSlideIdx >= 0
+                        ? "cursor-pointer hover:text-white"
+                        : "cursor-default"
+                    } ${isActiveStop ? "font-semibold text-white" : "text-white/65"}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`inline-block h-1.5 w-1.5 rounded-full transition-transform ${
+                        isActiveStop
+                          ? "scale-125 bg-blue-300 ring-2 ring-blue-300/30"
+                          : trend.has_conflict && stopIdx === pathCodes.length - 1
+                            ? "bg-orange-400"
+                            : "bg-white/45"
+                      }`}
+                    />
+                    <span>{code}</span>
+                  </button>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        )}
+
+        {trend.has_conflict ? (
+          <span className="font-sans text-[11px] font-semibold text-orange-300">
+            {t(strings, "home.conflict_flag")}
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-white/75">
+            <span>
+              {trend.steps_count} {t(strings, "home.steps_count")}
+            </span>
+            <ArrowRight
+              className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5 rtl:rotate-180"
+              aria-hidden="true"
+            />
+          </span>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <article
       style={{
         "--stagger-delay": `${Math.min(index * 55, 220)}ms`,
       } as React.CSSProperties}
-      className="animate-step-reveal group flex flex-col overflow-hidden border border-hairline bg-surface transition-all duration-200 ease-out hover:-translate-y-1 hover:border-ink/40 hover:shadow-[0_14px_30px_-14px_rgba(17,19,24,0.16)]"
+      className="animate-step-reveal group transition-transform duration-200 ease-out hover:-translate-y-1"
     >
       <TrendVisualCover
         trendId={trend.id}
         title={title}
         kindLabel={kindLabel}
         firstDate={trend.first_date}
-        firstCountryLabel={firstCountryName}
         fallbackThumbnailUrl={trend.thumbnail_url}
-        hasConflict={trend.has_conflict}
         slides={slides}
         activeSlideIdx={safeSlideIdx}
         lang={lang}
@@ -72,108 +187,8 @@ export const TrendCard: React.FC<TrendCardProps> = ({
         trendHref={trendHref}
         onOpenTrend={openTrend}
         onChangeSlide={setActiveSlideIdx}
+        footerOverlay={glassOverlay}
       />
-
-      <div className="flex flex-1 flex-col justify-between p-5">
-        <div>
-          <h3 className="font-display text-xl font-semibold leading-snug text-ink sm:text-2xl">
-            <a
-              href={trendHref}
-              onClick={(e) => {
-                e.preventDefault();
-                openTrend();
-              }}
-              className="transition-colors duration-150 group-hover:text-lapis focus:outline-none focus-visible:underline"
-            >
-              {title}
-            </a>
-          </h3>
-
-          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">
-            {summary}
-          </p>
-        </div>
-
-        <div className="mt-5 space-y-3 border-t border-hairline pt-3.5">
-          {pathCodes.length > 0 && (
-            <div
-              className="flex items-center gap-1.5 overflow-hidden font-mono-tabular text-[11px] text-ink"
-              dir="ltr"
-            >
-              {pathCodes.slice(0, 5).map((code, stopIdx) => {
-                const targetSlideIdx = findSlideIndexForCountry(slides, code);
-                const isActiveStop = activeSlideCountry === code.toUpperCase();
-                return (
-                  <React.Fragment key={code}>
-                    {stopIdx > 0 && (
-                      <span
-                        aria-hidden="true"
-                        className="h-[1.5px] w-4 shrink-0 bg-lapis/40 transition-colors duration-200 group-hover:bg-lapis"
-                      />
-                    )}
-                    <button
-                      type="button"
-                      disabled={targetSlideIdx < 0}
-                      onClick={() => {
-                        if (targetSlideIdx >= 0) {
-                          setActiveSlideIdx(targetSlideIdx);
-                        }
-                      }}
-                      aria-pressed={isActiveStop}
-                      className={`inline-flex shrink-0 items-center gap-1 transition-colors ${
-                        targetSlideIdx >= 0
-                          ? "cursor-pointer hover:text-lapis"
-                          : "cursor-default"
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`inline-block h-1.5 w-1.5 rounded-full transition-transform ${
-                          isActiveStop
-                            ? "scale-125 bg-lapis ring-2 ring-lapis/25"
-                            : stopIdx === 0
-                              ? "bg-lapis"
-                              : trend.has_conflict && stopIdx === pathCodes.length - 1
-                                ? "bg-ochre"
-                                : "bg-ink/45"
-                        }`}
-                      />
-                      <span
-                        className={
-                          isActiveStop || stopIdx === 0
-                            ? "font-semibold text-lapis"
-                            : ""
-                        }
-                      >
-                        {code}
-                      </span>
-                    </button>
-                  </React.Fragment>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs text-ink-muted">
-            <span className="truncate">
-              {platformNames}
-              {platformNames ? " · " : ""}
-              {trend.steps_count} {t(strings, "home.steps_count")}
-            </span>
-
-            {trend.has_conflict ? (
-              <span className="font-sans text-xs font-semibold text-ochre">
-                {t(strings, "home.conflict_flag")}
-              </span>
-            ) : (
-              <ArrowRight
-                className="h-3.5 w-3.5 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-lapis rtl:rotate-180"
-                aria-hidden="true"
-              />
-            )}
-          </div>
-        </div>
-      </div>
     </article>
   );
 };

@@ -62,13 +62,13 @@ export const StoryTimelineList: React.FC<StoryTimelineListProps> = ({
     }
 
     return (
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid items-start gap-6 lg:grid-cols-12">
         <div className="relative flex flex-col gap-2.5 ps-6 lg:col-span-5">
           <div
             aria-hidden="true"
-            className="absolute inset-y-4 start-2 w-px bg-hairline"
+            className="absolute inset-y-5 start-2 w-px bg-hairline"
           />
-          {steps.map((step, idx) => {
+          {steps.map((step) => {
             const isSelected = step.id === activeStep.id;
             const isOrigin = step.id === firstSeenId;
             const isHighlighted = highlightedChain.has(step.id);
@@ -112,30 +112,23 @@ export const StoryTimelineList: React.FC<StoryTimelineListProps> = ({
                   type="button"
                   onClick={() => onSelectStep(step.id)}
                   aria-current={isSelected ? "step" : undefined}
-                  className={`w-full cursor-pointer border p-3.5 text-start transition-all duration-200 ${
+                  className={`w-full cursor-pointer rounded-xl border p-3.5 text-start transition-all duration-200 ${
                     isSelected
-                      ? "border-lapis bg-surface shadow-[0_12px_26px_-18px_rgba(29,78,216,0.38)]"
-                      : "border-hairline bg-surface/70 hover:border-ink/40 hover:bg-surface"
+                      ? "border-lapis bg-surface shadow-[0_12px_26px_-18px_rgba(29,78,216,0.34)]"
+                      : "border-hairline bg-surface/75 hover:border-ink/40 hover:bg-surface"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 font-mono-tabular text-[11px] text-ink-muted">
-                    <span
-                      className={`font-semibold ${
-                        isSelected || isOrigin ? "text-lapis" : "text-ink"
-                      }`}
-                    >
-                      {isOrigin
-                        ? `t₀ · ${step.id.toUpperCase()}`
-                        : `0${idx + 1} · ${step.id.toUpperCase()}`}
+                    <span className={isOrigin || isSelected ? "font-semibold text-lapis" : ""}>
+                      {isOrigin ? `t₀ · ${step.published}` : step.published}
                     </span>
-                    <span>{step.published}</span>
+                    <span className="truncate">
+                      {countryName ? `${countryName} · ` : ""}
+                      {platformName}
+                    </span>
                   </div>
                   <p className="mt-1 line-clamp-1 font-display text-base font-semibold text-ink">
                     {stepTitle}
-                  </p>
-                  <p className="mt-0.5 truncate font-mono-tabular text-[11px] text-ink-muted">
-                    {countryName ? `${countryName} · ` : ""}
-                    {platformName}
                   </p>
                 </button>
               </div>
@@ -144,7 +137,7 @@ export const StoryTimelineList: React.FC<StoryTimelineListProps> = ({
         </div>
 
         <div className="min-w-0 lg:col-span-7">
-          <div className="overflow-hidden" dir="ltr">
+          <div className="overflow-hidden rounded-2xl" dir="ltr">
             <div
               className="flex items-start transition-transform duration-300 ease-out will-change-transform"
               style={{ transform: `translate3d(-${activeIdx * 100}%, 0, 0)` }}
@@ -174,13 +167,38 @@ export const StoryTimelineList: React.FC<StoryTimelineListProps> = ({
               ))}
             </div>
           </div>
+
+          {/* Sleek thin clickable slide segment bar */}
+          <div
+            className="mt-3 grid gap-1.5 px-1"
+            style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
+          >
+            {steps.map((step, idx) => (
+              <button
+                key={`${step.id}-focus-seg`}
+                type="button"
+                onClick={() => onSelectStep(step.id)}
+                aria-label={pickLocalizedText(step.title, lang, config.default_locale)}
+                aria-pressed={idx === activeIdx}
+                className="group/fseg cursor-pointer py-1 focus:outline-none"
+              >
+                <span
+                  className={`block h-[2.5px] w-full rounded-full transition-colors ${
+                    idx === activeIdx
+                      ? "bg-lapis"
+                      : "bg-hairline group-hover/fseg:bg-ink/40"
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="relative space-y-5 ps-6">
+    <div className="relative space-y-6 ps-6">
       <div
         aria-hidden="true"
         className="absolute inset-y-6 start-2 w-px bg-hairline"

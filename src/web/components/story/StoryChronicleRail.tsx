@@ -53,14 +53,14 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
   const progressScale = (activeIdx + 1) / steps.length;
 
   return (
-    <div className="border border-hairline bg-surface p-4">
+    <div className="rounded-2xl border border-hairline bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onTogglePlay}
             aria-pressed={isPlaying}
-            className={`inline-flex cursor-pointer items-center gap-1.5 border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
               isPlaying
                 ? "border-lapis bg-lapis text-white"
                 : "border-hairline bg-paper text-ink hover:border-ink/40"
@@ -78,42 +78,39 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={onPrevStep}
-            aria-label={t(strings, "story.prev_step")}
-            className="cursor-pointer border border-hairline bg-paper p-1.5 text-ink-muted transition-colors hover:border-ink/40 hover:text-ink"
-          >
-            <ChevronLeft
-              className="h-3.5 w-3.5 rtl:rotate-180"
-              aria-hidden="true"
-            />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={onPrevStep}
+              aria-label={t(strings, "story.prev_step")}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper text-ink-muted transition-colors hover:border-ink/40 hover:text-ink"
+            >
+              <ChevronLeft
+                className="h-3.5 w-3.5 rtl:rotate-180"
+                aria-hidden="true"
+              />
+            </button>
 
-          <span className="px-1.5 font-mono-tabular text-xs text-ink-muted">
-            {String(activeIdx + 1).padStart(2, "0")} /{" "}
-            {String(steps.length).padStart(2, "0")}
-          </span>
-
-          <button
-            type="button"
-            onClick={onNextStep}
-            aria-label={t(strings, "story.next_step")}
-            className="cursor-pointer border border-hairline bg-paper p-1.5 text-ink-muted transition-colors hover:border-ink/40 hover:text-ink"
-          >
-            <ChevronRight
-              className="h-3.5 w-3.5 rtl:rotate-180"
-              aria-hidden="true"
-            />
-          </button>
+            <button
+              type="button"
+              onClick={onNextStep}
+              aria-label={t(strings, "story.next_step")}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper text-ink-muted transition-colors hover:border-ink/40 hover:text-ink"
+            >
+              <ChevronRight
+                className="h-3.5 w-3.5 rtl:rotate-180"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1 border border-hairline bg-stone-warm p-1 text-xs">
+        <div className="flex items-center gap-1 rounded-xl border border-hairline bg-stone-warm p-1 text-xs">
           <button
             type="button"
             onClick={() => onChangeMode("focus")}
             aria-pressed={timelineMode === "focus"}
-            className={`inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1 transition-colors ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 transition-colors ${
               timelineMode === "focus"
                 ? "bg-stage font-semibold text-stage-ink"
                 : "text-ink-muted hover:text-ink"
@@ -127,7 +124,7 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
             type="button"
             onClick={() => onChangeMode("all")}
             aria-pressed={timelineMode === "all"}
-            className={`inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1 transition-colors ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 transition-colors ${
               timelineMode === "all"
                 ? "bg-stage font-semibold text-stage-ink"
                 : "text-ink-muted hover:text-ink"
@@ -141,15 +138,15 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
 
       <div
         aria-hidden="true"
-        className="mt-3 h-[2px] w-full overflow-hidden bg-hairline"
+        className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-hairline"
       >
         <div
-          className="h-full w-full origin-left bg-lapis transition-transform duration-300 ease-out rtl:origin-right"
+          className="h-full w-full origin-left rounded-full bg-lapis transition-transform duration-300 ease-out rtl:origin-right"
           style={{ transform: `scaleX(${progressScale})` }}
         />
       </div>
 
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+      <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
         {steps.map((step, idx) => {
           const isFocused = idx === activeIdx;
           const isOrigin = step.id === firstSeenId;
@@ -160,7 +157,7 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
             config.default_locale
           );
           const countryLabel = step.country
-            ? `${step.country} · ${getCountryName(step.country, lang)}`
+            ? getCountryName(step.country, lang)
             : "—";
 
           return (
@@ -169,7 +166,7 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
               type="button"
               onClick={() => onSelectStep(step.id)}
               aria-current={isFocused ? "step" : undefined}
-              className={`min-w-[148px] flex-1 cursor-pointer border px-3 py-2 text-start transition-all duration-200 ${
+              className={`min-w-[160px] flex-1 cursor-pointer rounded-xl border px-3.5 py-2.5 text-start transition-all duration-200 ${
                 isFocused
                   ? "border-lapis bg-paper shadow-sm"
                   : inChain
@@ -178,22 +175,13 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
               }`}
             >
               <div className="flex items-center justify-between gap-2 font-mono-tabular text-[11px]">
-                <span
-                  className={`font-semibold ${
-                    isFocused || isOrigin ? "text-lapis" : "text-ink"
-                  }`}
-                >
-                  {isOrigin
-                    ? `t₀ · ${step.id.toUpperCase()}`
-                    : step.id.toUpperCase()}
+                <span className={isOrigin ? "font-semibold text-lapis" : "text-ink-muted"}>
+                  {isOrigin ? `t₀ · ${step.published}` : step.published}
                 </span>
-                <span className="text-ink-muted">{step.published}</span>
+                <span className="truncate text-ink-muted">{countryLabel}</span>
               </div>
-              <p className="mt-1 truncate text-xs font-medium text-ink">
+              <p className="mt-1 truncate text-xs font-semibold text-ink">
                 {stepTitle}
-              </p>
-              <p className="mt-0.5 truncate font-mono-tabular text-[10px] text-ink-muted">
-                {countryLabel}
               </p>
             </button>
           );

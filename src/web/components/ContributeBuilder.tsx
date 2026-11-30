@@ -90,6 +90,9 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
   }
 
   const stepIds = dossier.contents.map((c) => c.id).filter(Boolean);
+  const isFocusedWorkflow =
+    dossier.isExistingTrend || Boolean(dossier.activeSignalId);
+  const showReviewPanel = dossier.activeStep === 3;
   const headingTitle =
     lane === "express"
       ? t(strings, "signal.lane_title")
@@ -107,7 +110,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
         </h1>
 
         {dossier.activeSignalId && lane === "dossier" && (
-          <div className="fs-surface mt-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+          <div className="mt-5 flex flex-wrap items-center gap-3 border-s-2 border-lapis ps-3 text-xs">
             <span className="text-ink">
               {t(strings, "contribute.signal_prefill_banner")}{" "}
               <strong className="font-mono-tabular font-semibold text-lapis-ink">
@@ -120,7 +123,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
         {dossier.isExistingTrend &&
           dossier.effectiveTargetTrendId &&
           lane === "dossier" && (
-          <div className="fs-surface mt-3 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4 text-xs">
               <span className="text-ink">
                 {t(strings, "contribute.prefill_banner")}{" "}
                 <strong className="font-semibold">
@@ -145,7 +148,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
           )}
       </div>
 
-      {!dossier.activeSignalId && (
+      {!isFocusedWorkflow && (
         <div className="max-w-3xl">
           <ContributeLaneSwitch
             lane={lane}
@@ -181,44 +184,46 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
             </p>
           )}
 
-          <ContributeModeBar
-            mode={dossier.mode}
-            targetTrendId={dossier.effectiveTargetTrendId}
-            options={dossier.existingTrendOptions}
-            strings={strings}
-            onSelectMode={(nextMode) => {
-              if (nextMode === "new") {
+          {!isFocusedWorkflow && (
+            <ContributeModeBar
+              mode={dossier.mode}
+              targetTrendId={dossier.effectiveTargetTrendId}
+              options={dossier.existingTrendOptions}
+              strings={strings}
+              onSelectMode={(nextMode) => {
+                if (nextMode === "new") {
+                  onNavigate?.({
+                    view: "contribute",
+                    lang,
+                    lane: "dossier",
+                    mode: "new",
+                  });
+                  return;
+                }
+                const chosenId =
+                  dossier.effectiveTargetTrendId ??
+                  dossier.existingTrendOptions[0]?.id;
+                if (chosenId) {
+                  onNavigate?.({
+                    view: "contribute",
+                    lang,
+                    lane: "dossier",
+                    mode: nextMode,
+                    trendId: chosenId,
+                  });
+                }
+              }}
+              onSelectTrend={(nextTrendId) => {
                 onNavigate?.({
                   view: "contribute",
                   lang,
                   lane: "dossier",
-                  mode: "new",
+                  mode: dossier.mode === "new" ? "correction" : dossier.mode,
+                  trendId: nextTrendId,
                 });
-                return;
-              }
-              const chosenId =
-                dossier.effectiveTargetTrendId ??
-                dossier.existingTrendOptions[0]?.id;
-              if (chosenId) {
-                onNavigate?.({
-                  view: "contribute",
-                  lang,
-                  lane: "dossier",
-                  mode: nextMode,
-                  trendId: chosenId,
-                });
-              }
-            }}
-            onSelectTrend={(nextTrendId) => {
-              onNavigate?.({
-                view: "contribute",
-                lang,
-                lane: "dossier",
-                mode: dossier.mode === "new" ? "correction" : dossier.mode,
-                trendId: nextTrendId,
-              });
-            }}
-          />
+              }}
+            />
+          )}
 
           <div className="mt-6">
             <StepIndicator
@@ -229,10 +234,18 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
             />
           </div>
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-12">
+          <div
+            className={
+              showReviewPanel
+                ? "mt-8 grid gap-8 lg:grid-cols-12"
+                : "mt-8 max-w-4xl"
+            }
+          >
             <form
               onSubmit={(e) => e.preventDefault()}
-              className="min-w-0 space-y-6 lg:col-span-7"
+              className={`min-w-0 space-y-6 ${
+                showReviewPanel ? "lg:col-span-7" : ""
+              }`}
             >
               {dossier.activeStep === 1 && (
                 <StepIdentityCreators
@@ -375,55 +388,57 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
               </div>
             </form>
 
-            <ExportValidationAside
-              strings={strings}
-              validation={dossier.validation}
-              yamlOutput={dossier.yamlOutput}
-              copied={dossier.copied}
-              showTechnical={dossier.showTechnical}
-              onToggleTechnical={() => dossier.setShowTechnical((v) => !v)}
-              onCopy={() => void dossier.handleCopy()}
-              submissionSlot={
-                <SubmissionPanel
-                  mode={dossier.mode}
-                  strings={strings}
-                  diagnostics={dossier.humanDiagnostics}
-                  isValid={dossier.validation.valid}
-                  missingPivotLocales={dossier.validation.missingPivotLocales}
-                  sourceSignalId={dossier.activeSignalId}
-                  contributorNote={dossier.contributorNote}
-                  honeypot={dossier.honeypot}
-                  turnstileSiteKey={dossier.features.turnstileSiteKey}
-                  turnstileToken={dossier.turnstileToken}
-                  submitting={dossier.submitting}
-                  submitError={dossier.submitError}
-                  onChangeContributorNote={dossier.setContributorNote}
-                  onChangeHoneypot={dossier.setHoneypot}
-                  onChangeTurnstileToken={dossier.setTurnstileToken}
-                  onSelectStep={dossier.setActiveStep}
-                  onSubmit={() => void dossier.handleSubmit()}
-                />
-              }
-              topSlot={
-                <CrossCheckPanel
-                  lang={lang}
-                  strings={strings}
-                  enabled={dossier.crossCheckEnabled}
-                  loading={dossier.crossCheckLoading}
-                  error={dossier.crossCheckError}
-                  report={dossier.crossCheckReport}
-                  trendCount={dossier.publicTrendCount}
-                  trendTitleById={dossier.trendTitleById}
-                  onEnableAndRun={() => {
-                    dossier.setCrossCheckEnabled(true);
-                    void dossier.executeCrossCheck();
-                  }}
-                  onRefresh={() => void dossier.executeCrossCheck()}
-                  onApplyCreatorRef={dossier.handleApplyCreatorRef}
-                  onNavigate={(next) => onNavigate?.(next)}
-                />
-              }
-            />
+            {showReviewPanel && (
+              <ExportValidationAside
+                strings={strings}
+                validation={dossier.validation}
+                yamlOutput={dossier.yamlOutput}
+                copied={dossier.copied}
+                showTechnical={dossier.showTechnical}
+                onToggleTechnical={() => dossier.setShowTechnical((v) => !v)}
+                onCopy={() => void dossier.handleCopy()}
+                submissionSlot={
+                  <SubmissionPanel
+                    mode={dossier.mode}
+                    strings={strings}
+                    diagnostics={dossier.humanDiagnostics}
+                    isValid={dossier.validation.valid}
+                    missingPivotLocales={dossier.validation.missingPivotLocales}
+                    sourceSignalId={dossier.activeSignalId}
+                    contributorNote={dossier.contributorNote}
+                    honeypot={dossier.honeypot}
+                    turnstileSiteKey={dossier.features.turnstileSiteKey}
+                    turnstileToken={dossier.turnstileToken}
+                    submitting={dossier.submitting}
+                    submitError={dossier.submitError}
+                    onChangeContributorNote={dossier.setContributorNote}
+                    onChangeHoneypot={dossier.setHoneypot}
+                    onChangeTurnstileToken={dossier.setTurnstileToken}
+                    onSelectStep={dossier.setActiveStep}
+                    onSubmit={() => void dossier.handleSubmit()}
+                  />
+                }
+                topSlot={
+                  <CrossCheckPanel
+                    lang={lang}
+                    strings={strings}
+                    enabled={dossier.crossCheckEnabled}
+                    loading={dossier.crossCheckLoading}
+                    error={dossier.crossCheckError}
+                    report={dossier.crossCheckReport}
+                    trendCount={dossier.publicTrendCount}
+                    trendTitleById={dossier.trendTitleById}
+                    onEnableAndRun={() => {
+                      dossier.setCrossCheckEnabled(true);
+                      void dossier.executeCrossCheck();
+                    }}
+                    onRefresh={() => void dossier.executeCrossCheck()}
+                    onApplyCreatorRef={dossier.handleApplyCreatorRef}
+                    onNavigate={(next) => onNavigate?.(next)}
+                  />
+                }
+              />
+            )}
           </div>
         </>
       )}

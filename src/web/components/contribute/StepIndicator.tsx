@@ -25,7 +25,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
     <div
       role="tablist"
       aria-label={t(strings, "contribute.title")}
-      className="grid gap-2 sm:grid-cols-3"
+      className="flex gap-1 overflow-x-auto border-b border-hairline"
     >
       {STEPS.map(({ step, key }) => {
         const isCurrent = activeStep === step;
@@ -37,20 +37,22 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
             role="tab"
             aria-selected={isCurrent}
             onClick={() => onSelectStep(step)}
-            className={`flex cursor-pointer items-center justify-between gap-2 border px-4 py-3 text-start text-xs transition-colors ${
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3 py-3 text-start text-xs transition-colors ${
               isCurrent
-                ? "rounded-xl border-ink bg-ink font-semibold text-paper shadow-sm"
-                : "fs-surface text-ink hover:border-ink/40"
+                ? "border-lapis font-semibold text-ink"
+                : "border-transparent text-ink-muted hover:border-hairline hover:text-ink"
             }`}
           >
-            <span className="truncate">
-              <span className="font-mono-tabular me-2 opacity-75">0{step}.</span>
+            <span className="whitespace-nowrap">
+              <span className="font-mono-tabular me-2 opacity-65">0{step}.</span>
               {t(strings, key)}
             </span>
             {count > 0 && (
               <span
-                className={`shrink-0 font-mono-tabular text-[11px] ${
-                  isCurrent ? "text-ochre-bright dark:text-ochre" : "text-ochre-ink"
+                className={`flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 font-mono-tabular text-[10px] ${
+                  isCurrent
+                    ? "bg-ochre-bright text-ink"
+                    : "bg-ochre-ink text-paper"
                 }`}
               >
                 {count}

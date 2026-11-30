@@ -29,7 +29,6 @@ export const ExportValidationAside: React.FC<ExportValidationAsideProps> = ({
   return (
     <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
       {submissionSlot}
-      {topSlot}
 
       <div className="fs-surface">
         <button
@@ -51,6 +50,8 @@ export const ExportValidationAside: React.FC<ExportValidationAsideProps> = ({
 
         {showTechnical && (
           <div className="space-y-4 border-t border-hairline p-4">
+            {topSlot}
+
             <div className="border border-hairline bg-paper p-3">
               {validation.valid ? (
                 <p className="font-mono-tabular text-xs font-semibold text-forest-ink">

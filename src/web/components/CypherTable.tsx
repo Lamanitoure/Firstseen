@@ -14,8 +14,8 @@ export const CypherTable: React.FC<CypherTableProps> = ({
   if (columns.length === 0) return null;
 
   const wrapperClass = dark
-    ? "mt-4 overflow-x-auto border border-stage-border bg-stage"
-    : "mt-4 overflow-x-auto border border-hairline bg-surface";
+    ? "mt-4 overflow-x-auto rounded-lg border border-stage-border bg-stage"
+    : "fs-surface mt-4 overflow-x-auto";
   const headClass = dark
     ? "border-b border-stage-border bg-stage-elevated text-stage-ink"
     : "border-b border-hairline bg-stone-warm text-ink";

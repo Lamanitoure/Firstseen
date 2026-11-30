@@ -146,12 +146,12 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
   }, [ready, presets, syncedRule, activeCountry, executeQuery]);
 
   return (
-    <section className="border-t border-hairline pt-6">
+    <section className="border-t border-hairline/80 pt-6">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full cursor-pointer items-center justify-between border border-stage-border bg-stage px-4 py-3 text-start text-sm font-medium text-stage-ink transition-colors hover:border-lapis-bright"
+        className="fs-stage-control flex w-full cursor-pointer items-center justify-between rounded-b-none bg-stage px-4 py-3 text-start text-sm font-medium text-stage-ink"
       >
         <div className="flex flex-wrap items-center gap-2">
           <span>{t(strings, "graph.inspector_toggle")}</span>
@@ -169,7 +169,7 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
       </button>
 
       {open && (
-        <div className="border-x border-b border-stage-border bg-stage-elevated p-5 text-stage-ink">
+        <div className="rounded-b-2xl border-x border-b border-stage-border bg-stage-elevated p-5 text-stage-ink">
           <p className="text-xs text-stage-muted">
             {t(strings, "graph.inspector_desc")}
           </p>
@@ -188,8 +188,8 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
                 }}
                 className={`cursor-pointer whitespace-nowrap border px-2.5 py-1 text-xs transition-colors ${
                   queryText === preset.query
-                    ? "border-lapis-bright bg-lapis/25 font-semibold text-stage-ink"
-                    : "border-stage-border bg-stage text-stage-muted hover:border-lapis-bright hover:text-stage-ink"
+                    ? "rounded-md border-lapis-bright bg-lapis/25 font-semibold text-stage-ink"
+                    : "fs-stage-control text-stage-muted"
                 }`}
               >
                 {preset.label}
@@ -203,7 +203,7 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
               onChange={(e) => setQueryText(e.target.value)}
               rows={5}
               aria-label="openCypher"
-              className="w-full border border-stage-border bg-stage p-3 font-mono-tabular text-xs text-stage-ink focus:border-lapis-bright focus:outline-none"
+              className="fs-stage-control w-full bg-stage p-3 font-mono-tabular text-xs text-stage-ink"
             />
             <div className="mt-2 flex items-center justify-between gap-3">
               <span className="font-mono-tabular text-xs text-stage-muted">
@@ -217,7 +217,7 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
                 type="button"
                 disabled={!ready}
                 onClick={() => void executeQuery(queryText)}
-                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap bg-lapis px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-lapis px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis-bright disabled:opacity-50"
               >
                 <Play className="h-3 w-3" aria-hidden="true" />
                 <span>{t(strings, "graph.run_query")}</span>

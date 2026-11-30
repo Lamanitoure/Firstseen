@@ -43,7 +43,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       aria-modal="true"
       aria-label={t(strings, "story.share")}
     >
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-hairline bg-paper p-6 shadow-lg">
+      <div className="fs-surface max-h-[90vh] w-full max-w-2xl overflow-y-auto bg-paper p-6 shadow-2xl">
         <div className="flex items-center justify-between border-b border-hairline pb-3">
           <h2 className="font-display text-xl font-semibold text-ink">
             {t(strings, "story.share")}
@@ -52,7 +52,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t(strings, "share.close")}
-            className="cursor-pointer p-1 text-ink-muted hover:text-ink"
+            className="fs-icon-button cursor-pointer p-1 text-ink-muted"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -70,7 +70,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer border border-hairline px-4 py-2 text-xs font-medium text-ink hover:border-ink"
+            className="fs-button-secondary cursor-pointer px-4 py-2 text-xs"
           >
             {t(strings, "share.close")}
           </button>
@@ -78,7 +78,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             <a
               href={dataUrl}
               download={`first-seen-${trend.id}.png`}
-              className="inline-flex items-center gap-1.5 border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:border-lapis hover:bg-lapis hover:text-white"
+              className="fs-button-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t(strings, "share.download")}</span>

@@ -26,7 +26,7 @@ export const StoryCountryFilterBar: React.FC<StoryCountryFilterBarProps> = ({
   if (countries.length === 0) return null;
 
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-hairline bg-surface px-4 py-3 text-xs">
+    <div className="fs-surface mt-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="me-1 font-medium text-ink-muted">
           {t(strings, "story.path_highlight")}:
@@ -37,8 +37,8 @@ export const StoryCountryFilterBar: React.FC<StoryCountryFilterBarProps> = ({
           aria-pressed={activeCountry === null}
           className={`cursor-pointer whitespace-nowrap border px-2.5 py-1 transition-colors ${
             activeCountry === null
-              ? "border-ink bg-ink font-semibold text-paper"
-              : "border-hairline bg-paper text-ink-muted hover:text-ink"
+              ? "rounded-md border-ink bg-ink font-semibold text-paper"
+              : "fs-control bg-paper text-ink-muted"
           }`}
         >
           {t(strings, "story.all_countries")}
@@ -53,8 +53,8 @@ export const StoryCountryFilterBar: React.FC<StoryCountryFilterBarProps> = ({
             aria-pressed={activeCountry === code}
             className={`cursor-pointer whitespace-nowrap border px-2.5 py-1 transition-colors ${
               activeCountry === code
-                ? "border-lapis bg-lapis font-semibold text-white"
-                : "border-hairline bg-paper text-ink hover:border-ink/40"
+                ? "rounded-md border-lapis bg-lapis font-semibold text-white"
+                : "fs-control bg-paper text-ink"
             }`}
           >
             {getCountryName(code, lang)} ({code})

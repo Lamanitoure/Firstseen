@@ -28,7 +28,7 @@ export const ConflictComparator: React.FC<ConflictComparatorProps> = ({
   return (
     <section
       aria-labelledby="conflict-heading"
-      className="border border-ochre-ink/40 bg-surface p-5 sm:p-6"
+      className="fs-surface border-ochre-ink/40 p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-4">
         <h2
@@ -44,7 +44,7 @@ export const ConflictComparator: React.FC<ConflictComparatorProps> = ({
 
       <div className="mt-5 grid gap-5 md:grid-cols-2">
         {/* Left Column: Earliest Documented Trace (t0) */}
-        <div className="border border-lapis-ink/35 bg-paper p-4">
+        <div className="fs-control border-lapis-ink/35 bg-paper p-4">
           <p className="font-mono-tabular text-xs font-semibold text-lapis-ink">
             t₀ · {t(strings, "conflict.earliest_label")}
           </p>
@@ -93,7 +93,7 @@ export const ConflictComparator: React.FC<ConflictComparatorProps> = ({
             );
 
             return (
-              <div key={claim.id} className="border border-ochre-ink/30 bg-paper p-4">
+              <div key={claim.id} className="fs-control border-ochre-ink/30 bg-paper p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-mono-tabular text-xs font-semibold text-ochre-ink">
                     {t(strings, "conflict.claim_by")}: {creatorName}

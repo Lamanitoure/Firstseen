@@ -38,9 +38,9 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
   }
 
   return (
-    <section className="mt-10 space-y-6 border-t border-hairline pt-8">
+    <section className="mt-12 space-y-6 border-t border-hairline/80 pt-8">
       {recurringCreators.length > 0 && (
-        <div className="border border-hairline bg-surface p-5">
+        <div className="fs-surface p-5">
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="font-mono-tabular text-[11px] text-lapis-ink">
@@ -63,7 +63,7 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
             {recurringCreators.map((rc) => (
               <div
                 key={rc.creator_uid}
-                className="border border-hairline bg-paper p-3.5 text-xs"
+                className="fs-control bg-paper p-3.5 text-xs"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="font-display text-sm font-semibold text-ink">
@@ -113,7 +113,7 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
       {(trend.bridges.length > 0 || trend.related.length > 0) && (
         <div className="grid gap-6 lg:grid-cols-12">
           {trend.bridges.length > 0 && (
-            <div className="rounded-2xl border border-hairline bg-surface p-5 lg:col-span-5">
+            <div className="fs-surface p-5 lg:col-span-5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-lg font-semibold text-ink">
                   {t(strings, "story.bridges")}
@@ -131,7 +131,7 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
                 {trend.bridges.map((b) => (
                   <div
                     key={`${b.from_id}-${b.to_id}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-paper px-3.5 py-2.5 text-xs"
+                    className="fs-control flex items-center justify-between gap-3 bg-paper px-3.5 py-2.5 text-xs"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 font-mono-tabular font-semibold text-ink">
@@ -162,7 +162,7 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
           )}
 
           {trend.related.length > 0 && (
-            <div className="rounded-2xl border border-hairline bg-surface p-5 lg:col-span-7">
+            <div className="fs-surface p-5 lg:col-span-7">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-lg font-semibold text-ink">
                   {t(strings, "story.related")}

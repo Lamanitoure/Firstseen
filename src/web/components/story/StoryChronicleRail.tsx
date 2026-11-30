@@ -53,7 +53,7 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
   const progressScale = (activeIdx + 1) / steps.length;
 
   return (
-    <div className="rounded-2xl border border-hairline bg-surface p-4">
+    <div className="fs-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <button
@@ -63,7 +63,7 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
               isPlaying
                 ? "border-lapis bg-lapis text-white"
-                : "border-hairline bg-paper text-ink hover:border-ink/40"
+                : "fs-button-secondary bg-paper text-ink"
             }`}
           >
             {isPlaying ? (
@@ -83,7 +83,7 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
               type="button"
               onClick={onPrevStep}
               aria-label={t(strings, "story.prev_step")}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper text-ink-muted transition-colors hover:border-ink/40 hover:text-ink"
+              className="fs-icon-button flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-paper"
             >
               <ChevronLeft
                 className="h-3.5 w-3.5 rtl:rotate-180"
@@ -95,7 +95,7 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
               type="button"
               onClick={onNextStep}
               aria-label={t(strings, "story.next_step")}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper text-ink-muted transition-colors hover:border-ink/40 hover:text-ink"
+              className="fs-icon-button flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-paper"
             >
               <ChevronRight
                 className="h-3.5 w-3.5 rtl:rotate-180"
@@ -105,14 +105,14 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl border border-hairline bg-stone-warm p-1 text-xs">
+        <div className="fs-control flex items-center gap-1 bg-stone-warm/70 p-1 text-xs">
           <button
             type="button"
             onClick={() => onChangeMode("focus")}
             aria-pressed={timelineMode === "focus"}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 transition-colors ${
               timelineMode === "focus"
-                ? "bg-ink font-semibold text-paper"
+                  ? "bg-ink font-semibold text-paper shadow-sm"
                 : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -126,7 +126,7 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
             aria-pressed={timelineMode === "all"}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 transition-colors ${
               timelineMode === "all"
-                ? "bg-ink font-semibold text-paper"
+                  ? "bg-ink font-semibold text-paper shadow-sm"
                 : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -168,10 +168,10 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
               aria-current={isFocused ? "step" : undefined}
               className={`min-w-[160px] flex-1 cursor-pointer rounded-xl border px-3.5 py-2.5 text-start transition-all duration-200 ${
                 isFocused
-                  ? "border-lapis bg-paper shadow-sm"
+                  ? "fs-surface border-lapis bg-paper shadow-sm"
                   : inChain
-                    ? "border-lapis/40 bg-stone-warm/60 hover:border-lapis"
-                    : "border-hairline bg-paper/60 hover:border-ink/40"
+                    ? "fs-surface border-lapis/40 bg-stone-warm/60 hover:border-lapis"
+                    : "fs-surface bg-paper/60 hover:border-ink/40"
               }`}
             >
               <div className="flex items-center justify-between gap-2 font-mono-tabular text-[11px]">

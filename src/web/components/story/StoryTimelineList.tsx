@@ -113,10 +113,10 @@ export const StoryTimelineList: React.FC<StoryTimelineListProps> = ({
                   type="button"
                   onClick={() => onSelectStep(step.id)}
                   aria-current={isSelected ? "step" : undefined}
-                  className={`w-full cursor-pointer rounded-xl border p-3.5 text-start transition-all duration-200 ${
+                  className={`w-full cursor-pointer rounded-xl border p-3.5 text-start transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis ${
                     isSelected
-                      ? "border-lapis bg-surface shadow-[0_12px_26px_-18px_rgba(29,78,216,0.34)]"
-                      : "border-hairline bg-surface/75 hover:border-ink/40 hover:bg-surface"
+                      ? "fs-surface border-lapis bg-surface shadow-[0_12px_26px_-18px_rgba(29,78,216,0.34)]"
+                      : "fs-surface bg-surface/75 hover:border-ink/40 hover:bg-surface"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 font-mono-tabular text-[11px] text-ink-muted">

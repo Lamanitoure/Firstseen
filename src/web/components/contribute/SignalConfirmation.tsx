@@ -35,12 +35,6 @@ export const SignalConfirmation: React.FC<SignalConfirmationProps> = ({
           {t(strings, "signal.confirm_title")}
         </h1>
 
-        <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-          {result.provider === "github"
-            ? t(strings, "signal.confirm_desc_github")
-            : t(strings, "signal.confirm_desc_local")}
-        </p>
-
         <dl className="mt-6 grid gap-4 border-y border-hairline py-5 sm:grid-cols-2">
           <div>
             <dt className="text-xs text-ink-muted">

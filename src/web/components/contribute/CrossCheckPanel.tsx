@@ -64,9 +64,6 @@ export const CrossCheckPanel: React.FC<CrossCheckPanelProps> = ({
           <h2 className="mt-1 font-display text-base font-semibold text-ink">
             {t(strings, "contribute.cc_title")}
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            {t(strings, "contribute.cc_desc")}
-          </p>
         </div>
 
         {!enabled ? (

@@ -268,15 +268,9 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
     <div className="fs-container max-w-5xl py-12 sm:py-[4.5rem]">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-6">
         <div>
-          <p className="fs-eyebrow">
-            {t(strings, "moderation.kicker")}
-          </p>
-          <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl">
+          <h1 className="font-display text-5xl font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl">
             {t(strings, "moderation.title")}
           </h1>
-          <p className="mt-2 text-sm text-ink-muted">
-            {t(strings, "moderation.subtitle")}
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

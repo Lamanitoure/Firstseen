@@ -55,9 +55,6 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
         <h2 className="font-display text-lg font-semibold text-ink">
           {t(strings, "contribute.submit_section_title")}
         </h2>
-        <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-          {t(strings, "contribute.submit_section_desc")}
-        </p>
       </div>
 
       {isValid ? (

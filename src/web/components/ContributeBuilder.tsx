@@ -99,32 +99,12 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
           ? t(strings, "contribute.title_correction")
           : t(strings, "contribute.title");
 
-  const headingKicker =
-    lane === "express"
-      ? t(strings, "signal.kicker")
-      : dossier.mode === "earlier_trace"
-        ? t(strings, "contribute.mode_kicker_earlier")
-        : dossier.mode === "correction"
-          ? t(strings, "contribute.mode_kicker_correction")
-          : t(strings, "contribute.mode_kicker_new");
-
-  const headingSubtitle =
-    lane === "express"
-      ? t(strings, "signal.lane_subtitle")
-      : t(strings, "contribute.human_subtitle");
-
   return (
     <div className="fs-container py-12 sm:py-[4.5rem]">
       <div className="max-w-3xl">
-        <p className="fs-eyebrow">
-          t₀ · {headingKicker}
-        </p>
-        <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl">
+        <h1 className="font-display text-5xl font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl">
           {headingTitle}
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
-          {headingSubtitle}
-        </p>
 
         {dossier.activeSignalId && lane === "dossier" && (
           <div className="fs-surface mt-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">

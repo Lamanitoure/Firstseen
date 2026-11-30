@@ -44,9 +44,6 @@ export const ContributeLaneSwitch: React.FC<ContributeLaneSwitchProps> = ({
           <span className="block font-display text-base font-semibold text-ink">
             {t(strings, "signal.lane_title")}
           </span>
-          <span className="mt-0.5 block text-xs leading-relaxed text-ink-muted">
-            {t(strings, "signal.lane_desc")}
-          </span>
         </span>
       </button>
 
@@ -73,9 +70,6 @@ export const ContributeLaneSwitch: React.FC<ContributeLaneSwitchProps> = ({
         <span className="min-w-0">
           <span className="block font-display text-base font-semibold text-ink">
             {t(strings, "contribute.lane_dossier_title")}
-          </span>
-          <span className="mt-0.5 block text-xs leading-relaxed text-ink-muted">
-            {t(strings, "contribute.lane_dossier_desc")}
           </span>
         </span>
       </button>

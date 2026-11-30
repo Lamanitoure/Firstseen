@@ -375,9 +375,6 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(strings, "signal.archive_check_title")}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-            {t(strings, "signal.archive_check_desc")}
-          </p>
 
           {checkingArchive && (
             <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-muted">
@@ -425,13 +422,6 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
               )}
             </div>
           )}
-        </section>
-
-        <section className="fs-surface bg-paper p-5 text-xs leading-relaxed text-ink-muted">
-          <p className="font-semibold text-ink">
-            {t(strings, "signal.how_it_works_title")}
-          </p>
-          <p className="mt-1.5">{t(strings, "signal.how_it_works_desc")}</p>
         </section>
       </aside>
     </div>

@@ -18,6 +18,10 @@ import {
   runDraftCrossCheckInRelate,
   type DraftCrossCheckReport,
 } from "../utils/relateCrossCheck";
+import {
+  ContributeModeBar,
+  type ExistingTrendOption,
+} from "./contribute/ContributeModeBar";
 import { CrossCheckPanel } from "./contribute/CrossCheckPanel";
 import {
   buildCandidateTrendObject,
@@ -225,6 +229,12 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
     }
     return map;
   }, [indexData?.trends, lang, config.default_locale]);
+
+  const existingTrendOptions = useMemo<ExistingTrendOption[]>(() => {
+    return Array.from(trendTitleById.entries())
+      .map(([id, title]) => ({ id, title }))
+      .sort((a, b) => a.title.localeCompare(b.title, lang));
+  }, [trendTitleById, lang]);
 
   const archiveMotifs = useMemo(
     () => collectArchiveMotifs(indexData?.trends ?? []),
@@ -541,7 +551,37 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
         </p>
       )}
 
-      <div className="mt-8">
+      <ContributeModeBar
+        mode={mode}
+        targetTrendId={targetTrendId}
+        options={existingTrendOptions}
+        strings={strings}
+        onSelectMode={(nextMode) => {
+          if (nextMode === "new") {
+            onNavigate?.({ view: "contribute", lang, mode: "new" });
+            return;
+          }
+          const chosenId = targetTrendId ?? existingTrendOptions[0]?.id;
+          if (chosenId) {
+            onNavigate?.({
+              view: "contribute",
+              lang,
+              mode: nextMode,
+              trendId: chosenId,
+            });
+          }
+        }}
+        onSelectTrend={(nextTrendId) => {
+          onNavigate?.({
+            view: "contribute",
+            lang,
+            mode: mode === "new" ? "correction" : mode,
+            trendId: nextTrendId,
+          });
+        }}
+      />
+
+      <div className="mt-6">
         <StepIndicator
           activeStep={activeStep}
           issueCounts={issueCounts}

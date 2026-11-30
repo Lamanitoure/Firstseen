@@ -31,7 +31,7 @@ export const GlobalNodeInspector: React.FC<GlobalNodeInspectorProps> = ({
   onNavigate,
 }) => {
   return (
-    <aside className="min-w-0 flex flex-col justify-between border border-stage-border bg-stage-elevated p-5 text-stage-ink lg:col-span-4">
+    <aside className="fs-stage-surface min-w-0 flex flex-col justify-between p-5 text-stage-ink lg:col-span-4">
       <div>
         <p className="font-mono-tabular text-xs font-semibold text-stage-muted">
           t₀ · {t(strings, "global_graph.inspector_title")}
@@ -66,7 +66,7 @@ export const GlobalNodeInspector: React.FC<GlobalNodeInspectorProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectNode(neighbor)}
-                        className="flex w-full cursor-pointer items-center justify-between border border-stage-border bg-stage px-2.5 py-1.5 text-start transition-colors hover:border-lapis-bright"
+                        className="fs-stage-control flex w-full cursor-pointer items-center justify-between px-2.5 py-1.5 text-start"
                       >
                         <span className="truncate font-medium text-stage-ink">
                           {formatNodeLabel(neighbor)}
@@ -99,7 +99,7 @@ export const GlobalNodeInspector: React.FC<GlobalNodeInspectorProps> = ({
               key={tid}
               type="button"
               onClick={() => onNavigate({ view: "trend", lang, trendId: tid })}
-              className="flex w-full cursor-pointer items-center justify-between bg-lapis px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright"
+              className="flex w-full cursor-pointer items-center justify-between rounded-lg bg-lapis px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis-bright"
             >
               <span className="truncate">
                 {t(strings, "global_graph.open_story")}:{" "}

@@ -44,14 +44,14 @@ export const StoryHeader: React.FC<StoryHeaderProps> = ({
   ).size;
 
   return (
-    <header className="mt-6 grid items-center gap-8 border-b border-hairline pb-8 lg:grid-cols-12">
+    <header className="mt-6 grid items-center gap-8 border-b border-hairline/80 pb-10 lg:grid-cols-12 lg:gap-12">
       <div className="min-w-0 lg:col-span-6">
-        <p className="font-mono-tabular text-xs font-medium text-lapis-ink">
+        <p className="fs-eyebrow">
           t₀ · {kindLabel}
           {trend.aliases.length > 0 ? ` · ${trend.aliases.slice(0, 2).join(" / ")}` : ""}
         </p>
 
-        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+        <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl">
           {title}
         </h1>
 
@@ -71,11 +71,11 @@ export const StoryHeader: React.FC<StoryHeaderProps> = ({
           </span>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        <div className="mt-5 flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={onOpenShare}
-            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:bg-lapis hover:text-white"
+            className="fs-button-primary inline-flex cursor-pointer items-center gap-2 whitespace-nowrap px-4 py-2 text-xs"
           >
             <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(strings, "story.share")}</span>
@@ -84,7 +84,7 @@ export const StoryHeader: React.FC<StoryHeaderProps> = ({
           <button
             type="button"
             onClick={onReportEarlierTrace}
-            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-hairline bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-lapis hover:text-lapis-ink"
+            className="fs-button-secondary inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-xs"
           >
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(strings, "story.report_earlier_trace")}</span>
@@ -93,7 +93,7 @@ export const StoryHeader: React.FC<StoryHeaderProps> = ({
           <button
             type="button"
             onClick={onProposeCorrection}
-            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-hairline bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-lapis hover:text-lapis-ink"
+            className="fs-button-secondary inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-xs"
           >
             <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(strings, "story.propose_correction")}</span>

@@ -60,14 +60,14 @@ export const GlobalGraphCanvas: React.FC<GlobalGraphCanvasProps> = ({
 
   if (graph.nodes.length === 0) {
     return (
-      <div className="min-w-0 border border-stage-border bg-stage p-10 text-center text-sm text-stage-muted lg:col-span-8">
+      <div className="fs-stage-surface min-w-0 bg-stage p-10 text-center text-sm text-stage-muted lg:col-span-8">
         {emptyLabel}
       </div>
     );
   }
 
   return (
-    <div className="min-w-0 border border-stage-border bg-stage p-4 lg:col-span-8">
+    <div className="fs-stage-surface min-w-0 bg-stage p-4 lg:col-span-8">
       <div className="max-h-[680px] w-full min-w-0 overflow-auto">
         <svg
           viewBox={`0 0 ${layout.width} ${layout.height}`}

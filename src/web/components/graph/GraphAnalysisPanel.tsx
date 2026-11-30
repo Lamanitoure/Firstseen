@@ -111,7 +111,7 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
   };
 
   return (
-    <section className="mt-6 border border-stage-border bg-stage-elevated text-stage-ink">
+    <section className="fs-stage-surface mt-6 text-stage-ink">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stage-border px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
@@ -128,8 +128,8 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
               aria-pressed={mode === tabKey}
               className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-xs transition-colors ${
                 mode === tabKey
-                  ? "border-lapis-bright bg-lapis font-semibold text-white"
-                  : "border-stage-border bg-stage text-stage-muted hover:border-lapis-bright hover:text-stage-ink"
+                  ? "rounded-md border-lapis-bright bg-lapis font-semibold text-white"
+                  : "fs-stage-control text-stage-muted"
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -142,7 +142,7 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
           <button
             type="button"
             onClick={onClearPath}
-            className="inline-flex cursor-pointer items-center gap-1 border border-stage-border bg-stage px-2.5 py-1 text-xs text-stage-muted transition-colors hover:border-ochre-bright hover:text-ochre-bright"
+            className="fs-stage-control inline-flex cursor-pointer items-center gap-1 px-2.5 py-1 text-xs text-stage-muted hover:border-ochre-bright hover:text-ochre-bright"
           >
             <X className="h-3 w-3" aria-hidden="true" />
             <span>{t(strings, "global_graph.path_clear")}</span>
@@ -166,8 +166,8 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
                     aria-pressed={hubFilter === kind}
                     className={`cursor-pointer whitespace-nowrap border px-2 py-1 transition-colors ${
                       hubFilter === kind
-                        ? "border-stage-ink bg-stage-ink font-semibold text-stage"
-                        : "border-stage-border bg-stage text-stage-muted hover:text-stage-ink"
+                        ? "rounded-md border-stage-ink bg-stage-ink font-semibold text-stage"
+                        : "fs-stage-control text-stage-muted"
                     }`}
                   >
                     {kind === "all"
@@ -190,7 +190,7 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
                   key={`${hub.entity_kind}:${hub.entity_id}`}
                   type="button"
                   onClick={() => onSelectHubNode(hub)}
-                  className="flex w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden border border-stage-border bg-stage p-3 text-start transition-colors hover:border-lapis-bright"
+                  className="fs-stage-control flex w-full min-w-0 cursor-pointer flex-col justify-between overflow-hidden bg-stage p-3 text-start"
                 >
                   <div className="flex w-full min-w-0 items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
@@ -240,7 +240,7 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
               <select
                 value={pathSourceKey}
                 onChange={(e) => onChangePathSource(e.target.value)}
-                className="w-full min-w-0 border border-stage-border bg-stage px-3 py-2 text-xs text-stage-ink focus:border-lapis-bright focus:outline-none"
+                className="fs-stage-control w-full min-w-0 bg-stage px-3 py-2 text-xs text-stage-ink"
               >
                 {sortedNodes.map((node) => (
                   <option key={node.key} value={node.key}>
@@ -258,7 +258,7 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
               <select
                 value={pathTargetKey}
                 onChange={(e) => onChangePathTarget(e.target.value)}
-                className="w-full min-w-0 border border-stage-border bg-stage px-3 py-2 text-xs text-stage-ink focus:border-lapis-bright focus:outline-none"
+                className="fs-stage-control w-full min-w-0 bg-stage px-3 py-2 text-xs text-stage-ink"
               >
                 {sortedNodes.map((node) => (
                   <option key={node.key} value={node.key}>
@@ -279,7 +279,7 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
                   pathSourceKey === pathTargetKey
                 }
                 onClick={onRunPathFinder}
-                className="w-full cursor-pointer whitespace-nowrap bg-lapis px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright disabled:cursor-not-allowed disabled:opacity-45"
+                className="w-full cursor-pointer whitespace-nowrap rounded-lg bg-lapis px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis-bright disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {pathLoading
                   ? t(strings, "app.loading")
@@ -289,7 +289,7 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
           </div>
 
           {pathResult && (
-            <div className="mt-4 border border-stage-border bg-stage p-3.5">
+            <div className="fs-stage-control mt-4 bg-stage p-3.5">
               {pathResult.found ? (
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -314,7 +314,7 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
                             aria-hidden="true"
                           />
                         )}
-                        <span className="border border-stage-border bg-stage-elevated px-2 py-0.5 font-mono-tabular text-[11px] text-stage-ink">
+                        <span className="rounded border border-stage-border bg-stage-elevated px-2 py-0.5 font-mono-tabular text-[11px] text-stage-ink">
                           {formatRawPathNode(raw)}
                         </span>
                       </React.Fragment>

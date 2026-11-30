@@ -27,7 +27,7 @@ export const GlobalCypherConsole: React.FC<GlobalCypherConsoleProps> = ({
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="mt-8 border border-stage-border bg-stage-elevated text-stage-ink">
+    <section className="fs-stage-surface mt-8 text-stage-ink">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -64,7 +64,7 @@ export const GlobalCypherConsole: React.FC<GlobalCypherConsoleProps> = ({
                     onChangeQuery(preset.cypher);
                     onRunQuery(preset.cypher);
                   }}
-                  className="cursor-pointer whitespace-nowrap border border-stage-border bg-stage px-2.5 py-1 text-xs text-stage-ink transition-colors hover:border-lapis-bright hover:text-lapis-bright"
+                  className="fs-stage-control cursor-pointer whitespace-nowrap bg-stage px-2.5 py-1 text-xs text-stage-ink hover:text-lapis-bright"
                 >
                   {preset.label}
                 </button>
@@ -77,7 +77,7 @@ export const GlobalCypherConsole: React.FC<GlobalCypherConsoleProps> = ({
             onChange={(e) => onChangeQuery(e.target.value)}
             rows={4}
             aria-label="openCypher"
-            className="w-full border border-stage-border bg-stage p-3 font-mono-tabular text-xs text-stage-ink focus:border-lapis-bright focus:outline-none"
+            className="fs-stage-control w-full bg-stage p-3 font-mono-tabular text-xs text-stage-ink"
           />
 
           <div className="mt-2 flex items-center justify-between gap-3">
@@ -87,7 +87,7 @@ export const GlobalCypherConsole: React.FC<GlobalCypherConsoleProps> = ({
             <button
               type="button"
               onClick={() => onRunQuery(queryText)}
-              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap bg-lapis px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright"
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-lapis px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis-bright"
             >
               <Play className="h-3 w-3" aria-hidden="true" />
               <span>{t(strings, "graph.run_query")}</span>

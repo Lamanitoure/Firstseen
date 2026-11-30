@@ -60,7 +60,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
 
   if (dossier.loading) {
     return (
-      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+      <div className="fs-container py-16">
         <p className="font-mono-tabular text-sm text-ink-muted">
           {t(strings, "app.loading", "…")}
         </p>
@@ -70,7 +70,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
 
   if (dossier.notFound || !dossier.trend) {
     return (
-      <div className="mx-auto max-w-4xl px-5 py-16 sm:px-8">
+      <div className="fs-container max-w-4xl py-16">
         <h1 className="font-display text-3xl font-semibold text-ink">
           {t(strings, "unknown.title")}
         </h1>
@@ -78,7 +78,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate({ view: "home", lang })}
-          className="mt-6 inline-flex cursor-pointer items-center gap-2 bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:bg-lapis hover:text-white"
+          className="fs-button-primary mt-6 inline-flex cursor-pointer items-center gap-2 px-4 py-2 text-xs"
         >
           <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
           <span>{t(strings, "story.back")}</span>
@@ -90,14 +90,14 @@ export const StoryView: React.FC<StoryViewProps> = ({
   const { trend } = dossier;
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+    <div className="fs-container py-10 sm:py-[4.5rem]">
       <a
         href={`/${lang}/`}
         onClick={(e) => {
           e.preventDefault();
           onNavigate({ view: "home", lang });
         }}
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-lapis-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
       >
         <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
         <span>{t(strings, "story.back")}</span>
@@ -133,7 +133,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
         onTogglePlay={() => dossier.setIsPlayingTrace((v) => !v)}
       />
 
-      <section aria-labelledby="journey-heading" className="mt-10">
+      <section aria-labelledby="journey-heading" className="mt-12">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
           <h2
             id="journey-heading"
@@ -142,7 +142,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
             {t(strings, "story.journey")}
           </h2>
 
-          <div className="flex flex-wrap items-center gap-1 border border-hairline bg-stone-warm p-1 text-xs">
+          <div className="fs-control flex flex-wrap items-center gap-1 bg-stone-warm/70 p-1 text-xs">
             {(
               [
                 ["timeline", t(strings, "story.view_timeline")],
@@ -157,7 +157,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
                 aria-pressed={dossier.activeTab === tabKey}
                 className={`cursor-pointer whitespace-nowrap px-3 py-1.5 transition-colors ${
                   dossier.activeTab === tabKey
-                    ? "bg-ink font-semibold text-paper"
+                    ? "rounded-md bg-ink font-semibold text-paper shadow-sm"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -242,7 +242,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
       </section>
 
       <div
-        className="mt-10"
+        className="mt-12"
         onClick={() => dossier.setSyncedRule("conflicting_claims")}
       >
         <ConflictComparator
@@ -264,7 +264,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
         onNavigate={onNavigate}
       />
 
-      <div className="mt-10">
+      <div className="mt-12">
         <CypherExplorer
           trendId={trend.id}
           activeCountry={dossier.activeCountry}

@@ -317,13 +317,13 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
   }, [manifest, strings]);
 
   return (
-    <div className="bg-stage text-stage-ink">
-      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-14">
+    <div className="fs-stage-shell text-stage-ink">
+      <div className="fs-container py-12 sm:py-[4.5rem]">
         <header className="max-w-3xl">
-          <p className="font-mono-tabular text-xs font-medium text-lapis-bright">
+          <p className="fs-eyebrow text-lapis-bright">
             t₀ · {t(strings, "global_graph.kicker")}
           </p>
-          <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-stage-ink">
+          <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.98] tracking-tight text-stage-ink sm:text-6xl">
             {t(strings, "global_graph.title")}
           </h1>
           <p className="mt-3 text-base leading-relaxed text-stage-muted">
@@ -356,7 +356,7 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
           }}
         />
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-y border-stage-border py-3.5 text-xs">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-stage-border py-3.5 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="me-1 font-medium text-stage-muted">
               {t(strings, "global_graph.filter_label")}:
@@ -367,8 +367,8 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
               aria-pressed={kindFilter === "all"}
               className={`cursor-pointer whitespace-nowrap border px-2.5 py-1 transition-colors ${
                 kindFilter === "all"
-                  ? "border-stage-ink bg-stage-ink font-semibold text-stage"
-                  : "border-stage-border bg-stage-elevated text-stage-muted hover:text-stage-ink"
+                  ? "rounded-md border-stage-ink bg-stage-ink font-semibold text-stage"
+                  : "fs-stage-control text-stage-muted"
               }`}
             >
               {t(strings, "global_graph.filter_all")}
@@ -381,8 +381,8 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
                 aria-pressed={kindFilter === kind}
                 className={`cursor-pointer whitespace-nowrap border px-2.5 py-1 transition-colors ${
                   kindFilter === kind
-                    ? "border-lapis bg-lapis font-semibold text-white"
-                    : "border-stage-border bg-stage-elevated text-stage-ink hover:border-lapis-bright"
+                    ? "rounded-md border-lapis bg-lapis font-semibold text-white"
+                    : "fs-stage-control text-stage-ink"
                 }`}
               >
                 {t(strings, `global_graph.node_${kind.toLowerCase()}`, kind)}
@@ -397,11 +397,11 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
         </div>
 
         {loading ? (
-          <div className="mt-6 border border-stage-border bg-stage-elevated p-12 text-center font-mono-tabular text-sm text-stage-muted">
+          <div className="fs-stage-surface mt-6 p-12 text-center font-mono-tabular text-sm text-stage-muted">
             {t(strings, "graph.loading")}
           </div>
         ) : error ? (
-          <div className="mt-6 border border-ochre-bright/40 bg-stage-elevated p-6 font-mono-tabular text-xs text-ochre-bright">
+          <div className="fs-stage-surface mt-6 border-ochre-bright/40 p-6 font-mono-tabular text-xs text-ochre-bright">
             {error}
           </div>
         ) : (

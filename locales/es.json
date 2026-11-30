@@ -455,6 +455,7 @@
   "story.back_to_story": "Volver al relato",
   "story.public_chronology": "Lo que pasó, en orden",
   "story.public_first_trace": "Primera huella documentada",
+  "story.public_context": "Ver el contexto",
   "footer.license": "Datos: CC BY 4.0 · Código: MIT",
   "footer.report": "Informar un error o solicitar eliminación"
 }

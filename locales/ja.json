@@ -455,6 +455,7 @@
   "story.back_to_story": "ストーリーに戻る",
   "story.public_chronology": "何が起きたか、順を追って",
   "story.public_first_trace": "最初に記録された痕跡",
+  "story.public_context": "背景を読む",
   "footer.license": "データ: CC BY 4.0 · コード: MIT",
   "footer.report": "誤りの報告または削除依頼"
 }

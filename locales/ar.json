@@ -455,6 +455,7 @@
   "story.back_to_story": "العودة إلى القصة",
   "story.public_chronology": "ما حدث، بالترتيب",
   "story.public_first_trace": "أول أثر موثق",
+  "story.public_context": "عرض السياق",
   "footer.license": "البيانات: CC BY 4.0 · الشيفرة: MIT",
   "footer.report": "الإبلاغ عن خطأ أو طلب إزالة"
 }

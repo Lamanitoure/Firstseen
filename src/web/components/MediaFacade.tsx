@@ -24,6 +24,7 @@ interface MediaFacadeProps {
   fallbackCoverUrl?: string;
   strings: Record<string, string>;
   isHighlighted?: boolean;
+  density?: "standard" | "compact";
   showStepNav?: boolean;
   isRtl?: boolean;
   onPrevStep?: () => void;
@@ -43,6 +44,7 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
   fallbackCoverUrl,
   strings,
   isHighlighted = false,
+  density = "standard",
   showStepNav = false,
   isRtl = false,
   onPrevStep,
@@ -167,7 +169,9 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
 
   return (
     <div
-      className={`group/card relative flex min-h-[430px] w-full flex-col justify-end overflow-hidden rounded-2xl bg-stage text-white shadow-[0_16px_38px_-18px_rgba(17,19,24,0.34)] sm:min-h-[470px] ${
+      className={`group/card relative flex w-full flex-col justify-end overflow-hidden rounded-2xl bg-stage text-white shadow-[0_16px_38px_-18px_rgba(17,19,24,0.34)] ${
+        density === "compact" ? "min-h-[300px] sm:min-h-[340px]" : "min-h-[430px] sm:min-h-[470px]"
+      } ${
         isHighlighted ? "ring-2 ring-lapis/70" : ""
       }`}
     >

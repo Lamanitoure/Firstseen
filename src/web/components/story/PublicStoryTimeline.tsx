@@ -62,15 +62,19 @@ export const PublicStoryTimeline: React.FC<PublicStoryTimelineProps> = ({
               fallbackCoverUrl={resolveTrendCoverUrl(trend.id, step.media?.thumbnail_url)}
               strings={strings}
               isRtl={lang === "ar"}
+              density="compact"
             >
               <p className="font-mono-tabular text-[11px] text-white/75">{platform}</p>
               <h3 className="mt-1 font-display text-xl font-semibold leading-snug text-white sm:text-2xl">
                 {title}
               </h3>
               {description && (
-                <p className="mt-2 line-clamp-3 max-w-2xl text-sm leading-relaxed text-white/80">
-                  {description}
-                </p>
+                <details className="mt-2 max-w-2xl text-sm leading-relaxed text-white/80">
+                  <summary className="cursor-pointer text-xs font-medium text-blue-200 underline underline-offset-4 hover:text-white">
+                    {t(strings, "story.public_context")}
+                  </summary>
+                  <p className="mt-2">{description}</p>
+                </details>
               )}
               {source && (
                 <a

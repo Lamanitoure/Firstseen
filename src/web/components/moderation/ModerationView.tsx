@@ -248,7 +248,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
 
   if (!authStatus && !error) {
     return (
-      <div className="mx-auto max-w-6xl px-5 py-16 text-sm text-ink-muted sm:px-8">
+      <div className="fs-container py-16 text-sm text-ink-muted">
         {t(strings, "app.loading")}
       </div>
     );
@@ -265,13 +265,13 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8">
+    <div className="fs-container max-w-5xl py-12 sm:py-[4.5rem]">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-6">
         <div>
-          <p className="font-mono-tabular text-xs font-medium text-lapis-ink">
+          <p className="fs-eyebrow">
             {t(strings, "moderation.kicker")}
           </p>
-          <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink">
+          <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl">
             {t(strings, "moderation.title")}
           </h1>
           <p className="mt-2 text-sm text-ink-muted">
@@ -280,7 +280,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center border border-hairline bg-stone-warm p-1 text-xs">
+          <div className="fs-control flex items-center bg-stone-warm/70 p-1 text-xs">
             {(
               [
                 ["all", t(strings, "moderation.queue_all")],
@@ -301,7 +301,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
                 onClick={() => setTypeFilter(key)}
                 className={`cursor-pointer px-2.5 py-1 transition-colors ${
                   typeFilter === key
-                    ? "bg-lapis font-semibold text-white"
+                    ? "rounded-md bg-lapis font-semibold text-white shadow-sm"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -310,14 +310,14 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
             ))}
           </div>
 
-          <div className="flex items-center border border-hairline bg-stone-warm p-1 text-xs">
+          <div className="fs-control flex items-center bg-stone-warm/70 p-1 text-xs">
             <button
               type="button"
               aria-pressed={statusFilter === "pending"}
               onClick={() => setStatusFilter("pending")}
               className={`cursor-pointer px-3 py-1 transition-colors ${
                 statusFilter === "pending"
-                  ? "bg-ink font-semibold text-paper"
+                  ? "rounded-md bg-ink font-semibold text-paper shadow-sm"
                   : "text-ink-muted hover:text-ink"
               }`}
             >
@@ -329,7 +329,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
               onClick={() => setStatusFilter("all")}
               className={`cursor-pointer px-3 py-1 transition-colors ${
                 statusFilter === "all"
-                  ? "bg-ink font-semibold text-paper"
+                  ? "rounded-md bg-ink font-semibold text-paper shadow-sm"
                   : "text-ink-muted hover:text-ink"
               }`}
             >
@@ -341,7 +341,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
             type="button"
             disabled={loading}
             onClick={() => activeToken && void loadQueue(activeToken)}
-            className="inline-flex cursor-pointer items-center gap-1.5 border border-hairline bg-surface px-3 py-2 text-xs font-medium text-ink hover:border-ink disabled:opacity-50"
+            className="fs-button-secondary inline-flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs disabled:opacity-50"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -353,7 +353,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
           <button
             type="button"
             onClick={() => updateToken(null)}
-            className="inline-flex cursor-pointer items-center gap-1.5 border border-hairline bg-surface px-3 py-2 text-xs font-medium text-ink-muted hover:text-ink"
+            className="fs-button-secondary inline-flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs text-ink-muted"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(strings, "moderation.sign_out")}</span>
@@ -364,7 +364,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
       {error && (
         <p
           role="alert"
-          className="mt-6 border border-ochre-ink/40 bg-surface p-4 text-xs text-ochre-ink"
+          className="fs-surface mt-6 border-ochre-ink/40 p-4 text-xs text-ochre-ink"
         >
           {error}
         </p>
@@ -373,7 +373,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
       {loading && items.length === 0 && signals.length === 0 ? (
         <p className="mt-8 text-sm text-ink-muted">{t(strings, "app.loading")}</p>
       ) : visibleEntries.length === 0 ? (
-        <div className="mt-8 border border-hairline bg-surface p-8 text-center">
+        <div className="fs-surface mt-8 p-8 text-center">
           <p className="text-sm text-ink-muted">
             {t(strings, "moderation.empty")}
           </p>

@@ -28,15 +28,15 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
   const hasExisting = options.length > 0;
 
   return (
-    <div className="mt-6 flex flex-col gap-3 border border-hairline bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-1 border border-hairline bg-stone-warm p-1 text-xs">
+    <div className="fs-surface mt-6 flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="fs-control flex flex-wrap items-center gap-1 bg-stone-warm/70 p-1 text-xs">
         <button
           type="button"
           onClick={() => onSelectMode("new")}
           aria-pressed={mode === "new"}
           className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 py-1.5 transition-colors ${
             mode === "new"
-              ? "bg-ink font-semibold text-paper"
+              ? "rounded-md bg-ink font-semibold text-paper shadow-sm"
               : "text-ink-muted hover:text-ink"
           }`}
         >
@@ -51,7 +51,7 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
           aria-pressed={mode === "earlier_trace"}
           className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
             mode === "earlier_trace"
-              ? "bg-ink font-semibold text-paper"
+              ? "rounded-md bg-ink font-semibold text-paper shadow-sm"
               : "text-ink-muted hover:text-ink"
           }`}
         >
@@ -66,7 +66,7 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
           aria-pressed={mode === "correction"}
           className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
             mode === "correction"
-              ? "bg-ink font-semibold text-paper"
+              ? "rounded-md bg-ink font-semibold text-paper shadow-sm"
               : "text-ink-muted hover:text-ink"
           }`}
         >
@@ -84,7 +84,7 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
             aria-label={t(strings, "contribute.select_existing_trend")}
             value={targetTrendId ?? options[0].id}
             onChange={(e) => onSelectTrend(e.target.value)}
-            className="min-w-0 flex-1 border border-hairline bg-paper px-2.5 py-1.5 text-xs text-ink focus:border-lapis focus:outline-none"
+            className="fs-control min-w-0 flex-1 bg-paper px-2.5 py-1.5 text-xs text-ink"
           >
             {options.map((opt) => (
               <option key={opt.id} value={opt.id}>

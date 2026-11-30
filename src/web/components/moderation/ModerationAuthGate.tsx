@@ -57,9 +57,9 @@ export const ModerationAuthGate: React.FC<ModerationAuthGateProps> = ({
   };
 
   return (
-    <div className="mx-auto max-w-md px-5 py-16 sm:px-8">
-      <div className="border border-hairline bg-surface p-6">
-        <div className="flex items-center gap-2 text-xs font-medium text-lapis-ink">
+    <div className="fs-container max-w-md py-16">
+      <div className="fs-surface p-6">
+        <div className="fs-eyebrow">
           {isSetup ? (
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           ) : (
@@ -88,7 +88,7 @@ export const ModerationAuthGate: React.FC<ModerationAuthGateProps> = ({
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
               autoComplete={isSetup ? "new-password" : "current-password"}
-              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+              className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
             />
           </label>
 
@@ -104,7 +104,7 @@ export const ModerationAuthGate: React.FC<ModerationAuthGateProps> = ({
           <button
             type="submit"
             disabled={submitting || !passcode.trim()}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-ink px-4 py-2.5 text-xs font-semibold text-paper transition-colors hover:bg-lapis hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+            className="fs-button-primary inline-flex w-full cursor-pointer items-center justify-center gap-2 px-4 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45"
           >
             {submitting && (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

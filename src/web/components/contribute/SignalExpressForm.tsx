@@ -174,18 +174,18 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
       <form
         noValidate
         onSubmit={(e) => void handleSubmit(e)}
-        className="min-w-0 space-y-5 border border-hairline bg-surface p-6 lg:col-span-7"
+        className="fs-surface min-w-0 space-y-5 p-6 lg:col-span-7"
       >
         {/* Field 1: Mode & target trend or free title */}
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-1 border border-hairline bg-stone-warm p-1 text-xs">
+          <div className="fs-control flex flex-wrap items-center gap-1 bg-stone-warm/70 p-1 text-xs">
             <button
               type="button"
               aria-pressed={draft.mode === "new_trend"}
               onClick={() => setDraft((d) => ({ ...d, mode: "new_trend" }))}
               className={`cursor-pointer px-3 py-1.5 transition-colors ${
                 draft.mode === "new_trend"
-                  ? "bg-ink font-semibold text-paper"
+                  ? "rounded-md bg-ink font-semibold text-paper shadow-sm"
                   : "text-ink-muted hover:text-ink"
               }`}
             >
@@ -205,7 +205,7 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
               }
               className={`cursor-pointer px-3 py-1.5 transition-colors disabled:opacity-45 ${
                 draft.mode === "earlier_trace"
-                  ? "bg-ink font-semibold text-paper"
+                  ? "rounded-md bg-ink font-semibold text-paper shadow-sm"
                   : "text-ink-muted hover:text-ink"
               }`}
             >
@@ -221,7 +221,7 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
                 onChange={(e) =>
                   setDraft((d) => ({ ...d, targetTrendId: e.target.value }))
                 }
-                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+                className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
               >
                 {existingTrendOptions.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -245,7 +245,7 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
                   setDraft((d) => ({ ...d, trendTitle: e.target.value }))
                 }
                 placeholder={t(strings, "signal.field_title_placeholder")}
-                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+                className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
               />
             </label>
           )}
@@ -264,7 +264,7 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
             }}
             onBlur={() => void checkNow(draft.evidenceUrl)}
             placeholder="https://"
-            className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
+            className="fs-control mt-1.5 w-full bg-paper px-3 py-2 font-mono-tabular text-sm text-ink"
           />
           <UrlHealthBadge entry={urlEntry} strings={strings} />
           {touched && validation.errors.evidenceUrl && (
@@ -285,7 +285,7 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
                 setDraft((d) => ({ ...d, publishedApprox: e.target.value }))
               }
               placeholder={t(strings, "signal.field_date_placeholder")}
-              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
+              className="fs-control mt-1.5 w-full bg-paper px-3 py-2 font-mono-tabular text-sm text-ink"
             />
             {touched && validation.errors.publishedApprox && (
               <span className="mt-1 block text-xs text-ochre-ink">
@@ -301,7 +301,7 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
               onChange={(e) =>
                 setDraft((d) => ({ ...d, country: e.target.value }))
               }
-              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+              className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
             >
               <option value="">
                 {t(strings, "contribute.country_unspecified")}
@@ -323,7 +323,7 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
             value={draft.note}
             onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
             placeholder={t(strings, "signal.field_note_placeholder")}
-            className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+            className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
           />
           {touched && validation.errors.note && (
             <span className="mt-1 block text-xs text-ochre-ink">
@@ -354,7 +354,7 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
             submitting ||
             (Boolean(features.turnstileSiteKey) && turnstileToken.length === 0)
           }
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-ink px-4 py-2.5 text-xs font-semibold text-paper transition-colors hover:bg-lapis hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+          className="fs-button-primary inline-flex w-full cursor-pointer items-center justify-center gap-2 px-4 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45"
         >
           {submitting ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -370,7 +370,7 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
       </form>
 
       <aside className="min-w-0 space-y-4 lg:col-span-5">
-        <section className="border border-hairline bg-surface p-5">
+        <section className="fs-surface p-5">
           <div className="flex items-center gap-2 text-xs font-semibold text-lapis-ink">
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(strings, "signal.archive_check_title")}</span>
@@ -427,7 +427,7 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
           )}
         </section>
 
-        <section className="border border-hairline bg-paper p-5 text-xs leading-relaxed text-ink-muted">
+        <section className="fs-surface bg-paper p-5 text-xs leading-relaxed text-ink-muted">
           <p className="font-semibold text-ink">
             {t(strings, "signal.how_it_works_title")}
           </p>

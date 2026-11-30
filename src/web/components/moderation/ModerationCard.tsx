@@ -101,7 +101,7 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
   };
 
   return (
-    <article className="border border-hairline bg-surface p-6">
+    <article className="fs-surface p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-hairline pb-4">
         <div>
           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono-tabular text-xs text-ink-muted">
@@ -297,14 +297,14 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
             value={reviewNote}
             onChange={(e) => setReviewNote(e.target.value)}
             placeholder={t(strings, "moderation.review_note_placeholder")}
-            className="min-w-[220px] flex-1 border border-hairline bg-paper px-3 py-1.5 text-xs text-ink focus:border-lapis focus:outline-none"
+            className="fs-control min-w-[220px] flex-1 bg-paper px-3 py-1.5 text-xs text-ink"
           />
           <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={busy}
               onClick={() => onReject(item.id, reviewNote)}
-              className="inline-flex cursor-pointer items-center gap-1.5 border border-hairline bg-paper px-3.5 py-2 text-xs font-medium text-ochre-ink transition-colors hover:border-ochre-ink disabled:opacity-50"
+              className="fs-button-secondary inline-flex cursor-pointer items-center gap-1.5 px-3.5 py-2 text-xs text-ochre-ink hover:border-ochre-ink disabled:opacity-50"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t(strings, "moderation.reject_cta")}</span>
@@ -313,7 +313,7 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
               type="button"
               disabled={busy || !canApprovePivot}
               onClick={handleApproveClick}
-              className="inline-flex cursor-pointer items-center gap-1.5 bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:bg-forest disabled:cursor-not-allowed disabled:opacity-45"
+              className="fs-button-primary inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-xs hover:bg-forest disabled:cursor-not-allowed disabled:opacity-45"
             >
               {busy ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

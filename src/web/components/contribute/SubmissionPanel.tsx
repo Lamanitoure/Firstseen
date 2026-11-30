@@ -50,7 +50,7 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
     mode === "correction" || mode === "earlier_trace" || Boolean(sourceSignalId);
 
   return (
-    <section className="space-y-4 border border-hairline bg-surface p-5">
+    <section className="fs-surface space-y-4 p-5">
       <div className="border-b border-hairline pb-3">
         <h2 className="font-display text-lg font-semibold text-ink">
           {t(strings, "contribute.submit_section_title")}
@@ -104,7 +104,7 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
             value={contributorNote}
             onChange={(e) => onChangeContributorNote(e.target.value)}
             placeholder={t(strings, "contribute.moderator_note_placeholder")}
-            className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-xs text-ink focus:border-lapis focus:outline-none"
+            className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-xs text-ink"
           />
         </label>
       )}
@@ -129,7 +129,7 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
         type="button"
         disabled={!canSubmit}
         onClick={onSubmit}
-        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-ink px-4 py-2.5 text-xs font-semibold text-paper transition-colors hover:bg-lapis hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+        className="fs-button-primary inline-flex w-full cursor-pointer items-center justify-center gap-2 px-4 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45"
       >
         {submitting ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

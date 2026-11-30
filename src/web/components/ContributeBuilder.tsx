@@ -114,12 +114,12 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
       : t(strings, "contribute.human_subtitle");
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+    <div className="fs-container py-12 sm:py-[4.5rem]">
       <div className="max-w-3xl">
-        <p className="font-mono-tabular text-xs font-medium text-lapis-ink">
+        <p className="fs-eyebrow">
           t₀ · {headingKicker}
         </p>
-        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink">
+        <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl">
           {headingTitle}
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
@@ -127,7 +127,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
         </p>
 
         {dossier.activeSignalId && lane === "dossier" && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-hairline bg-surface px-4 py-3 text-xs">
+          <div className="fs-surface mt-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
             <span className="text-ink">
               {t(strings, "contribute.signal_prefill_banner")}{" "}
               <strong className="font-mono-tabular font-semibold text-lapis-ink">
@@ -140,7 +140,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
         {dossier.isExistingTrend &&
           dossier.effectiveTargetTrendId &&
           lane === "dossier" && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border border-hairline bg-surface px-4 py-3 text-xs">
+          <div className="fs-surface mt-3 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
               <span className="text-ink">
                 {t(strings, "contribute.prefill_banner")}{" "}
                 <strong className="font-semibold">
@@ -196,7 +196,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
           )}
 
           {dossier.hydrateError && (
-            <p className="mt-6 border border-ochre-ink/40 bg-surface p-4 text-sm text-ochre-ink">
+            <p className="fs-surface mt-6 border-ochre-ink/40 p-4 text-sm text-ochre-ink">
               {dossier.hydrateError}
             </p>
           )}
@@ -364,7 +364,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                       s > 1 ? ((s - 1) as WizardStep) : s
                     )
                   }
-                  className="inline-flex cursor-pointer items-center gap-1.5 border border-hairline bg-surface px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  className="fs-button-secondary inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ArrowLeft
                     className="h-3.5 w-3.5 rtl:rotate-180"
@@ -381,7 +381,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                         s < 3 ? ((s + 1) as WizardStep) : s
                       )
                     }
-                    className="inline-flex cursor-pointer items-center gap-1.5 bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:bg-lapis hover:text-white"
+                    className="fs-button-primary inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-xs"
                   >
                     <span>{t(strings, "contribute.wizard_next")}</span>
                     <ArrowRight

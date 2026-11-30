@@ -27,8 +27,8 @@ export const ContributeLaneSwitch: React.FC<ContributeLaneSwitchProps> = ({
         onClick={() => onSelectLane("express")}
         className={`flex cursor-pointer items-start gap-3 border p-4 text-start transition-colors ${
           lane === "express"
-            ? "border-lapis bg-surface"
-            : "border-hairline bg-paper hover:border-ink-muted"
+            ? "fs-surface border-lapis bg-surface"
+            : "fs-surface bg-paper hover:border-ink-muted"
         }`}
       >
         <span
@@ -57,8 +57,8 @@ export const ContributeLaneSwitch: React.FC<ContributeLaneSwitchProps> = ({
         onClick={() => onSelectLane("dossier")}
         className={`flex cursor-pointer items-start gap-3 border p-4 text-start transition-colors ${
           lane === "dossier"
-            ? "border-lapis bg-surface"
-            : "border-hairline bg-paper hover:border-ink-muted"
+            ? "fs-surface border-lapis bg-surface"
+            : "fs-surface bg-paper hover:border-ink-muted"
         }`}
       >
         <span

@@ -31,7 +31,7 @@ export const ExportValidationAside: React.FC<ExportValidationAsideProps> = ({
       {submissionSlot}
       {topSlot}
 
-      <div className="border border-hairline bg-surface">
+      <div className="fs-surface">
         <button
           type="button"
           aria-expanded={showTechnical}
@@ -73,7 +73,7 @@ export const ExportValidationAside: React.FC<ExportValidationAsideProps> = ({
                 <button
                   type="button"
                   onClick={onCopy}
-                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap bg-lapis px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright"
+                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-lapis px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis-bright"
                 >
                   {copied ? (
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />

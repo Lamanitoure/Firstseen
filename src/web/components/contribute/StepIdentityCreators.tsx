@@ -86,7 +86,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
 
   return (
     <div className="space-y-6">
-      <section className="space-y-5 border border-hairline bg-surface p-6">
+      <section className="fs-surface space-y-5 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
           <h2 className="font-display text-xl font-semibold text-ink">
             {t(strings, "contribute.section_trend")}
@@ -113,7 +113,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
                 value={trendId}
                 disabled={isExistingTrend}
                 onChange={(e) => onChangeTrendId(e.target.value)}
-                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none disabled:opacity-60"
+                className="fs-control mt-1.5 w-full bg-paper px-3 py-2 font-mono-tabular text-sm text-ink disabled:opacity-60"
               />
             </label>
           )}
@@ -123,7 +123,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
             <select
               value={kind}
               onChange={(e) => onChangeKind(e.target.value)}
-              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+              className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
             >
               {config.taxonomy.kinds.map((k) => (
                 <option key={k.id} value={k.id}>
@@ -143,7 +143,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
                 type="text"
                 value={names[code] ?? ""}
                 onChange={(e) => onChangeNames({ ...names, [code]: e.target.value })}
-                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+                className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
               />
             </label>
           ))}
@@ -156,7 +156,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
               type="text"
               value={aliasesRaw}
               onChange={(e) => onChangeAliases(e.target.value)}
-              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+              className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
             />
           </label>
 
@@ -168,7 +168,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
                 value={motifsRaw}
                 onChange={(e) => onChangeMotifs(e.target.value)}
                 placeholder="sound:motif-id"
-                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
+                className="fs-control mt-1.5 w-full bg-paper px-3 py-2 font-mono-tabular text-sm text-ink"
               />
             </label>
           )}
@@ -189,7 +189,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
                     aria-pressed={active}
                     title={showTechnical ? item.id : undefined}
                     onClick={() => onChangeMotifs(toggleMotifInCsv(motifsRaw, item.id))}
-                    className={`inline-flex max-w-full cursor-pointer items-center gap-1.5 border px-2.5 py-1 text-xs transition-colors ${
+                    className={`inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors ${
                       active
                         ? "border-lapis bg-lapis font-semibold text-white"
                         : "border-hairline bg-paper text-ink hover:border-lapis"
@@ -217,14 +217,14 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
                 onChange={(e) =>
                   onChangeSummaries({ ...summaries, [code]: e.target.value })
                 }
-                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+                className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
               />
             </label>
           ))}
         </div>
       </section>
 
-      <section className="space-y-4 border border-hairline bg-surface p-6">
+      <section className="fs-surface space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
           <h2 className="font-display text-xl font-semibold text-ink">
             {t(strings, "contribute.section_creators")}
@@ -232,7 +232,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
           <button
             type="button"
             onClick={onAddCreator}
-            className="inline-flex cursor-pointer items-center gap-1.5 border border-hairline bg-paper px-3 py-1.5 text-xs font-medium text-ink hover:border-ink"
+            className="fs-button-secondary inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(strings, "contribute.add_creator")}</span>
@@ -243,7 +243,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
           {creators.map((creator, idx) => (
             <div
               key={`creator-row-${idx}`}
-              className="space-y-3 border border-hairline bg-paper p-4"
+              className="fs-control space-y-3 bg-paper p-4"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-lapis-ink">

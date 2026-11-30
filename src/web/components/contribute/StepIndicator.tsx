@@ -39,8 +39,8 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
             onClick={() => onSelectStep(step)}
             className={`flex cursor-pointer items-center justify-between gap-2 border px-4 py-3 text-start text-xs transition-colors ${
               isCurrent
-                ? "border-ink bg-ink font-semibold text-paper"
-                : "border-hairline bg-surface text-ink hover:border-ink/40"
+                ? "rounded-xl border-ink bg-ink font-semibold text-paper shadow-sm"
+                : "fs-surface text-ink hover:border-ink/40"
             }`}
           >
             <span className="truncate">

@@ -15,7 +15,10 @@ import {
   ArchiveProposalSchema,
   compileTrendProposal,
 } from "../src/submissions/proposal";
-import { parseGitHubSubmissionManifest } from "../src/submissions/githubAdapter";
+import {
+  GitHubSubmissionAdapter,
+  parseGitHubSubmissionManifest,
+} from "../src/submissions/githubAdapter";
 import { verifyHumanSubmission } from "../src/submissions/turnstile";
 import {
   isBlockedIpAddress,
@@ -472,6 +475,30 @@ test("SubmissionService refuses a GitHub merge when branch YAML diverges from it
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("GitHubSubmissionAdapter rejects submission PRs that alter files beyond the target YAML", async () => {
+  const fetchFn: typeof fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("/pulls/42")) {
+      return Response.json({ head: { sha: "head-sha" } });
+    }
+    if (url.endsWith("/pulls/42/files?per_page=100")) {
+      return Response.json([
+        { filename: "data/trends/github-verified-trend.yaml", status: "modified" },
+        { filename: "README.md", status: "modified" },
+      ]);
+    }
+    return new Response("unexpected request", { status: 500 });
+  };
+  const adapter = new GitHubSubmissionAdapter(
+    { token: "test-token", owner: "firstseen", repo: "archive" },
+    fetchFn
+  );
+  await assert.rejects(
+    () => adapter.readPullRequestTrend(42, "github-verified-trend"),
+    /must change only data\/trends\/github-verified-trend\.yaml/
+  );
 });
 
 test("SubmissionService composes independent atomic corrections on the latest archive revision", async () => {

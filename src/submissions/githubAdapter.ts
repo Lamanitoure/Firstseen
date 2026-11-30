@@ -352,8 +352,21 @@ export class GitHubSubmissionAdapter
     const pull = await this.request<{ head: { sha: string } }>(
       `/repos/${this.cfg.owner}/${this.cfg.repo}/pulls/${prNumber}`
     );
+    const expectedPath = `data/trends/${trendId}.yaml`;
+    const changedFiles = await this.request<Array<{ filename: string; status: string }>>(
+      `/repos/${this.cfg.owner}/${this.cfg.repo}/pulls/${prNumber}/files?per_page=100`
+    );
+    if (
+      changedFiles.length !== 1 ||
+      changedFiles[0]?.filename !== expectedPath ||
+      changedFiles[0]?.status === "removed"
+    ) {
+      throw new Error(
+        `Submission pull request must change only ${expectedPath}`
+      );
+    }
     const file = await this.request<{ content: string; encoding: string }>(
-      `/repos/${this.cfg.owner}/${this.cfg.repo}/contents/data/trends/${trendId}.yaml?ref=${encodeURIComponent(pull.head.sha)}`
+      `/repos/${this.cfg.owner}/${this.cfg.repo}/contents/${expectedPath}?ref=${encodeURIComponent(pull.head.sha)}`
     );
     if (file.encoding !== "base64") {
       throw new Error("GitHub did not return the proposed trend as base64 content");

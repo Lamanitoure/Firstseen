@@ -1,5 +1,5 @@
 import React from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, SlidersHorizontal } from "lucide-react";
 import { getCountryName } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
@@ -77,6 +77,16 @@ export const ArchiveFilterBar: React.FC<ArchiveFilterBarProps> = ({
         ))}
       </div>
 
+      <details className="group">
+        <summary className="fs-control flex cursor-pointer list-none items-center gap-2 px-2.5 py-1.5 text-ink-muted [&::-webkit-details-marker]:hidden">
+          <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t(strings, "home.filters")}</span>
+          {hasActiveFilters && (
+            <span className="h-1.5 w-1.5 rounded-full bg-lapis" aria-hidden="true" />
+          )}
+        </summary>
+
+        <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-hairline pt-2">
       {/* Platform Select */}
       {availablePlatforms.length > 0 && (
         <label className="fs-control flex items-center gap-2 px-2.5 py-1.5 text-ink-muted">
@@ -156,6 +166,8 @@ export const ArchiveFilterBar: React.FC<ArchiveFilterBarProps> = ({
           <span>{t(strings, "home.filter_reset")}</span>
         </button>
       )}
+        </div>
+      </details>
     </div>
   );
 };

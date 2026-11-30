@@ -164,6 +164,11 @@
     margin-inline: auto;
   }
 
+  .fs-hero-container {
+    width: min(100% - 2.5rem, 88rem);
+    margin-inline: auto;
+  }
+
   .fs-eyebrow {
     display: inline-flex;
     align-items: center;
@@ -300,6 +305,10 @@
   @media (min-width: 640px) {
     .fs-container {
       width: min(100% - 4rem, 76rem);
+    }
+
+    .fs-hero-container {
+      width: min(100% - 4rem, 88rem);
     }
   }
 }

@@ -125,12 +125,12 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
     filteredTrends.length === 0;
 
   return (
-    <div className="fs-container py-12 sm:py-[4.5rem]">
+    <div className="py-12 sm:py-[4.5rem]">
       {/* Split Editorial Hero + Live Darkroom t0 Origin Stage */}
-      <section className="grid items-stretch gap-9 lg:grid-cols-12 lg:gap-12">
+      <section className="fs-hero-container grid items-stretch gap-9 lg:grid-cols-12 lg:gap-12">
         <div className="flex flex-col justify-center lg:col-span-7">
           <div>
-            <h1 className="max-w-3xl font-display text-5xl font-semibold leading-[0.96] tracking-tight text-ink sm:text-6xl lg:text-7xl">
+            <h1 className="max-w-[52rem] font-display text-5xl font-semibold leading-[0.96] tracking-tight text-ink sm:text-6xl lg:text-7xl">
               {t(strings, "home.title")}
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
@@ -184,7 +184,7 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
       {/* Archive Filter Bar & Visual Card Grid */}
       <section
         aria-label={t(strings, "home.try")}
-        className="mt-[4.5rem] border-t border-hairline/80 pt-8 sm:mt-[5.5rem]"
+        className="fs-container mt-[4.5rem] border-t border-hairline/80 pt-8 sm:mt-[5.5rem]"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="font-display text-3xl font-semibold text-ink">

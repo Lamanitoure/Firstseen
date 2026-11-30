@@ -1,22 +1,78 @@
-import type { Claim, Content, Creator, Trend } from "../schema/trend.schema";
+import { z } from "zod";
+import {
+  ClaimSchema,
+  ContentSchema,
+  CreatorSchema,
+  LocalizedTextSchema,
+  TrendSchema,
+  type Claim,
+  type Content,
+  type Creator,
+  type Trend,
+} from "../schema/trend.schema";
 
-type TrendMetadata = Pick<
-  Trend,
-  "kind" | "names" | "aliases" | "motifs" | "summary"
->;
+export const TrendMetadataSchema = z.object({
+  kind: z.string().min(1),
+  names: LocalizedTextSchema,
+  aliases: z.array(z.string()),
+  motifs: z.array(z.string()),
+  summary: LocalizedTextSchema,
+});
 
-export type ArchiveOperation =
-  | { type: "create_trend"; trend: Trend }
-  | { type: "update_metadata"; expected: TrendMetadata; set: TrendMetadata }
-  | { type: "add_creator"; creator: Creator }
-  | { type: "update_creator"; id: string; expected: Creator; set: Creator }
-  | { type: "remove_creator"; id: string; expected: Creator }
-  | { type: "add_content"; content: Content }
-  | { type: "update_content"; id: string; expected: Content; set: Content }
-  | { type: "remove_content"; id: string; expected: Content }
-  | { type: "add_claim"; claim: Claim }
-  | { type: "update_claim"; id: string; expected: Claim; set: Claim }
-  | { type: "remove_claim"; id: string; expected: Claim };
+export type TrendMetadata = z.infer<typeof TrendMetadataSchema>;
+
+export const ArchiveOperationSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("create_trend"), trend: TrendSchema }),
+  z.object({
+    type: z.literal("update_metadata"),
+    expected: TrendMetadataSchema,
+    set: TrendMetadataSchema,
+  }),
+  z.object({ type: z.literal("add_creator"), creator: CreatorSchema }),
+  z.object({
+    type: z.literal("update_creator"),
+    id: z.string().min(1),
+    expected: CreatorSchema,
+    set: CreatorSchema,
+  }),
+  z.object({ type: z.literal("remove_creator"), id: z.string().min(1), expected: CreatorSchema }),
+  z.object({ type: z.literal("add_content"), content: ContentSchema }),
+  z.object({
+    type: z.literal("update_content"),
+    id: z.string().min(1),
+    expected: ContentSchema,
+    set: ContentSchema,
+  }),
+  z.object({ type: z.literal("remove_content"), id: z.string().min(1), expected: ContentSchema }),
+  z.object({ type: z.literal("add_claim"), claim: ClaimSchema }),
+  z.object({
+    type: z.literal("update_claim"),
+    id: z.string().min(1),
+    expected: ClaimSchema,
+    set: ClaimSchema,
+  }),
+  z.object({ type: z.literal("remove_claim"), id: z.string().min(1), expected: ClaimSchema }),
+]);
+
+export type ArchiveOperation = z.infer<typeof ArchiveOperationSchema>;
+
+export const ArchiveProposalSchema = z
+  .object({
+    targetTrendId: z.string().min(1),
+    baseTrendRevision: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
+    operations: z.array(ArchiveOperationSchema).min(1),
+  })
+  .superRefine((proposal, context) => {
+    const creation = proposal.operations.filter((operation) => operation.type === "create_trend");
+    if (creation.length > 0 && (creation.length !== 1 || proposal.operations.length !== 1)) {
+      context.addIssue({
+        code: "custom",
+        message: "A create_trend proposal cannot be mixed with other operations.",
+      });
+    }
+  });
+
+export type ArchiveProposal = z.infer<typeof ArchiveProposalSchema>;
 
 export class ProposalConflictError extends Error {}
 

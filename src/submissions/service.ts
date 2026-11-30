@@ -12,6 +12,7 @@ import type { Trend } from "../schema/trend.schema";
 import { buildSubmissionDiffSummary } from "./diffSummary";
 import {
   applyTrendProposal,
+  ArchiveProposalSchema,
   compileTrendProposal,
   ProposalConflictError,
 } from "./proposal";
@@ -202,15 +203,28 @@ export class SubmissionService {
       urlChecks = await Promise.all(uniqueUrls.map((u) => this.probeFn(u)));
     }
 
+    const operations = compileTrendProposal(existingForId, candidate);
+    if (operations.length === 0) {
+      throw new SubmissionServiceError("The proposal does not contain any changes.", 400);
+    }
+    const atomicProposal = ArchiveProposalSchema.safeParse({
+      targetTrendId: candidate.id,
+      baseTrendRevision: existingForId ? calculateTrendRevision(existingForId) : null,
+      operations,
+    });
+    if (!atomicProposal.success) {
+      throw new SubmissionServiceError("The proposed operations are invalid.", 400);
+    }
+
     const sharedFields = {
       id: trackingId,
       mode: input.mode,
       targetTrendId: candidate.id,
-      baseTrendRevision: existingForId ? calculateTrendRevision(existingForId) : null,
+      baseTrendRevision: atomicProposal.data.baseTrendRevision,
       trendTitle: summary.trendTitle,
       yaml,
       candidate,
-      operations: compileTrendProposal(existingForId, candidate),
+      operations: atomicProposal.data.operations,
       summary,
       urlChecks,
       status: "pending" as const,

@@ -11,6 +11,7 @@ import { LocalSubmissionStore } from "../src/submissions/localStore";
 import { ModerationAuthManager } from "../src/submissions/moderationAuth";
 import { createSlidingWindowLimiter } from "../src/submissions/rateLimit";
 import { SubmissionService, SubmissionServiceError } from "../src/submissions/service";
+import { ArchiveProposalSchema } from "../src/submissions/proposal";
 import { verifyHumanSubmission } from "../src/submissions/turnstile";
 import {
   isBlockedIpAddress,
@@ -344,6 +345,28 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("ArchiveProposalSchema rejects empty and mixed creation proposals", () => {
+  assert.equal(
+    ArchiveProposalSchema.safeParse({
+      targetTrendId: "sample-origin-dance",
+      baseTrendRevision: null,
+      operations: [],
+    }).success,
+    false
+  );
+  assert.equal(
+    ArchiveProposalSchema.safeParse({
+      targetTrendId: "sample-origin-dance",
+      baseTrendRevision: null,
+      operations: [
+        { type: "create_trend", trend: makeSampleTrend() },
+        { type: "add_claim", claim: makeSampleTrend().claims[0] },
+      ],
+    }).success,
+    false
+  );
 });
 
 test("SubmissionService composes independent atomic corrections on the latest archive revision", async () => {

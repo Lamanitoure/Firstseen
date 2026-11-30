@@ -1,0 +1,396 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { loadConfig } from "../src/core/config";
+import { buildTrendJson } from "../src/core/export";
+import type { Trend } from "../src/schema/trend.schema";
+import { buildSubmissionDiffSummary } from "../src/submissions/diffSummary";
+import { LocalSubmissionStore } from "../src/submissions/localStore";
+import { ModerationAuthManager } from "../src/submissions/moderationAuth";
+import { createSlidingWindowLimiter } from "../src/submissions/rateLimit";
+import { SubmissionService, SubmissionServiceError } from "../src/submissions/service";
+import { verifyHumanSubmission } from "../src/submissions/turnstile";
+import {
+  isBlockedIpAddress,
+  probeUrlReachability,
+  validateCheckableUrl,
+} from "../src/submissions/urlProber";
+import {
+  buildHumanValidationDiagnostics,
+  hydrateDraftFromTrend,
+  nextSequentialId,
+  slugifyTrendName,
+} from "../src/web/components/contribute/contributeDraft";
+
+const config = loadConfig();
+
+function makeSampleTrend(overrides?: Partial<Trend>): Trend {
+  return {
+    id: "sample-origin-dance",
+    kind: "dance",
+    names: { en: "Sample Origin Dance", fr: "Danse Exemple" },
+    aliases: ["Sample Dance"],
+    motifs: ["hand-wave"],
+    summary: { en: "Sample archival dossier used in tests." },
+    creators: [{ id: "p1", display: "Creator Alpha" }],
+    contents: [
+      {
+        id: "c1",
+        title: { en: "Original Video" },
+        platform: "tiktok",
+        account: "@alpha",
+        creator: "p1",
+        published: "2024-03-10",
+        date_precision: "day",
+        country: "FR",
+        country_meaning: "documented_in",
+        url: "https://www.tiktok.com/@alpha/video/1111111111",
+        availability: "available",
+        derives_from: [],
+        certainty: "documented",
+        sources: [
+          {
+            url: "https://example.com/report",
+            title: "Press report",
+            publisher: "Daily Archive",
+            kind: "press",
+            retrieved: "2024-03-12",
+          },
+        ],
+      },
+    ],
+    claims: [],
+    ...overrides,
+  };
+}
+
+test("urlProber blocks private/metadata IPs, unsafe URL schemes, and private redirects", async () => {
+  for (const blocked of [
+    "127.0.0.1",
+    "10.0.0.1",
+    "172.16.4.2",
+    "192.168.1.50",
+    "169.254.169.254",
+    "100.64.0.1",
+    "0.0.0.0",
+    "224.0.0.1",
+    "::1",
+    "::",
+    "fe80::1",
+    "fc00::1",
+    "::ffff:127.0.0.1",
+    "::ffff:169.254.169.254",
+  ]) {
+    assert.equal(isBlockedIpAddress(blocked), true, `Expected blocked: ${blocked}`);
+  }
+
+  for (const allowed of ["93.184.216.34", "1.1.1.1", "2606:4700:4700::1111"]) {
+    assert.equal(isBlockedIpAddress(allowed), false, `Expected allowed: ${allowed}`);
+  }
+
+  assert.equal(validateCheckableUrl("file:///etc/passwd"), null);
+  assert.equal(validateCheckableUrl("javascript:alert(1)"), null);
+  assert.equal(validateCheckableUrl("http://localhost:3000/"), null);
+  assert.equal(validateCheckableUrl("https://metadata.google.internal/computeMetadata/v1/"), null);
+  assert.equal(validateCheckableUrl("https://user:pass@example.com/"), null);
+  assert.ok(validateCheckableUrl("https://example.com/post/1"));
+
+  const dnsBlocked = await probeUrlReachability("https://internal.example.com/a", {
+    lookupFn: async () => [{ address: "10.0.0.8" }],
+  });
+  assert.equal(dnsBlocked.ok, false);
+  assert.equal(dnsBlocked.statusCategory, "blocked");
+
+  const redirectToLocal = await probeUrlReachability("https://example.com/start", {
+    lookupFn: async () => [{ address: "93.184.216.34" }],
+    fetchFn: async () =>
+      new Response(null, {
+        status: 302,
+        headers: { location: "http://127.0.0.1:8080/secret" },
+      }),
+  });
+  assert.equal(redirectToLocal.ok, false);
+  assert.equal(redirectToLocal.statusCategory, "blocked");
+
+  let callCount = 0;
+  const redirectToPublic = await probeUrlReachability("https://example.com/short", {
+    lookupFn: async () => [{ address: "93.184.216.34" }],
+    fetchFn: async (_url, init) => {
+      callCount += 1;
+      if (callCount === 1) {
+        return new Response(null, {
+          status: 301,
+          headers: { location: "https://example.org/final" },
+        });
+      }
+      if (init?.method === "HEAD") {
+        return new Response(null, { status: 405 });
+      }
+      return new Response("ok", { status: 200 });
+    },
+  });
+  assert.equal(redirectToPublic.ok, true);
+  assert.equal(redirectToPublic.statusCategory, "redirected");
+  assert.equal(redirectToPublic.statusCode, 200);
+  assert.equal(redirectToPublic.finalUrl, "https://example.org/final");
+
+  const timedOut = await probeUrlReachability("https://example.com/slow", {
+    lookupFn: async () => [{ address: "93.184.216.34" }],
+    fetchFn: async () => {
+      const err = new Error("Aborted");
+      err.name = "AbortError";
+      throw err;
+    },
+  });
+  assert.equal(timedOut.ok, false);
+  assert.equal(timedOut.statusCategory, "timeout");
+});
+
+test("rateLimit enforces sliding window quotas per key and recovers after window", () => {
+  const limiter = createSlidingWindowLimiter({ windowMs: 1000, maxRequests: 2 });
+  assert.equal(limiter.check("1.2.3.4", 100).allowed, true);
+  assert.equal(limiter.check("1.2.3.4", 200).allowed, true);
+  const blocked = limiter.check("1.2.3.4", 300);
+  assert.equal(blocked.allowed, false);
+  assert.ok(blocked.retryAfterSec >= 1);
+
+  assert.equal(limiter.check("5.6.7.8", 300).allowed, true);
+  assert.equal(limiter.check("1.2.3.4", 1200).allowed, true);
+});
+
+test("verifyHumanSubmission enforces honeypot and optional Turnstile verification", async () => {
+  assert.deepEqual(await verifyHumanSubmission({ honeypot: "http://spam.example" }), {
+    ok: false,
+    reason: "honeypot_triggered",
+  });
+
+  assert.deepEqual(await verifyHumanSubmission({ honeypot: "" }), { ok: true });
+
+  assert.deepEqual(
+    await verifyHumanSubmission({ honeypot: "", secretKey: "secret-key", token: "" }),
+    { ok: false, reason: "missing_turnstile" }
+  );
+
+  const okVerify = await verifyHumanSubmission({
+    honeypot: "",
+    secretKey: "secret-key",
+    token: "valid-token",
+    fetchFn: async () => new Response(JSON.stringify({ success: true }), { status: 200 }),
+  });
+  assert.deepEqual(okVerify, { ok: true });
+
+  const failVerify = await verifyHumanSubmission({
+    honeypot: "",
+    secretKey: "secret-key",
+    token: "bad-token",
+    fetchFn: async () => new Response(JSON.stringify({ success: false }), { status: 200 }),
+  });
+  assert.deepEqual(failVerify, { ok: false, reason: "turnstile_failed" });
+});
+
+test("ModerationAuthManager supports first-run setup claim, passcode verification, and Bearer tokens", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fs-auth-"));
+  try {
+    const auth = new ModerationAuthManager({
+      storageDir: tmpDir,
+      sessionKey: "test-signing-key",
+    });
+
+    assert.deepEqual(auth.getStatus(), { configured: false, authSource: "unclaimed" });
+    assert.deepEqual(auth.claimInitialPasscode("short"), {
+      ok: false,
+      error: "passcode_too_short",
+    });
+
+    assert.deepEqual(auth.claimInitialPasscode("moderator-secret-2026"), { ok: true });
+    assert.deepEqual(auth.getStatus(), { configured: true, authSource: "claimed" });
+    assert.deepEqual(auth.claimInitialPasscode("another-secret-2026"), {
+      ok: false,
+      error: "already_configured",
+    });
+
+    assert.equal(auth.verifyPasscode("moderator-secret-2026"), true);
+    assert.equal(auth.verifyPasscode("wrong-passcode"), false);
+
+    const token = auth.issueToken(60_000);
+    assert.equal(auth.verifyBearerToken(`Bearer ${token}`), true);
+    assert.equal(auth.verifyBearerToken(`Bearer ${token}x`), false);
+    assert.equal(auth.verifyBearerToken(undefined), false);
+
+    const expired = auth.issueToken(-1000);
+    assert.equal(auth.verifyBearerToken(`Bearer ${expired}`), false);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("SubmissionService creates local submissions, blocks V18 duplicates, summarizes earlier traces, and writes approved YAML", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fs-sub-"));
+  const trendsDir = path.join(tmpDir, "trends");
+  const storageDir = path.join(tmpDir, "store");
+  fs.mkdirSync(trendsDir, { recursive: true });
+
+  try {
+    const existingTrend = makeSampleTrend();
+    let archive: Trend[] = [existingTrend];
+    let reloadCount = 0;
+
+    const store = new LocalSubmissionStore({ storageDir, trendsDir });
+    const service = new SubmissionService({
+      config,
+      runtime: {
+        getTrends: () => archive,
+        reloadArchive: () => {
+          reloadCount += 1;
+        },
+      },
+      localStore: store,
+      github: null,
+      probeFn: async (url) => ({
+        url,
+        ok: true,
+        statusCategory: "reachable",
+        statusCode: 200,
+        checkedAt: "2026-11-30T00:00:00.000Z",
+      }),
+    });
+
+    // Rejects invalid schema
+    await assert.rejects(
+      () => service.createSubmission({ mode: "new", candidate: { id: "bad" } }),
+      (err: unknown) => err instanceof SubmissionServiceError && err.statusCode === 400
+    );
+
+    // Rejects duplicate V18 URL on new trend
+    const duplicateUrlCandidate = makeSampleTrend({
+      id: "brand-new-id",
+      contents: [
+        {
+          ...existingTrend.contents[0],
+          id: "c1",
+          url: "https://tiktok.com/@alpha/video/1111111111?share=1",
+        },
+      ],
+    });
+    await assert.rejects(
+      () => service.createSubmission({ mode: "new", candidate: duplicateUrlCandidate }),
+      (err: unknown) => err instanceof SubmissionServiceError && err.statusCode === 409
+    );
+
+    // Accepts valid new trend
+    const newCandidate = makeSampleTrend({
+      id: "second-unique-trend",
+      names: { en: "Second Unique Trend" },
+      contents: [
+        {
+          ...existingTrend.contents[0],
+          url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        },
+      ],
+    });
+    const created = await service.createSubmission({
+      mode: "new",
+      candidate: newCandidate,
+    });
+    assert.match(created.trackingId, /^FS-\d{4}-[0-9A-F]{4}$/);
+    assert.equal(created.provider, "local");
+    assert.equal(created.status, "pending");
+
+    // Approves submission, writes YAML, and reloads runtime
+    const approved = await service.approveSubmission(created.trackingId, "Looks clean");
+    assert.equal(approved.status, "approved");
+    assert.equal(reloadCount, 1);
+    assert.equal(fs.existsSync(path.join(trendsDir, "second-unique-trend.yaml")), true);
+
+    // Earlier trace summary detects earlier date and newly added step
+    const earlierCandidate = makeSampleTrend({
+      contents: [
+        {
+          ...existingTrend.contents[0],
+          id: "c2",
+          published: "2024-02-01",
+          url: "https://www.instagram.com/reel/Earlier123/",
+        },
+        existingTrend.contents[0],
+      ],
+    });
+    const diff = buildSubmissionDiffSummary({
+      mode: "earlier_trace",
+      candidate: earlierCandidate,
+      existing: existingTrend,
+      defaultLocale: config.default_locale,
+      contributorNote: "Found earlier upload",
+    });
+    assert.equal(diff.isEarlierTrace, true);
+    assert.equal(diff.earliestBefore, "2024-03-10");
+    assert.equal(diff.earliestAfter, "2024-02-01");
+    assert.equal(diff.addedSteps.length, 1);
+    assert.equal(diff.addedSteps[0].id, "c2");
+
+    const earlierSubmission = await service.createSubmission({
+      mode: "earlier_trace",
+      targetTrendId: existingTrend.id,
+      candidate: earlierCandidate,
+      contributorNote: "Found earlier upload",
+    });
+    const rejected = await service.rejectSubmission(
+      earlierSubmission.trackingId,
+      "Needs stronger source"
+    );
+    assert.equal(rejected.status, "rejected");
+    assert.equal(rejected.reviewNote, "Needs stronger source");
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("layperson contributeDraft helpers generate slugs, hydrate existing trends, and hide schema codes", () => {
+  const taken = new Set(["danse-solaire"]);
+  assert.equal(slugifyTrendName("Danse Solaire !", taken), "danse-solaire-2");
+  assert.equal(slugifyTrendName("Café Été 2025"), "cafe-ete-2025");
+  assert.equal(nextSequentialId("c", ["c1", "c2", "c4"]), "c5");
+
+  const sample = makeSampleTrend();
+  const payload = buildTrendJson(sample, config, {
+    firstSeen: () => ({ id: "c1", published: "2024-03-10" }),
+    pathToCountry: () => null,
+    lineageConfidence: () => null,
+    conflictingClaims: () => [],
+    platformBridges: () => [],
+    relatedTrends: () => [],
+  });
+  const earlierDraft = hydrateDraftFromTrend(payload, "earlier_trace", config);
+  assert.equal(earlierDraft.trendId, "sample-origin-dance");
+  assert.equal(earlierDraft.contents.length, 2);
+  assert.equal(earlierDraft.focusedStepIndex, 0);
+  assert.equal(earlierDraft.contents[0].id, "c2");
+  assert.equal(earlierDraft.contents[0].published, "");
+
+  const frStrings = JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), "locales", "fr.json"), "utf-8")
+  ) as Record<string, string>;
+  const diagnostics = buildHumanValidationDiagnostics(
+    [
+      {
+        code: "V03",
+        path: "names.en",
+        message: "Missing required text",
+        params: { field: "names" },
+      },
+      {
+        code: "V09",
+        path: "contents.0.url",
+        message: "Invalid URL",
+        params: { value: "bad" },
+      },
+    ],
+    config,
+    frStrings
+  );
+  assert.equal(diagnostics.length, 2);
+  assert.equal(diagnostics[0].message, frStrings["contribute.human_err_trend_name"]);
+  assert.ok(!diagnostics[0].message.includes("V03"));
+  assert.ok(!diagnostics[1].message.includes("V09"));
+});

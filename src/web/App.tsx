@@ -18,6 +18,7 @@ import { AppFooter } from "./components/AppFooter";
 import { ContributeBuilder } from "./components/ContributeBuilder";
 import { GlobalGraphExplorer } from "./components/GlobalGraphExplorer";
 import { HomeExplorer } from "./components/HomeExplorer";
+import { ModerationView } from "./components/moderation/ModerationView";
 import { StoryView } from "./components/StoryView";
 import { TopBar } from "./components/TopBar";
 
@@ -29,9 +30,19 @@ export const App: React.FC = () => {
 
   const [route, setRoute] = useState<RouteState>(
     () =>
-      parsePathname(window.location.pathname, locales, FALLBACK_DEFAULT_LOCALE)
-        .route
+      parsePathname(window.location.pathname, locales, FALLBACK_DEFAULT_LOCALE, {
+        search: window.location.search,
+      }).route
   );
+
+  const refreshIndex = useCallback(() => {
+    fetch("/data/index.json")
+      .then((r) => (r.ok ? (r.json() as Promise<ArchiveIndexPayload>) : null))
+      .then((idx) => {
+        if (idx) setIndexData(idx);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,7 +69,7 @@ export const App: React.FC = () => {
           window.location.pathname,
           active,
           cfg.default_locale,
-          { storedLocale: stored }
+          { storedLocale: stored, search: window.location.search }
         );
         setRoute(parsed.route);
 
@@ -82,7 +93,11 @@ export const App: React.FC = () => {
       const active =
         locales.length > 0 ? locales : (indexData?.locales ?? locales);
       const def = config?.default_locale ?? FALLBACK_DEFAULT_LOCALE;
-      setRoute(parsePathname(window.location.pathname, active, def).route);
+      setRoute(
+        parsePathname(window.location.pathname, active, def, {
+          search: window.location.search,
+        }).route
+      );
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -109,6 +124,8 @@ export const App: React.FC = () => {
       document.title = `${t(strings, "global_graph.title")} — ${appName}`;
     } else if (route.view === "contribute") {
       document.title = `${t(strings, "contribute.title")} — ${appName}`;
+    } else if (route.view === "moderation") {
+      document.title = `${t(strings, "moderation.title")} — ${appName}`;
     }
   }, [route, strings]);
 
@@ -124,7 +141,8 @@ export const App: React.FC = () => {
 
   const navigate = useCallback((next: RouteState) => {
     const nextPath = buildRoutePath(next);
-    if (window.location.pathname !== nextPath) {
+    const currentFull = `${window.location.pathname}${window.location.search}`;
+    if (currentFull !== nextPath) {
       window.history.pushState(null, "", nextPath);
     }
     setRoute(next);
@@ -165,6 +183,13 @@ export const App: React.FC = () => {
     );
   }
 
+  const routeKey =
+    route.view === "trend"
+      ? `trend-${route.trendId}-${route.lang}`
+      : route.view === "contribute"
+        ? `contribute-${route.mode ?? "new"}-${route.trendId ?? "none"}-${route.prefillUrl ?? ""}-${route.lang}`
+        : `${route.view}-${route.lang}`;
+
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
       <TopBar
@@ -178,14 +203,7 @@ export const App: React.FC = () => {
       />
 
       <main className="flex-1">
-        <div
-          key={
-            route.view === "trend"
-              ? `trend-${route.trendId}-${route.lang}`
-              : `${route.view}-${route.lang}`
-          }
-          className="animate-view-enter"
-        >
+        <div key={routeKey} className="animate-view-enter">
           {route.view === "home" && (
             <HomeExplorer
               lang={route.lang}
@@ -225,13 +243,27 @@ export const App: React.FC = () => {
               indexData={indexData}
               strings={strings}
               prefillUrl={route.prefillUrl}
+              initialMode={route.mode}
+              targetTrendId={route.trendId}
               onNavigate={navigate}
+            />
+          )}
+
+          {route.view === "moderation" && (
+            <ModerationView
+              strings={strings}
+              onArchiveUpdated={refreshIndex}
             />
           )}
         </div>
       </main>
 
-      <AppFooter config={config} strings={strings} />
+      <AppFooter
+        lang={route.lang}
+        config={config}
+        strings={strings}
+        onNavigate={navigate}
+      />
     </div>
   );
 };

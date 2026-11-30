@@ -5,6 +5,7 @@ import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
 import type { ClaimDraft, CreatorDraft } from "./contributeDraft";
 import { SourceListEditor } from "./SourceListEditor";
+import type { UrlCheckEntry } from "./useUrlChecker";
 
 interface StepClaimsReviewProps {
   lang: string;
@@ -14,6 +15,11 @@ interface StepClaimsReviewProps {
   creators: CreatorDraft[];
   claims: ClaimDraft[];
   stepIds: string[];
+  stepLabels?: Map<string, string>;
+  showTechnical: boolean;
+  getUrlEntry?: (url: string) => UrlCheckEntry | null;
+  onScheduleUrlCheck?: (url: string) => void;
+  onBlurUrlCheck?: (url: string) => void;
   onAddClaim: () => void;
   onUpdateClaim: (index: number, patch: Partial<ClaimDraft>) => void;
   onRemoveClaim: (index: number) => void;
@@ -27,6 +33,11 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
   creators,
   claims,
   stepIds,
+  stepLabels,
+  showTechnical,
+  getUrlEntry,
+  onScheduleUrlCheck,
+  onBlurUrlCheck,
   onAddClaim,
   onUpdateClaim,
   onRemoveClaim,
@@ -49,7 +60,7 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
             <button
               type="button"
               onClick={() => setShowAllLocales((v) => !v)}
-              className="cursor-pointer font-mono-tabular text-xs text-lapis-ink hover:underline"
+              className="cursor-pointer text-xs text-lapis-ink hover:underline"
             >
               {showAllLocales
                 ? t(strings, "contribute.hide_extra_locales")
@@ -89,8 +100,10 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
                 className="space-y-3 border border-hairline bg-paper p-4"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-tabular text-xs font-semibold text-ochre-ink">
-                    {claim.id || `k${cIdx + 1}`}
+                  <span className="text-xs font-semibold text-ochre-ink">
+                    {showTechnical
+                      ? claim.id || `k${cIdx + 1}`
+                      : `${t(strings, "contribute.human_claim_label")} ${cIdx + 1}`}
                   </span>
                   <button
                     type="button"
@@ -103,16 +116,22 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
                   </button>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <label className="block text-xs font-medium text-ink">
-                    {t(strings, "contribute.claim_id")}
-                    <input
-                      type="text"
-                      value={claim.id}
-                      onChange={(e) => onUpdateClaim(cIdx, { id: e.target.value })}
-                      className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
-                    />
-                  </label>
+                <div
+                  className={`grid gap-3 ${
+                    showTechnical ? "sm:grid-cols-3" : "sm:grid-cols-2"
+                  }`}
+                >
+                  {showTechnical && (
+                    <label className="block text-xs font-medium text-ink">
+                      {t(strings, "contribute.claim_id")}
+                      <input
+                        type="text"
+                        value={claim.id}
+                        onChange={(e) => onUpdateClaim(cIdx, { id: e.target.value })}
+                        className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
+                      />
+                    </label>
+                  )}
                   <label className="block text-xs font-medium text-ink">
                     {t(strings, "contribute.claim_by")}
                     <select
@@ -120,9 +139,14 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
                       onChange={(e) => onUpdateClaim(cIdx, { by: e.target.value })}
                       className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
                     >
-                      {creators.map((c) => (
+                      {creators.map((c, idx) => (
                         <option key={c.id} value={c.id}>
-                          {c.display ? `${c.display} (${c.id})` : c.id}
+                          {showTechnical
+                            ? c.display
+                              ? `${c.display} (${c.id})`
+                              : c.id
+                            : c.display ||
+                              `${t(strings, "contribute.human_creator_label")} ${idx + 1}`}
                         </option>
                       ))}
                     </select>
@@ -172,13 +196,13 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
                     <span className="block text-xs font-medium text-ink">
                       {t(strings, "contribute.contradicted_by")}
                     </span>
-                    <div className="mt-1.5 flex flex-wrap gap-3">
+                    <div className="mt-1.5 flex flex-wrap gap-2">
                       {stepIds.map((sid) => {
                         const checked = claim.contradicted_by.includes(sid);
                         return (
                           <label
                             key={`claim-${cIdx}-contra-${sid}`}
-                            className="inline-flex cursor-pointer items-center gap-1.5 border border-hairline bg-surface px-2.5 py-1 font-mono-tabular text-xs text-ink"
+                            className="inline-flex cursor-pointer items-center gap-1.5 border border-hairline bg-surface px-2.5 py-1 text-xs text-ink"
                           >
                             <input
                               type="checkbox"
@@ -190,7 +214,7 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
                                 onUpdateClaim(cIdx, { contradicted_by: next });
                               }}
                             />
-                            <span>{sid}</span>
+                            <span>{stepLabels?.get(sid) ?? sid}</span>
                           </label>
                         );
                       })}
@@ -203,6 +227,9 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
                   sources={claim.sources}
                   config={config}
                   strings={strings}
+                  getUrlEntry={getUrlEntry}
+                  onScheduleUrlCheck={onScheduleUrlCheck}
+                  onBlurUrlCheck={onBlurUrlCheck}
                   onChange={(next) => onUpdateClaim(cIdx, { sources: next })}
                 />
               </div>

@@ -16,6 +16,8 @@ interface StepIdentityCreatorsProps {
   config: AppConfig;
   strings: Record<string, string>;
   archiveMotifs: ArchiveMotifSuggestion[];
+  showTechnical: boolean;
+  isExistingTrend: boolean;
   trendId: string;
   kind: string;
   names: Record<string, string>;
@@ -40,6 +42,8 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
   config,
   strings,
   archiveMotifs,
+  showTechnical,
+  isExistingTrend,
   trendId,
   kind,
   names,
@@ -85,7 +89,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
             <button
               type="button"
               onClick={() => setShowAllLocales((v) => !v)}
-              className="cursor-pointer font-mono-tabular text-xs text-lapis-ink hover:underline"
+              className="cursor-pointer text-xs text-lapis-ink hover:underline"
             >
               {showAllLocales
                 ? t(strings, "contribute.hide_extra_locales")
@@ -94,16 +98,19 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
           ) : null}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-xs font-medium text-ink">
-            {t(strings, "contribute.trend_id")}
-            <input
-              type="text"
-              value={trendId}
-              onChange={(e) => onChangeTrendId(e.target.value)}
-              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
-            />
-          </label>
+        <div className={`grid gap-4 ${showTechnical ? "sm:grid-cols-2" : ""}`}>
+          {showTechnical && (
+            <label className="block text-xs font-medium text-ink">
+              {t(strings, "contribute.trend_id")}
+              <input
+                type="text"
+                value={trendId}
+                disabled={isExistingTrend}
+                onChange={(e) => onChangeTrendId(e.target.value)}
+                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none disabled:opacity-60"
+              />
+            </label>
+          )}
 
           <label className="block text-xs font-medium text-ink">
             {t(strings, "contribute.kind")}
@@ -136,7 +143,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
           ))}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className={`grid gap-4 ${showTechnical ? "sm:grid-cols-2" : ""}`}>
           <label className="block text-xs font-medium text-ink">
             {t(strings, "contribute.aliases")}
             <input
@@ -147,16 +154,18 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
             />
           </label>
 
-          <label className="block text-xs font-medium text-ink">
-            {t(strings, "contribute.motifs")}
-            <input
-              type="text"
-              value={motifsRaw}
-              onChange={(e) => onChangeMotifs(e.target.value)}
-              placeholder="sound:motif-id"
-              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
-            />
-          </label>
+          {showTechnical && (
+            <label className="block text-xs font-medium text-ink">
+              {t(strings, "contribute.motifs")}
+              <input
+                type="text"
+                value={motifsRaw}
+                onChange={(e) => onChangeMotifs(e.target.value)}
+                placeholder="sound:motif-id"
+                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
+              />
+            </label>
+          )}
         </div>
 
         {archiveMotifs.length > 0 && (
@@ -173,18 +182,14 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() => onChangeMotifs(toggleMotifInCsv(motifsRaw, item.id))}
-                    className={`inline-flex max-w-full cursor-pointer items-center gap-1.5 border px-2.5 py-1 font-mono-tabular text-xs transition-colors ${
+                    className={`inline-flex max-w-full cursor-pointer items-center gap-1.5 border px-2.5 py-1 text-xs transition-colors ${
                       active
                         ? "border-lapis bg-lapis font-semibold text-white"
                         : "border-hairline bg-paper text-ink hover:border-lapis"
                     }`}
                   >
                     <span className="truncate">{item.id}</span>
-                    <span
-                      className={
-                        active ? "text-white/80" : "text-ink-muted"
-                      }
-                    >
+                    <span className={active ? "text-white/80" : "text-ink-muted"}>
                       ({item.count})
                     </span>
                   </button>
@@ -234,14 +239,16 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
               className="space-y-3 border border-hairline bg-paper p-4"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-tabular text-xs font-semibold text-lapis-ink">
-                  {creator.id || `p${idx + 1}`}
+                <span className="text-xs font-semibold text-lapis-ink">
+                  {showTechnical
+                    ? creator.id || `p${idx + 1}`
+                    : `${t(strings, "contribute.human_creator_label")} ${idx + 1}`}
                 </span>
                 {creators.length > 1 && (
                   <button
                     type="button"
                     onClick={() => onRemoveCreator(idx)}
-                    aria-label={`${t(strings, "contribute.remove")} ${creator.id}`}
+                    aria-label={`${t(strings, "contribute.remove")} ${creator.display || creator.id}`}
                     className="inline-flex cursor-pointer items-center gap-1 text-xs text-ochre-ink hover:underline"
                   >
                     <Trash2 className="h-3 w-3" aria-hidden="true" />
@@ -250,16 +257,18 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
                 )}
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.creator_id")}
-                  <input
-                    type="text"
-                    value={creator.id}
-                    onChange={(e) => onUpdateCreator(idx, { id: e.target.value })}
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
-                  />
-                </label>
+              <div className={`grid gap-3 ${showTechnical ? "sm:grid-cols-2" : ""}`}>
+                {showTechnical && (
+                  <label className="block text-xs font-medium text-ink">
+                    {t(strings, "contribute.creator_id")}
+                    <input
+                      type="text"
+                      value={creator.id}
+                      onChange={(e) => onUpdateCreator(idx, { id: e.target.value })}
+                      className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
+                    />
+                  </label>
+                )}
                 <label className="block text-xs font-medium text-ink">
                   {t(strings, "contribute.creator_name")}
                   <input
@@ -271,19 +280,23 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
                 </label>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className={`grid gap-3 ${showTechnical ? "sm:grid-cols-2" : ""}`}>
+                {showTechnical && (
+                  <label className="block text-xs font-medium text-ink">
+                    {t(strings, "contribute.creator_ref")}
+                    <input
+                      type="text"
+                      value={creator.ref}
+                      onChange={(e) => onUpdateCreator(idx, { ref: e.target.value })}
+                      placeholder="creator:handle"
+                      className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
+                    />
+                  </label>
+                )}
                 <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.creator_ref")}
-                  <input
-                    type="text"
-                    value={creator.ref}
-                    onChange={(e) => onUpdateCreator(idx, { ref: e.target.value })}
-                    placeholder="creator:handle"
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
-                  />
-                </label>
-                <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.identity_source")}
+                  {showTechnical
+                    ? t(strings, "contribute.identity_source")
+                    : t(strings, "contribute.human_identity_source")}
                   <input
                     type="url"
                     value={creator.identity_source}

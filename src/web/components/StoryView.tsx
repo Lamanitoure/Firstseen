@@ -111,6 +111,22 @@ export const StoryView: React.FC<StoryViewProps> = ({
         config={config}
         strings={strings}
         onOpenShare={() => setShareOpen(true)}
+        onReportEarlierTrace={() =>
+          onNavigate({
+            view: "contribute",
+            lang,
+            mode: "earlier_trace",
+            trendId: trend.id,
+          })
+        }
+        onProposeCorrection={() =>
+          onNavigate({
+            view: "contribute",
+            lang,
+            mode: "correction",
+            trendId: trend.id,
+          })
+        }
         onSelectStep={dossier.handleSelectStep}
         onPrevStep={() => dossier.handleStepDelta(-1)}
         onNextStep={() => dossier.handleStepDelta(1)}

@@ -1,3 +1,4 @@
+import type { ContributionMode } from "../../submissions/types";
 import type { RouteState } from "../types";
 
 export const LOCALE_STORAGE_KEY = "firstseen.locale";
@@ -71,12 +72,36 @@ export function resolveEffectiveLocale(options: {
     : (availableLocales[0] ?? defaultLocale);
 }
 
+function parseContributeQuery(search?: string): {
+  mode?: ContributionMode;
+  trendId?: string;
+  prefillUrl?: string;
+} {
+  const rawSearch =
+    search !== undefined
+      ? search
+      : typeof window !== "undefined"
+        ? window.location.search
+        : "";
+  if (!rawSearch) return {};
+  const params = new URLSearchParams(rawSearch);
+  const rawMode = params.get("mode");
+  const mode: ContributionMode | undefined =
+    rawMode === "correction" || rawMode === "earlier_trace" || rawMode === "new"
+      ? rawMode
+      : undefined;
+  const trendId = params.get("trend")?.trim() || undefined;
+  const prefillUrl = params.get("url")?.trim() || undefined;
+  return { mode, trendId, prefillUrl };
+}
+
 export function parsePathname(
   pathname: string,
   locales: readonly string[],
   defaultLocale: string,
   options?: {
     storedLocale?: string | null;
+    search?: string;
   }
 ): { route: RouteState; hasExplicitLocale: boolean } {
   const parts = pathname.split("/").filter(Boolean);
@@ -108,8 +133,21 @@ export function parsePathname(
   if (section === "graph") {
     return { route: { view: "graph", lang }, hasExplicitLocale };
   }
+  if (section === "moderation") {
+    return { route: { view: "moderation", lang }, hasExplicitLocale };
+  }
   if (section === "contribute") {
-    return { route: { view: "contribute", lang }, hasExplicitLocale };
+    const query = parseContributeQuery(options?.search);
+    return {
+      route: {
+        view: "contribute",
+        lang,
+        ...(query.mode ? { mode: query.mode } : {}),
+        ...(query.trendId ? { trendId: query.trendId } : {}),
+        ...(query.prefillUrl ? { prefillUrl: query.prefillUrl } : {}),
+      },
+      hasExplicitLocale,
+    };
   }
   return { route: { view: "home", lang }, hasExplicitLocale };
 }
@@ -121,8 +159,16 @@ export function buildRoutePath(route: RouteState): string {
   if (route.view === "graph") {
     return `/${route.lang}/graph/`;
   }
+  if (route.view === "moderation") {
+    return `/${route.lang}/moderation/`;
+  }
   if (route.view === "contribute") {
-    return `/${route.lang}/contribute/`;
+    const params = new URLSearchParams();
+    if (route.mode && route.mode !== "new") params.set("mode", route.mode);
+    if (route.trendId) params.set("trend", route.trendId);
+    if (route.prefillUrl) params.set("url", route.prefillUrl);
+    const qs = params.toString();
+    return qs ? `/${route.lang}/contribute/?${qs}` : `/${route.lang}/contribute/`;
   }
   return `/${route.lang}/`;
 }

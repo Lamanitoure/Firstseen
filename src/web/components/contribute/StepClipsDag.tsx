@@ -12,6 +12,8 @@ import { ClipDerivationEditor } from "./ClipDerivationEditor";
 import { ClipMediaFields } from "./ClipMediaFields";
 import type { ContentDraft, CreatorDraft } from "./contributeDraft";
 import { SourceListEditor } from "./SourceListEditor";
+import { UrlHealthBadge } from "./UrlHealthBadge";
+import type { UrlCheckEntry } from "./useUrlChecker";
 
 interface StepClipsDagProps {
   lang: string;
@@ -20,6 +22,11 @@ interface StepClipsDagProps {
   strings: Record<string, string>;
   creators: CreatorDraft[];
   contents: ContentDraft[];
+  showTechnical: boolean;
+  focusedStepIndex: number | null;
+  getUrlEntry?: (url: string) => UrlCheckEntry | null;
+  onScheduleUrlCheck?: (url: string) => void;
+  onBlurUrlCheck?: (url: string) => void;
   onAddStep: () => void;
   onUpdateStep: (index: number, patch: Partial<ContentDraft>) => void;
   onRemoveStep: (index: number) => void;
@@ -32,6 +39,11 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
   strings,
   creators,
   contents,
+  showTechnical,
+  focusedStepIndex,
+  getUrlEntry,
+  onScheduleUrlCheck,
+  onBlurUrlCheck,
   onAddStep,
   onUpdateStep,
   onRemoveStep,
@@ -42,10 +54,20 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
     () => sortPlatformsForContribution(config.platforms),
     [config.platforms]
   );
-  const countryOptions = useMemo(
-    () => getLocalizedCountryOptions(lang),
-    [lang]
-  );
+  const countryOptions = useMemo(() => getLocalizedCountryOptions(lang), [lang]);
+
+  const stepLabels = useMemo(() => {
+    const map = new Map<string, string>();
+    contents.forEach((step, idx) => {
+      const title =
+        (step.title[lang] ?? step.title[config.default_locale] ?? "").trim();
+      const label = title
+        ? `${t(strings, "contribute.human_step_prefix")} ${idx + 1} · ${title}`
+        : `${t(strings, "contribute.human_step_prefix")} ${idx + 1}`;
+      map.set(step.id, showTechnical ? `${label} (${step.id})` : label);
+    });
+    return map;
+  }, [contents, lang, config.default_locale, strings, showTechnical]);
 
   const localeTag = (code: string) =>
     code === config.default_locale
@@ -56,14 +78,16 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
     <section className="space-y-4 border border-hairline bg-surface p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
         <h2 className="font-display text-xl font-semibold text-ink">
-          {t(strings, "contribute.section_steps")}
+          {showTechnical
+            ? t(strings, "contribute.section_steps")
+            : t(strings, "contribute.human_section_steps")}
         </h2>
         <div className="flex flex-wrap items-center gap-3">
           {orderedLocales.length > 2 && (
             <button
               type="button"
               onClick={() => setShowAllLocales((v) => !v)}
-              className="cursor-pointer font-mono-tabular text-xs text-lapis-ink hover:underline"
+              className="cursor-pointer text-xs text-lapis-ink hover:underline"
             >
               {showAllLocales
                 ? t(strings, "contribute.hide_extra_locales")
@@ -84,6 +108,7 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
       <div className="space-y-6">
         {contents.map((step, sIdx) => {
           const candidateParents = stepIds.filter((id) => id !== step.id);
+          const isFocusedNewTrace = focusedStepIndex === sIdx;
           const visibleLocales = showAllLocales
             ? orderedLocales
             : orderedLocales.filter(
@@ -95,12 +120,20 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
 
           return (
             <div
-              key={`step-card-${sIdx}`}
-              className="space-y-4 border border-hairline bg-paper p-4"
+              key={`step-card-${step.id}-${sIdx}`}
+              className={`space-y-4 border bg-paper p-4 ${
+                isFocusedNewTrace ? "border-lapis" : "border-hairline"
+              }`}
             >
               <div className="flex items-center justify-between gap-2 border-b border-hairline pb-2">
-                <span className="font-mono-tabular text-xs font-semibold text-lapis-ink">
-                  {sIdx === 0 ? `t₀ · ${step.id || "c1"}` : step.id || `c${sIdx + 1}`}
+                <span className="text-xs font-semibold text-lapis-ink">
+                  {isFocusedNewTrace
+                    ? t(strings, "contribute.earlier_trace_card_heading")
+                    : showTechnical
+                      ? sIdx === 0
+                        ? `t₀ · ${step.id || "c1"}`
+                        : step.id || `c${sIdx + 1}`
+                      : `${t(strings, "contribute.human_step_prefix")} ${sIdx + 1}`}
                 </span>
                 {contents.length > 1 && (
                   <button
@@ -115,16 +148,22 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                 )}
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.step_id")}
-                  <input
-                    type="text"
-                    value={step.id}
-                    onChange={(e) => onUpdateStep(sIdx, { id: e.target.value })}
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
-                  />
-                </label>
+              <div
+                className={`grid gap-3 ${
+                  showTechnical ? "sm:grid-cols-3" : "sm:grid-cols-2"
+                }`}
+              >
+                {showTechnical && (
+                  <label className="block text-xs font-medium text-ink">
+                    {t(strings, "contribute.step_id")}
+                    <input
+                      type="text"
+                      value={step.id}
+                      onChange={(e) => onUpdateStep(sIdx, { id: e.target.value })}
+                      className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
+                    />
+                  </label>
+                )}
 
                 <label className="block text-xs font-medium text-ink">
                   {t(strings, "contribute.step_creator")}
@@ -133,9 +172,14 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                     onChange={(e) => onUpdateStep(sIdx, { creator: e.target.value })}
                     className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
                   >
-                    {creators.map((c) => (
+                    {creators.map((c, cIdx) => (
                       <option key={c.id} value={c.id}>
-                        {c.display ? `${c.display} (${c.id})` : c.id}
+                        {showTechnical
+                          ? c.display
+                            ? `${c.display} (${c.id})`
+                            : c.id
+                          : c.display ||
+                            `${t(strings, "contribute.human_creator_label")} ${cIdx + 1}`}
                       </option>
                     ))}
                   </select>
@@ -221,9 +265,15 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                         url: nextUrl,
                         platform: nextPlatform,
                       });
+                      onScheduleUrlCheck?.(nextUrl);
                     }}
+                    onBlur={() => onBlurUrlCheck?.(step.url)}
                     placeholder="https://"
                     className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
+                  />
+                  <UrlHealthBadge
+                    entry={getUrlEntry?.(step.url) ?? null}
+                    strings={strings}
                   />
                 </label>
                 <label className="block text-xs font-medium text-ink">
@@ -270,7 +320,7 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                 <label className="block text-xs font-medium text-ink">
                   {t(strings, "contribute.published")}
                   <input
-                    type="text"
+                    type="date"
                     value={step.published}
                     onChange={(e) => onUpdateStep(sIdx, { published: e.target.value })}
                     className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
@@ -278,7 +328,7 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                 </label>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block text-xs font-medium text-ink">
                   {t(strings, "contribute.date_precision")}
                   <select
@@ -297,7 +347,9 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                 </label>
 
                 <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.country")}
+                  {showTechnical
+                    ? t(strings, "contribute.country")
+                    : t(strings, "contribute.human_country")}
                   <select
                     value={step.country}
                     onChange={(e) =>
@@ -310,7 +362,7 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                     </option>
                     {countryOptions.map((item) => (
                       <option key={item.code} value={item.code}>
-                        {item.name} ({item.code})
+                        {showTechnical ? `${item.name} (${item.code})` : item.name}
                       </option>
                     ))}
                   </select>
@@ -352,16 +404,19 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                 </label>
               </div>
 
-              <ClipMediaFields
-                step={step}
-                strings={strings}
-                onUpdate={(patch) => onUpdateStep(sIdx, patch)}
-              />
+              {showTechnical && (
+                <ClipMediaFields
+                  step={step}
+                  strings={strings}
+                  onUpdate={(patch) => onUpdateStep(sIdx, patch)}
+                />
+              )}
 
               <ClipDerivationEditor
                 stepId={step.id}
                 derivesFrom={step.derives_from}
                 candidateParents={candidateParents}
+                stepLabels={stepLabels}
                 config={config}
                 strings={strings}
                 onChange={(next) => onUpdateStep(sIdx, { derives_from: next })}
@@ -372,6 +427,9 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                 sources={step.sources}
                 config={config}
                 strings={strings}
+                getUrlEntry={getUrlEntry}
+                onScheduleUrlCheck={onScheduleUrlCheck}
+                onBlurUrlCheck={onBlurUrlCheck}
                 onChange={(next) => onUpdateStep(sIdx, { sources: next })}
               />
             </div>

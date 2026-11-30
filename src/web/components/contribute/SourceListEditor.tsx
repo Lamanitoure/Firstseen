@@ -3,12 +3,17 @@ import { Plus } from "lucide-react";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
 import { createEmptySource, type SourceDraft } from "./contributeDraft";
+import { UrlHealthBadge } from "./UrlHealthBadge";
+import type { UrlCheckEntry } from "./useUrlChecker";
 
 interface SourceListEditorProps {
   idPrefix: string;
   sources: SourceDraft[];
   config: AppConfig;
   strings: Record<string, string>;
+  getUrlEntry?: (url: string) => UrlCheckEntry | null;
+  onScheduleUrlCheck?: (url: string) => void;
+  onBlurUrlCheck?: (url: string) => void;
   onChange: (next: SourceDraft[]) => void;
 }
 
@@ -17,6 +22,9 @@ export const SourceListEditor: React.FC<SourceListEditorProps> = ({
   sources,
   config,
   strings,
+  getUrlEntry,
+  onScheduleUrlCheck,
+  onBlurUrlCheck,
   onChange,
 }) => {
   const updateAt = (index: number, patch: Partial<SourceDraft>) => {
@@ -50,9 +58,18 @@ export const SourceListEditor: React.FC<SourceListEditorProps> = ({
               <input
                 type="url"
                 value={src.url}
-                onChange={(e) => updateAt(srcIdx, { url: e.target.value })}
+                onChange={(e) => {
+                  const nextUrl = e.target.value;
+                  updateAt(srcIdx, { url: nextUrl });
+                  onScheduleUrlCheck?.(nextUrl);
+                }}
+                onBlur={() => onBlurUrlCheck?.(src.url)}
                 placeholder="https://"
                 className="mt-1 w-full border border-hairline bg-paper px-2.5 py-1.5 font-mono-tabular text-xs text-ink"
+              />
+              <UrlHealthBadge
+                entry={getUrlEntry?.(src.url) ?? null}
+                strings={strings}
               />
             </label>
             <label className="block text-xs font-medium text-ink">

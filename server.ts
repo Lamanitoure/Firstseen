@@ -15,9 +15,17 @@ import {
   loadLocale,
   ROOT,
 } from "./src/core/config";
-import { loadRawTrendFiles } from "./src/core/loader";
+import { loadRawTrendFiles, TRENDS_DIR } from "./src/core/loader";
 import { validateTrendsCollection } from "./src/core/validator";
 import { RelateBackend } from "./src/graph/queries";
+import {
+  GitHubSubmissionAdapter,
+  resolveGitHubConfig,
+} from "./src/submissions/githubAdapter";
+import { LocalSubmissionStore } from "./src/submissions/localStore";
+import { ModerationAuthManager } from "./src/submissions/moderationAuth";
+import { createSubmissionsRouter } from "./src/submissions/routes";
+import { SubmissionService } from "./src/submissions/service";
 
 async function startServer(): Promise<void> {
   const isProd = process.env.NODE_ENV === "production";
@@ -40,8 +48,10 @@ async function startServer(): Promise<void> {
     );
   }
 
-  const trends = validated.trends;
-  const backend = RelateBackend.fromTrends(trends, config);
+  const archiveState = {
+    trends: validated.trends,
+    backend: RelateBackend.fromTrends(validated.trends, config),
+  };
 
   const resolveLang = (raw: unknown): string => {
     const candidate = typeof raw === "string" ? raw.trim() : "";
@@ -53,18 +63,66 @@ async function startServer(): Promise<void> {
     return strings["policy.interpretation"] ?? config.interpretation;
   };
 
+  const rebuildArtifacts = () => {
+    buildSiteArtifacts({
+      includeFixtures,
+      siteUrl,
+      copyClientAssets: isProd,
+      writeGraphSeed: false,
+    });
+  };
+
+  const reloadArchive = () => {
+    const freshFiles = loadRawTrendFiles({ includeFixtures });
+    const freshValidated = validateTrendsCollection(
+      freshFiles.map((f) => ({ fileName: f.fileName, data: f.data })),
+      config
+    );
+    if (!freshValidated.valid) {
+      throw new Error("Reloaded archive failed validation");
+    }
+    const nextBackend = RelateBackend.fromTrends(freshValidated.trends, config);
+    const prevBackend = archiveState.backend;
+    archiveState.trends = freshValidated.trends;
+    archiveState.backend = nextBackend;
+    prevBackend.close();
+    rebuildArtifacts();
+  };
+
   // Ensure /data/*.json, rules.json, cypher-seed.json, llms.txt, sitemap.xml, and robots.txt are fresh
-  buildSiteArtifacts({
-    includeFixtures,
-    siteUrl,
-    copyClientAssets: isProd,
-    writeGraphSeed: false,
+  rebuildArtifacts();
+
+  const storageDir = path.join(ROOT, ".firstseen-data");
+  const localStore = new LocalSubmissionStore({
+    storageDir,
+    trendsDir: TRENDS_DIR,
+  });
+  const ghConfig = resolveGitHubConfig({
+    token: process.env.GITHUB_TOKEN,
+    repoSlug: process.env.GITHUB_REPO,
+    repoUrl: config.repo_url,
+    baseBranch: process.env.GITHUB_BASE_BRANCH,
+  });
+  const githubAdapter = ghConfig ? new GitHubSubmissionAdapter(ghConfig) : null;
+  const submissionService = new SubmissionService({
+    config,
+    runtime: {
+      getTrends: () => archiveState.trends,
+      reloadArchive,
+    },
+    localStore,
+    github: githubAdapter,
+  });
+  const moderationAuth = new ModerationAuthManager({
+    storageDir,
+    envPasscode: process.env.MODERATION_ADMIN_SECRET,
+    sessionKey: process.env.MODERATION_SESSION_SECRET,
   });
 
   const app = express();
 
   app.get("/api/health", (_req, res) => {
-    res.json({ ok: true, trends: trends.length, locales });
+    res.json({ ok: true, trends: archiveState.trends.length, locales });
   });
 
   app.get("/api/trends", (_req, res) => {
@@ -75,7 +133,7 @@ async function startServer(): Promise<void> {
     const q = typeof req.query.q === "string" ? req.query.q : "";
     const lang = resolveLang(req.query.lang);
     res.json(
-      findOrigin(q, trends, backend, config, {
+      findOrigin(q, archiveState.trends, archiveState.backend, config, {
         lang,
         siteUrl,
         interpretation: resolveInterpretation(lang),
@@ -89,7 +147,7 @@ async function startServer(): Promise<void> {
       typeof req.query.country === "string" ? req.query.country : "";
     const lang = resolveLang(req.query.lang);
     res.json(
-      pathBetween(q, country, trends, backend, config, {
+      pathBetween(q, country, archiveState.trends, archiveState.backend, config, {
         lang,
         siteUrl,
         interpretation: resolveInterpretation(lang),
@@ -101,7 +159,7 @@ async function startServer(): Promise<void> {
     const trend = typeof req.query.trend === "string" ? req.query.trend : "";
     const lang = resolveLang(req.query.lang);
     res.json(
-      relatedTrendsAnswer(trend, trends, backend, config, {
+      relatedTrendsAnswer(trend, archiveState.trends, archiveState.backend, config, {
         interpretation: resolveInterpretation(lang),
       })
     );
@@ -111,9 +169,19 @@ async function startServer(): Promise<void> {
     const lang = resolveLang(req.query.lang);
     res.json({
       interpretation: resolveInterpretation(lang),
-      hubs: backend.crossTrendHubs(),
+      hubs: archiveState.backend.crossTrendHubs(),
     });
   });
+
+  app.use(
+    "/api",
+    createSubmissionsRouter({
+      service: submissionService,
+      auth: moderationAuth,
+      turnstileSiteKey: process.env.TURNSTILE_SITE_KEY,
+      turnstileSecretKey: process.env.TURNSTILE_SECRET_KEY,
+    })
+  );
 
   // Machine-readable & static AI endpoints in both dev and prod
   app.use("/data", express.static(path.join(SITE_DIR, "data")));
@@ -133,7 +201,7 @@ async function startServer(): Promise<void> {
     });
     const vite = await createViteServer({
       root: ROOT,
-      server: { middlewareMode: true, hmr: false, ws: false },
+      server: { middlewareMode: true, allowedHosts: true, hmr: false, ws: false },
       appType: "spa",
     });
     app.use(vite.middlewares);

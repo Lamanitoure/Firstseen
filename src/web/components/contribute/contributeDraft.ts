@@ -1,6 +1,8 @@
 import { dump as dumpYaml } from "js-yaml";
-import type { IndexEntry } from "../../../core/export";
+import type { IndexEntry, ExportedTrendPayload } from "../../../core/export";
 import type { ValidationIssue } from "../../../core/validator";
+import type { ContributionMode } from "../../../submissions/types";
+import { t, tf } from "../../utils/i18nFormat";
 import type { AppConfig } from "../../types";
 import { resolvePlatformForUrlInput } from "../../utils/platformMeta";
 
@@ -59,8 +61,62 @@ export interface ClaimDraft {
   sources: SourceDraft[];
 }
 
+export interface HydratedContributeDraft {
+  trendId: string;
+  kind: string;
+  names: Record<string, string>;
+  aliasesRaw: string;
+  motifsRaw: string;
+  summaries: Record<string, string>;
+  creators: CreatorDraft[];
+  contents: ContentDraft[];
+  claims: ClaimDraft[];
+  focusedStepIndex: number | null;
+}
+
+export interface HumanDiagnostic {
+  step: WizardStep;
+  code: string;
+  path: string;
+  message: string;
+}
+
 export function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+export function slugifyTrendName(
+  rawName: string,
+  existingIds?: ReadonlySet<string>,
+  allowExistingId?: string
+): string {
+  const base = rawName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+
+  const candidate = base || "new-trend";
+  if (!existingIds || candidate === allowExistingId || !existingIds.has(candidate)) {
+    return candidate;
+  }
+
+  let n = 2;
+  while (existingIds.has(`${candidate}-${n}`) && `${candidate}-${n}` !== allowExistingId) {
+    n += 1;
+  }
+  return `${candidate}-${n}`;
+}
+
+export function nextSequentialId(prefix: string, existingIds: readonly string[]): string {
+  const taken = new Set(existingIds);
+  let n = existingIds.length + 1;
+  while (taken.has(`${prefix}${n}`)) {
+    n += 1;
+  }
+  return `${prefix}${n}`;
 }
 
 export function createEmptySource(config: AppConfig): SourceDraft {
@@ -106,6 +162,103 @@ export function createEmptyStep(
     derives_from: [],
     certainty: config.taxonomy.certainty_levels[0]?.id ?? "documented",
     sources: [createEmptySource(config)],
+  };
+}
+
+export function hydrateDraftFromTrend(
+  payload: ExportedTrendPayload,
+  mode: ContributionMode,
+  config: AppConfig
+): HydratedContributeDraft {
+  const creators: CreatorDraft[] = payload.creators.map((c) => ({
+    id: c.id,
+    display: c.display,
+    ref: c.ref ?? "",
+    identity_source: c.identity_source ?? "",
+  }));
+
+  const contents: ContentDraft[] = payload.contents.map((step) => ({
+    id: step.id,
+    title: { ...step.title },
+    description: step.description ? { ...step.description } : {},
+    platform: step.platform,
+    account: step.account,
+    creator: step.creator,
+    published: step.published,
+    date_precision: step.date_precision,
+    country: step.country ?? "",
+    country_meaning:
+      step.country_meaning ?? config.taxonomy.country_meaning[0]?.id ?? "documented_in",
+    url: step.url,
+    availability: step.availability,
+    archive_url: step.archive_url ?? "",
+    mediaType: step.media?.type ?? "none",
+    mediaVideoUrl: step.media?.video_url ?? "",
+    mediaEmbedUrl: step.media?.embed_url ?? "",
+    mediaThumbnailUrl: step.media?.thumbnail_url ?? "",
+    mediaDurationSec:
+      typeof step.media?.duration_sec === "number"
+        ? String(step.media.duration_sec)
+        : "",
+    derives_from: step.derives_from.map((d) => ({ id: d.id, type: d.type })),
+    certainty: step.certainty,
+    sources: step.sources.map((s) => ({
+      url: s.url,
+      title: s.title ?? "",
+      publisher: s.publisher ?? "",
+      kind: s.kind ?? config.taxonomy.source_kinds[0]?.id ?? "press",
+      retrieved: s.retrieved,
+    })),
+  }));
+
+  const claims: ClaimDraft[] = payload.claims.map((cl) => ({
+    id: cl.id,
+    by: cl.by,
+    text: { ...cl.text },
+    certainty: cl.certainty,
+    contradicted_by: [...cl.contradicted_by],
+    sources: cl.sources.map((s) => ({
+      url: s.url,
+      title: s.title ?? "",
+      publisher: s.publisher ?? "",
+      kind: s.kind ?? config.taxonomy.source_kinds[0]?.id ?? "press",
+      retrieved: s.retrieved,
+    })),
+  }));
+
+  let focusedStepIndex: number | null = null;
+  if (mode === "earlier_trace") {
+    const newId = nextSequentialId(
+      "c",
+      contents.map((c) => c.id)
+    );
+    const num = Number.parseInt(newId.slice(1), 10) || contents.length + 1;
+    const newStep = createEmptyStep(
+      num,
+      creators[0]?.id ?? "p1",
+      config
+    );
+    newStep.id = newId;
+    newStep.published = "";
+    newStep.certainty = config.taxonomy.certainty_levels[1]?.id ?? "probable";
+    contents.unshift(newStep);
+    focusedStepIndex = 0;
+  }
+
+  return {
+    trendId: payload.id,
+    kind: payload.kind,
+    names: { ...payload.names },
+    aliasesRaw: payload.aliases.join(", "),
+    motifsRaw: payload.motifs.join(", "),
+    summaries: { ...payload.summary },
+    creators:
+      creators.length > 0
+        ? creators
+        : [{ id: "p1", display: "", ref: "", identity_source: "" }],
+    contents,
+    claims,
+    focusedStepIndex,
   };
 }
 
@@ -229,20 +382,112 @@ export function serializeTrendYaml(candidate: Record<string, unknown>): string {
   return dumpYaml(candidate, { lineWidth: 100, noRefs: true });
 }
 
+export function issueStep(path: string): WizardStep {
+  if (path.startsWith("claims")) return 3;
+  if (path.startsWith("contents")) return 2;
+  return 1;
+}
+
 export function countIssuesByStep(
   issues: ValidationIssue[]
 ): Record<WizardStep, number> {
   const counts: Record<WizardStep, number> = { 1: 0, 2: 0, 3: 0 };
   for (const issue of issues) {
-    if (issue.path.startsWith("claims")) {
-      counts[3] += 1;
-    } else if (issue.path.startsWith("contents")) {
-      counts[2] += 1;
-    } else {
-      counts[1] += 1;
-    }
+    counts[issueStep(issue.path)] += 1;
   }
   return counts;
+}
+
+function extractStepNumber(path: string): number | null {
+  const m = path.match(/contents\.(\d+)/) ?? path.match(/contents\[(\d+)\]/);
+  if (!m) return null;
+  const idx = Number.parseInt(m[1], 10);
+  return Number.isFinite(idx) ? idx + 1 : null;
+}
+
+export function mapIssueToPlainMessage(
+  issue: ValidationIssue,
+  config: AppConfig,
+  strings: Record<string, string>
+): string {
+  const p = issue.path;
+  const stepNum = extractStepNumber(p);
+  const stepPrefix = stepNum
+    ? `${t(strings, "contribute.human_step_prefix", "Step")} ${stepNum}: `
+    : "";
+
+  if (p.startsWith("names")) {
+    return t(strings, "contribute.human_err_trend_name");
+  }
+  if (p.startsWith("summary")) {
+    return t(strings, "contribute.human_err_summary");
+  }
+  if (p.includes("creators") && p.includes("display")) {
+    return t(strings, "contribute.human_err_creator_name");
+  }
+  if (issue.code === "V16") {
+    return t(strings, "contribute.human_err_identity_source");
+  }
+  if (p.includes(".title")) {
+    return `${stepPrefix}${t(strings, "contribute.human_err_step_title")}`;
+  }
+  if (p.includes(".account")) {
+    return `${stepPrefix}${t(strings, "contribute.human_err_account")}`;
+  }
+  if (p.includes(".published")) {
+    return `${stepPrefix}${t(strings, "contribute.human_err_published")}`;
+  }
+  if (p.includes("sources") && p.includes(".url")) {
+    return `${stepPrefix}${t(strings, "contribute.human_err_source_url")}`;
+  }
+  if (p.includes("sources") && p.includes(".retrieved")) {
+    return `${stepPrefix}${t(strings, "contribute.human_err_source_date")}`;
+  }
+  if (p.endsWith(".url") || p.includes(".url")) {
+    return `${stepPrefix}${t(strings, "contribute.human_err_step_url")}`;
+  }
+  if (p.startsWith("claims") && p.includes(".text")) {
+    return t(strings, "contribute.human_err_claim_text");
+  }
+  if (issue.code === "V12") {
+    return tf(strings, "contribute.human_err_date_order", issue.params, issue.message);
+  }
+  if (issue.code === "V13") {
+    return t(strings, "contribute.human_err_cycle");
+  }
+  if (issue.code === "V18") {
+    return tf(strings, "validation.V18", issue.params, issue.message);
+  }
+
+  return `${stepPrefix}${tf(
+    strings,
+    `validation.${issue.code}`,
+    { ...issue.params, locale: config.default_locale },
+    issue.message
+  )}`;
+}
+
+export function buildHumanValidationDiagnostics(
+  issues: ValidationIssue[],
+  config: AppConfig,
+  strings: Record<string, string>
+): HumanDiagnostic[] {
+  const seen = new Set<string>();
+  const diagnostics: HumanDiagnostic[] = [];
+  for (const issue of issues) {
+    const step = issueStep(issue.path);
+    const message = mapIssueToPlainMessage(issue, config, strings);
+    const dedupeKey = `${step}:${message}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    diagnostics.push({
+      step,
+      code: issue.code,
+      path: issue.path,
+      message,
+    });
+  }
+  return diagnostics;
 }
 
 export interface ArchiveMotifSuggestion {

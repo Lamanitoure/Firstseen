@@ -8,6 +8,7 @@ interface ClipDerivationEditorProps {
   stepId: string;
   derivesFrom: DerivationDraft[];
   candidateParents: string[];
+  stepLabels?: Map<string, string>;
   config: AppConfig;
   strings: Record<string, string>;
   onChange: (next: DerivationDraft[]) => void;
@@ -17,6 +18,7 @@ export const ClipDerivationEditor: React.FC<ClipDerivationEditorProps> = ({
   stepId,
   derivesFrom,
   candidateParents,
+  stepLabels,
   config,
   strings,
   onChange,
@@ -63,11 +65,11 @@ export const ClipDerivationEditor: React.FC<ClipDerivationEditorProps> = ({
                   )
                 )
               }
-              className="mt-1 w-full border border-hairline bg-surface px-2.5 py-1.5 font-mono-tabular text-xs text-ink"
+              className="mt-1 w-full border border-hairline bg-surface px-2.5 py-1.5 text-xs text-ink"
             >
               {candidateParents.map((pid) => (
                 <option key={pid} value={pid}>
-                  {pid}
+                  {stepLabels?.get(pid) ?? pid}
                 </option>
               ))}
             </select>

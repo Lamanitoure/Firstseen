@@ -2,8 +2,18 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { pickLocalizedText } from "../../core/iso";
 import { validateTrendObject } from "../../core/validator";
+import type {
+  ContributionMode,
+  PublicServerFeatures,
+  SubmissionCreateResult,
+} from "../../submissions/types";
 import { t } from "../i18n";
-import type { AppConfig, ArchiveIndexPayload, RouteState } from "../types";
+import type {
+  AppConfig,
+  ArchiveIndexPayload,
+  ExportedTrendPayload,
+  RouteState,
+} from "../types";
 import {
   runDraftCrossCheckInRelate,
   type DraftCrossCheckReport,
@@ -12,11 +22,15 @@ import { CrossCheckPanel } from "./contribute/CrossCheckPanel";
 import {
   buildCandidateTrendObject,
   buildContributionIssueHref,
+  buildHumanValidationDiagnostics,
   collectArchiveMotifs,
   countIssuesByStep,
   createEmptySource,
   createEmptyStep,
+  hydrateDraftFromTrend,
+  nextSequentialId,
   serializeTrendYaml,
+  slugifyTrendName,
   type ClaimDraft,
   type ContentDraft,
   type CreatorDraft,
@@ -27,6 +41,9 @@ import { StepClaimsReview } from "./contribute/StepClaimsReview";
 import { StepClipsDag } from "./contribute/StepClipsDag";
 import { StepIdentityCreators } from "./contribute/StepIdentityCreators";
 import { StepIndicator } from "./contribute/StepIndicator";
+import { SubmissionConfirmation } from "./contribute/SubmissionConfirmation";
+import { SubmissionPanel } from "./contribute/SubmissionPanel";
+import { useUrlChecker } from "./contribute/useUrlChecker";
 
 interface ContributeBuilderProps {
   lang: string;
@@ -35,6 +52,8 @@ interface ContributeBuilderProps {
   indexData?: ArchiveIndexPayload | null;
   strings: Record<string, string>;
   prefillUrl?: string;
+  initialMode?: ContributionMode;
+  targetTrendId?: string;
   onNavigate?: (next: RouteState) => void;
 }
 
@@ -45,6 +64,8 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
   indexData,
   strings,
   prefillUrl,
+  initialMode = "new",
+  targetTrendId,
   onNavigate,
 }) => {
   const orderedLocales = useMemo(() => {
@@ -52,8 +73,19 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
     return Array.from(new Set([config.default_locale, ...rest]));
   }, [locales, config.default_locale]);
 
-  const [activeStep, setActiveStep] = useState<WizardStep>(1);
-  const [trendId, setTrendId] = useState("new-trend-id");
+  const mode: ContributionMode =
+    targetTrendId && (initialMode === "correction" || initialMode === "earlier_trace")
+      ? initialMode
+      : "new";
+  const isExistingTrend = mode !== "new" && Boolean(targetTrendId);
+
+  const [activeStep, setActiveStep] = useState<WizardStep>(
+    mode === "earlier_trace" ? 2 : 1
+  );
+  const [showTechnical, setShowTechnical] = useState(false);
+  const [manualTrendIdOverride, setManualTrendIdOverride] = useState(false);
+
+  const [trendId, setTrendId] = useState(targetTrendId ?? "new-trend");
   const [kind, setKind] = useState(config.taxonomy.kinds[0]?.id ?? "");
   const [names, setNames] = useState<Record<string, string>>({});
   const [aliasesRaw, setAliasesRaw] = useState("");
@@ -67,13 +99,107 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
     createEmptyStep(1, "p1", config, prefillUrl),
   ]);
   const [claims, setClaims] = useState<ClaimDraft[]>([]);
+  const [focusedStepIndex, setFocusedStepIndex] = useState<number | null>(null);
+  const [hydrateLoading, setHydrateLoading] = useState(false);
+  const [hydrateError, setHydrateError] = useState<string | null>(null);
+
   const [copied, setCopied] = useState(false);
+  const [contributorNote, setContributorNote] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [features, setFeatures] = useState<PublicServerFeatures>({
+    turnstileSiteKey: null,
+    githubConfigured: false,
+    submissionMode: "local",
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submittedResult, setSubmittedResult] =
+    useState<SubmissionCreateResult | null>(null);
 
   const [crossCheckEnabled, setCrossCheckEnabled] = useState(false);
   const [crossCheckLoading, setCrossCheckLoading] = useState(false);
   const [crossCheckError, setCrossCheckError] = useState<string | null>(null);
   const [crossCheckReport, setCrossCheckReport] =
     useState<DraftCrossCheckReport | null>(null);
+
+  const urlChecker = useUrlChecker();
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/features")
+      .then((r) => (r.ok ? (r.json() as Promise<PublicServerFeatures>) : null))
+      .then((data) => {
+        if (!cancelled && data) setFeatures(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isExistingTrend || !targetTrendId) return;
+    let cancelled = false;
+    setHydrateLoading(true);
+    setHydrateError(null);
+
+    fetch(`/data/${encodeURIComponent(targetTrendId)}.json`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<ExportedTrendPayload>;
+      })
+      .then((payload) => {
+        if (cancelled) return;
+        const hydrated = hydrateDraftFromTrend(payload, mode, config);
+        setTrendId(hydrated.trendId);
+        setKind(hydrated.kind);
+        setNames(hydrated.names);
+        setAliasesRaw(hydrated.aliasesRaw);
+        setMotifsRaw(hydrated.motifsRaw);
+        setSummaries(hydrated.summaries);
+        setCreators(hydrated.creators);
+        setContents(hydrated.contents);
+        setClaims(hydrated.claims);
+        setFocusedStepIndex(hydrated.focusedStepIndex);
+        setActiveStep(mode === "earlier_trace" ? 2 : 1);
+        setCrossCheckEnabled(true);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setHydrateError(t(strings, "contribute.prefill_failed"));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setHydrateLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isExistingTrend, targetTrendId, mode, config, strings]);
+
+  const existingTrendIds = useMemo(
+    () => new Set((indexData?.trends ?? []).map((e) => e.id)),
+    [indexData?.trends]
+  );
+
+  // Auto-generate clean kebab-case trend ID when adding a new trend unless manually edited
+  useEffect(() => {
+    if (isExistingTrend || manualTrendIdOverride) return;
+    const primaryName =
+      (names[config.default_locale] ?? "").trim() ||
+      (names[lang] ?? "").trim();
+    const generated = slugifyTrendName(primaryName, existingTrendIds);
+    setTrendId(generated);
+  }, [
+    isExistingTrend,
+    manualTrendIdOverride,
+    names,
+    config.default_locale,
+    lang,
+    existingTrendIds,
+  ]);
 
   const fixtureTrendIds = useMemo(
     () =>
@@ -84,8 +210,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
   );
 
   const publicTrendCount = useMemo(
-    () =>
-      (indexData?.trends ?? []).filter((e) => !e.fixture).length,
+    () => (indexData?.trends ?? []).filter((e) => !e.fixture).length,
     [indexData?.trends]
   );
 
@@ -105,6 +230,19 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
     () => collectArchiveMotifs(indexData?.trends ?? []),
     [indexData?.trends]
   );
+
+  const stepLabels = useMemo(() => {
+    const map = new Map<string, string>();
+    contents.forEach((step, idx) => {
+      const title =
+        (step.title[lang] ?? step.title[config.default_locale] ?? "").trim();
+      const label = title
+        ? `${t(strings, "contribute.human_step_prefix")} ${idx + 1} · ${title}`
+        : `${t(strings, "contribute.human_step_prefix")} ${idx + 1}`;
+      map.set(step.id, showTechnical ? `${label} (${step.id})` : label);
+    });
+    return map;
+  }, [contents, lang, config.default_locale, strings, showTechnical]);
 
   const candidateObject = useMemo(
     () =>
@@ -184,9 +322,23 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
     return () => window.clearTimeout(timer);
   }, [crossCheckEnabled, executeCrossCheck]);
 
+  const handleScheduleUrlCheck = useCallback(
+    (url: string) => {
+      urlChecker.scheduleCheck(url);
+      if (url.trim().startsWith("https://")) {
+        setCrossCheckEnabled(true);
+      }
+    },
+    [urlChecker]
+  );
+
   const validation = useMemo(
     () => validateTrendObject(candidateObject, config),
     [candidateObject, config]
+  );
+  const humanDiagnostics = useMemo(
+    () => buildHumanValidationDiagnostics(validation.issues, config, strings),
+    [validation.issues, config, strings]
   );
   const issueCounts = useMemo(
     () => countIssuesByStep(validation.issues),
@@ -197,7 +349,8 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
     [candidateObject]
   );
 
-  const defaultName = (names[config.default_locale] ?? "").trim() || trendId.trim();
+  const defaultName =
+    (names[config.default_locale] ?? "").trim() || trendId.trim();
   const issueHref = useMemo(
     () =>
       config.repo_url
@@ -217,33 +370,40 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
   };
 
   const addCreator = () => {
-    const existing = new Set(creators.map((c) => c.id));
-    let n = creators.length + 1;
-    while (existing.has(`p${n}`)) n += 1;
+    const newId = nextSequentialId(
+      "p",
+      creators.map((c) => c.id)
+    );
     setCreators((prev) => [
       ...prev,
-      { id: `p${n}`, display: "", ref: "", identity_source: "" },
+      { id: newId, display: "", ref: "", identity_source: "" },
     ]);
   };
 
   const addStep = () => {
-    const existing = new Set(contents.map((c) => c.id));
-    let n = contents.length + 1;
-    while (existing.has(`c${n}`)) n += 1;
+    const newId = nextSequentialId(
+      "c",
+      contents.map((c) => c.id)
+    );
+    const num = Number.parseInt(newId.slice(1), 10) || contents.length + 1;
     setContents((prev) => [
       ...prev,
-      createEmptyStep(n, creators[0]?.id ?? "p1", config),
+      {
+        ...createEmptyStep(num, creators[0]?.id ?? "p1", config),
+        id: newId,
+      },
     ]);
   };
 
   const addClaim = () => {
-    const existing = new Set(claims.map((c) => c.id));
-    let n = claims.length + 1;
-    while (existing.has(`k${n}`)) n += 1;
+    const newId = nextSequentialId(
+      "k",
+      claims.map((c) => c.id)
+    );
     setClaims((prev) => [
       ...prev,
       {
-        id: `k${n}`,
+        id: newId,
         by: creators[0]?.id ?? "p1",
         text: {},
         certainty: config.taxonomy.certainty_levels[1]?.id ?? "probable",
@@ -259,21 +419,127 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
     );
   };
 
+  const handleSubmit = async () => {
+    if (!validation.valid || submitting) return;
+    setSubmitting(true);
+    setSubmitError(null);
+
+    const allUrls = contents.flatMap((step) => [
+      step.url,
+      ...step.sources.map((s) => s.url),
+    ]);
+    const urlChecks = urlChecker.collectDoneResults(allUrls);
+
+    try {
+      const res = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          mode,
+          targetTrendId: isExistingTrend ? targetTrendId : undefined,
+          candidate: candidateObject,
+          contributorNote: contributorNote.trim() || undefined,
+          website: honeypot,
+          turnstileToken: turnstileToken || undefined,
+          urlChecks,
+        }),
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        trackingId?: string;
+      } & Partial<SubmissionCreateResult>;
+
+      if (!res.ok || !payload.trackingId) {
+        setSubmitError(payload.error || t(strings, "contribute.submit_error"));
+        return;
+      }
+
+      setSubmittedResult(payload as SubmissionCreateResult);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      setSubmitError(t(strings, "contribute.submit_error"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResetAfterSubmit = () => {
+    setSubmittedResult(null);
+    setContributorNote("");
+    setSubmitError(null);
+    setTurnstileToken("");
+    if (onNavigate) {
+      onNavigate({ view: "contribute", lang, mode: "new" });
+    }
+  };
+
+  if (submittedResult) {
+    return (
+      <SubmissionConfirmation
+        lang={lang}
+        strings={strings}
+        result={submittedResult}
+        onReset={handleResetAfterSubmit}
+        onNavigate={(next) => onNavigate?.(next)}
+      />
+    );
+  }
+
   const stepIds = contents.map((c) => c.id).filter(Boolean);
+  const headingTitle =
+    mode === "earlier_trace"
+      ? t(strings, "contribute.title_earlier_trace")
+      : mode === "correction"
+        ? t(strings, "contribute.title_correction")
+        : t(strings, "contribute.title");
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
       <div className="max-w-3xl">
         <p className="font-mono-tabular text-xs font-medium text-lapis-ink">
-          t₀ · V{config.schema_version}
+          t₀ ·{" "}
+          {mode === "earlier_trace"
+            ? t(strings, "contribute.mode_kicker_earlier")
+            : mode === "correction"
+              ? t(strings, "contribute.mode_kicker_correction")
+              : t(strings, "contribute.mode_kicker_new")}
         </p>
         <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink">
-          {t(strings, "contribute.title")}
+          {headingTitle}
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
-          {t(strings, "contribute.subtitle")}
+          {t(strings, "contribute.human_subtitle")}
         </p>
+
+        {isExistingTrend && targetTrendId && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-hairline bg-surface px-4 py-3 text-xs">
+            <span className="text-ink">
+              {t(strings, "contribute.prefill_banner")}{" "}
+              <strong className="font-semibold">
+                {trendTitleById.get(targetTrendId) ?? targetTrendId}
+              </strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate?.({ view: "trend", lang, trendId: targetTrendId })}
+              className="cursor-pointer font-medium text-lapis-ink underline underline-offset-4 hover:text-ink"
+            >
+              {t(strings, "contribute.back_to_dossier")}
+            </button>
+          </div>
+        )}
       </div>
+
+      {hydrateLoading && (
+        <p className="mt-6 text-sm text-ink-muted">{t(strings, "app.loading")}</p>
+      )}
+
+      {hydrateError && (
+        <p className="mt-6 border border-ochre-ink/40 bg-surface p-4 text-sm text-ochre-ink">
+          {hydrateError}
+        </p>
+      )}
 
       <div className="mt-8">
         <StepIndicator
@@ -296,6 +562,8 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
               config={config}
               strings={strings}
               archiveMotifs={archiveMotifs}
+              showTechnical={showTechnical}
+              isExistingTrend={isExistingTrend}
               trendId={trendId}
               kind={kind}
               names={names}
@@ -303,7 +571,10 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
               motifsRaw={motifsRaw}
               summaries={summaries}
               creators={creators}
-              onChangeTrendId={setTrendId}
+              onChangeTrendId={(next) => {
+                setManualTrendIdOverride(true);
+                setTrendId(next);
+              }}
               onChangeKind={setKind}
               onChangeNames={setNames}
               onChangeAliases={setAliasesRaw}
@@ -331,17 +602,23 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
               strings={strings}
               creators={creators}
               contents={contents}
+              showTechnical={showTechnical}
+              focusedStepIndex={focusedStepIndex}
+              getUrlEntry={urlChecker.getEntry}
+              onScheduleUrlCheck={handleScheduleUrlCheck}
+              onBlurUrlCheck={(url) => void urlChecker.checkNow(url)}
               onAddStep={addStep}
               onUpdateStep={(idx, patch) =>
                 setContents((prev) =>
                   prev.map((item, i) => (i === idx ? { ...item, ...patch } : item))
                 )
               }
-              onRemoveStep={(idx) =>
+              onRemoveStep={(idx) => {
+                setFocusedStepIndex(null);
                 setContents((prev) =>
                   prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev
-                )
-              }
+                );
+              }}
             />
           )}
 
@@ -354,6 +631,11 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
               creators={creators}
               claims={claims}
               stepIds={stepIds}
+              stepLabels={stepLabels}
+              showTechnical={showTechnical}
+              getUrlEntry={urlChecker.getEntry}
+              onScheduleUrlCheck={handleScheduleUrlCheck}
+              onBlurUrlCheck={(url) => void urlChecker.checkNow(url)}
               onAddClaim={addClaim}
               onUpdateClaim={(idx, patch) =>
                 setClaims((prev) =>
@@ -400,7 +682,28 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
           yamlOutput={yamlOutput}
           copied={copied}
           issueHref={issueHref}
+          showTechnical={showTechnical}
+          onToggleTechnical={() => setShowTechnical((v) => !v)}
           onCopy={() => void handleCopy()}
+          submissionSlot={
+            <SubmissionPanel
+              mode={mode}
+              strings={strings}
+              diagnostics={humanDiagnostics}
+              isValid={validation.valid}
+              contributorNote={contributorNote}
+              honeypot={honeypot}
+              turnstileSiteKey={features.turnstileSiteKey}
+              turnstileToken={turnstileToken}
+              submitting={submitting}
+              submitError={submitError}
+              onChangeContributorNote={setContributorNote}
+              onChangeHoneypot={setHoneypot}
+              onChangeTurnstileToken={setTurnstileToken}
+              onSelectStep={setActiveStep}
+              onSubmit={() => void handleSubmit()}
+            />
+          }
           topSlot={
             <CrossCheckPanel
               lang={lang}

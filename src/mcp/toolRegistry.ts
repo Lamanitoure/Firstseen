@@ -8,6 +8,7 @@ import {
 } from "../core/answers";
 import { pickLocalizedText } from "../core/iso";
 import { runServerCrossCheck } from "../submissions/crossCheck";
+import { ArchiveProposalCommandSchema } from "../submissions/proposal";
 import { SubmissionServiceError } from "../submissions/service";
 import { SignalServiceError } from "../submissions/signalService";
 import { probeUrlReachability } from "../submissions/urlProber";
@@ -376,19 +377,15 @@ export function registerFirstSeenTools(
     "propose_record",
     {
       description:
-        "Propose a structured Trend dossier (in any supported locale) into the moderation queue for human approval. Never writes directly to published archive YAML.",
+        "Propose one atomic archive change set (in any supported locale) into the moderation queue for human approval. Never writes directly to published archive YAML or accepts a full-record snapshot.",
       inputSchema: {
         mode: z
           .enum(["new", "correction", "earlier_trace"])
           .default("new")
           .describe("Contribution mode"),
-        targetTrendId: z
-          .string()
-          .optional()
-          .describe("Existing trend ID when mode is correction or earlier_trace"),
-        candidate: z
-          .record(z.string(), z.unknown())
-          .describe("Full Trend JSON object matching First Seen schema"),
+        proposal: ArchiveProposalCommandSchema.describe(
+          "Atomic operations to apply to one trend; never a full record snapshot."
+        ),
         contributorNote: z
           .string()
           .optional()
@@ -405,8 +402,7 @@ export function registerFirstSeenTools(
     },
     async ({
       mode,
-      targetTrendId,
-      candidate,
+      proposal,
       contributorNote,
       sourceSignalId,
       agentName,
@@ -414,8 +410,7 @@ export function registerFirstSeenTools(
       try {
         const result = await ctx.submissionService.createSubmission({
           mode,
-          targetTrendId,
-          candidate,
+          proposal,
           contributorNote,
           sourceSignalId,
           origin: "agent",

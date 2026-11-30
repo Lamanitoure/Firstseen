@@ -56,21 +56,35 @@ export const ArchiveOperationSchema = z.discriminatedUnion("type", [
 
 export type ArchiveOperation = z.infer<typeof ArchiveOperationSchema>;
 
+function validateProposalComposition(
+  proposal: { operations: ArchiveOperation[] },
+  context: z.RefinementCtx
+): void {
+  const creation = proposal.operations.filter((operation) => operation.type === "create_trend");
+  if (creation.length > 0 && (creation.length !== 1 || proposal.operations.length !== 1)) {
+    context.addIssue({
+      code: "custom",
+      message: "A create_trend proposal cannot be mixed with other operations.",
+    });
+  }
+}
+
+export const ArchiveProposalCommandSchema = z
+  .object({
+    targetTrendId: z.string().min(1),
+    operations: z.array(ArchiveOperationSchema).min(1),
+  })
+  .superRefine(validateProposalComposition);
+
+export type ArchiveProposalCommand = z.infer<typeof ArchiveProposalCommandSchema>;
+
 export const ArchiveProposalSchema = z
   .object({
     targetTrendId: z.string().min(1),
     baseTrendRevision: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
     operations: z.array(ArchiveOperationSchema).min(1),
   })
-  .superRefine((proposal, context) => {
-    const creation = proposal.operations.filter((operation) => operation.type === "create_trend");
-    if (creation.length > 0 && (creation.length !== 1 || proposal.operations.length !== 1)) {
-      context.addIssue({
-        code: "custom",
-        message: "A create_trend proposal cannot be mixed with other operations.",
-      });
-    }
-  });
+  .superRefine(validateProposalComposition);
 
 export type ArchiveProposal = z.infer<typeof ArchiveProposalSchema>;
 

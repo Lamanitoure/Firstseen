@@ -11,7 +11,10 @@ import { LocalSubmissionStore } from "../src/submissions/localStore";
 import { ModerationAuthManager } from "../src/submissions/moderationAuth";
 import { createSlidingWindowLimiter } from "../src/submissions/rateLimit";
 import { SubmissionService, SubmissionServiceError } from "../src/submissions/service";
-import { ArchiveProposalSchema } from "../src/submissions/proposal";
+import {
+  ArchiveProposalSchema,
+  compileTrendProposal,
+} from "../src/submissions/proposal";
 import { verifyHumanSubmission } from "../src/submissions/turnstile";
 import {
   isBlockedIpAddress,
@@ -64,6 +67,13 @@ function makeSampleTrend(overrides?: Partial<Trend>): Trend {
     ],
     claims: [],
     ...overrides,
+  };
+}
+
+function proposalFor(existing: Trend | null, candidate: Trend) {
+  return {
+    targetTrendId: candidate.id,
+    operations: compileTrendProposal(existing, candidate),
   };
 }
 
@@ -260,7 +270,11 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
 
     // Rejects invalid schema
     await assert.rejects(
-      () => service.createSubmission({ mode: "new", candidate: { id: "bad" } }),
+      () =>
+        service.createSubmission({
+          mode: "new",
+          proposal: { targetTrendId: "bad", operations: [] },
+        }),
       (err: unknown) => err instanceof SubmissionServiceError && err.statusCode === 400
     );
 
@@ -276,7 +290,11 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
       ],
     });
     await assert.rejects(
-      () => service.createSubmission({ mode: "new", candidate: duplicateUrlCandidate }),
+      () =>
+        service.createSubmission({
+          mode: "new",
+          proposal: proposalFor(null, duplicateUrlCandidate),
+        }),
       (err: unknown) => err instanceof SubmissionServiceError && err.statusCode === 409
     );
 
@@ -293,7 +311,7 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
     });
     const created = await service.createSubmission({
       mode: "new",
-      candidate: newCandidate,
+      proposal: proposalFor(null, newCandidate),
     });
     assert.match(created.trackingId, /^FS-\d{4}-[0-9A-F]{4}$/);
     assert.equal(created.provider, "local");
@@ -336,8 +354,7 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
 
     const earlierSubmission = await service.createSubmission({
       mode: "earlier_trace",
-      targetTrendId: existingTrend.id,
-      candidate: earlierCandidate,
+      proposal: proposalFor(existingTrend, earlierCandidate),
       contributorNote: "Found earlier upload",
     });
     const rejected = await service.rejectSubmission(
@@ -424,13 +441,11 @@ test("SubmissionService composes independent atomic corrections on the latest ar
 
     const first = await service.createSubmission({
       mode: "earlier_trace",
-      targetTrendId: original.id,
-      candidate: firstRevision,
+      proposal: proposalFor(original, firstRevision),
     });
     const second = await service.createSubmission({
       mode: "earlier_trace",
-      targetTrendId: original.id,
-      candidate: staleRevision,
+      proposal: proposalFor(original, staleRevision),
     });
 
     await service.approveSubmission(first.trackingId);
@@ -481,13 +496,11 @@ test("SubmissionService rejects an atomic operation when its target record chang
 
     const first = await service.createSubmission({
       mode: "correction",
-      targetTrendId: original.id,
-      candidate: firstEdit,
+      proposal: proposalFor(original, firstEdit),
     });
     const second = await service.createSubmission({
       mode: "correction",
-      targetTrendId: original.id,
-      candidate: conflictingEdit,
+      proposal: proposalFor(original, conflictingEdit),
     });
 
     await service.approveSubmission(first.trackingId);

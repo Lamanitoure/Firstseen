@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { pickLocalizedText } from "../../../core/iso";
 import { validateDraftSubmission } from "../../../core/validator";
+import { TrendSchema, type Trend } from "../../../schema/trend.schema";
+import { compileTrendProposal } from "../../../submissions/proposal";
 import type {
   ContributionMode,
   PublicServerFeatures,
@@ -116,6 +118,7 @@ export function useContributeDossier({
   const [focusedStepIndex, setFocusedStepIndex] = useState<number | null>(null);
   const [hydrateLoading, setHydrateLoading] = useState(false);
   const [hydrateError, setHydrateError] = useState<string | null>(null);
+  const [baseTrend, setBaseTrend] = useState<Trend | null>(null);
 
   const [copied, setCopied] = useState(false);
   const [contributorNote, setContributorNote] = useState(
@@ -161,7 +164,10 @@ export function useContributeDossier({
   }, []);
 
   useEffect(() => {
-    if (!isExistingTrend && !signalPrefill) return;
+    if (!isExistingTrend && !signalPrefill) {
+      setBaseTrend(null);
+      return;
+    }
     let cancelled = false;
 
     const applyHydrated = (
@@ -193,6 +199,7 @@ export function useContributeDossier({
         existingTrendIds
       );
       applyHydrated(dossier.draft, dossier.contributorNote);
+      setBaseTrend(null);
       if (signalPrefill.evidenceUrl) {
         scheduleCheck(signalPrefill.evidenceUrl);
       }
@@ -210,6 +217,8 @@ export function useContributeDossier({
       })
       .then((payload) => {
         if (cancelled) return;
+        const parsedBaseTrend = TrendSchema.safeParse(payload);
+        setBaseTrend(parsedBaseTrend.success ? parsedBaseTrend.data : null);
         if (signalPrefill) {
           const dossier = hydrateDraftFromSignal(
             signalPrefill,
@@ -488,7 +497,7 @@ export function useContributeDossier({
   };
 
   const handleSubmit = async () => {
-    if (!validation.valid || submitting) return;
+    if (!validation.valid || !validation.trend || submitting) return;
     setSubmitting(true);
     setSubmitError(null);
 
@@ -504,8 +513,10 @@ export function useContributeDossier({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           mode,
-          targetTrendId: isExistingTrend ? effectiveTargetTrendId : undefined,
-          candidate: candidateObject,
+          proposal: {
+            targetTrendId: validation.trend.id,
+            operations: compileTrendProposal(baseTrend, validation.trend),
+          },
           contributorNote: contributorNote.trim() || undefined,
           sourceSignalId: activeSignalId,
           origin: "human",

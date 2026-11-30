@@ -12,6 +12,7 @@ import type { Trend } from "../schema/trend.schema";
 import { buildSubmissionDiffSummary } from "./diffSummary";
 import {
   applyTrendProposal,
+  ArchiveProposalCommandSchema,
   ArchiveProposalSchema,
   compileTrendProposal,
   ProposalConflictError,
@@ -85,50 +86,36 @@ export class SubmissionService {
 
   async createSubmission(input: {
     mode: ContributionMode;
-    targetTrendId?: string;
-    candidate: unknown;
+    proposal: unknown;
     contributorNote?: string;
     urlChecks?: UrlCheckResult[];
     origin?: SubmissionOrigin;
     agentName?: string;
     sourceSignalId?: string;
   }): Promise<SubmissionCreateResult> {
-    const validated = validateDraftSubmission(input.candidate, this.config);
-    if (!validated.valid || !validated.trend) {
+    const command = ArchiveProposalCommandSchema.safeParse(input.proposal);
+    if (!command.success) {
       throw new SubmissionServiceError(
-        "Submitted record failed schema validation.",
-        400,
-        validated.issues
+        "Submitted proposal has an invalid operation contract.",
+        400
       );
     }
-
-    const candidate = validated.trend;
     const currentTrends = this.runtime.getTrends();
-    const existingForId = currentTrends.find((t) => t.id === candidate.id) ?? null;
+    const existingForId =
+      currentTrends.find((trend) => trend.id === command.data.targetTrendId) ?? null;
 
     if (input.mode === "new" && existingForId) {
       throw new SubmissionServiceError(
-        `Trend ID "${candidate.id}" already exists in the archive.`,
+        `Trend ID "${command.data.targetTrendId}" already exists in the archive.`,
         409,
         [
           {
             code: "V04",
             path: "id",
-            message: `Duplicate trend id "${candidate.id}"`,
-            params: { id: candidate.id, entity: "trend" },
+            message: `Duplicate trend id "${command.data.targetTrendId}"`,
+            params: { id: command.data.targetTrendId, entity: "trend" },
           },
         ]
-      );
-    }
-
-    if (
-      (input.mode === "correction" || input.mode === "earlier_trace") &&
-      input.targetTrendId &&
-      input.targetTrendId !== candidate.id
-    ) {
-      throw new SubmissionServiceError(
-        `Target trend "${input.targetTrendId}" does not match record ID "${candidate.id}".`,
-        400
       );
     }
 
@@ -137,10 +124,35 @@ export class SubmissionService {
       !existingForId
     ) {
       throw new SubmissionServiceError(
-        `Target trend "${candidate.id}" was not found for update.`,
+        `Target trend "${command.data.targetTrendId}" was not found for update.`,
         404
       );
     }
+
+    let candidate: Trend;
+    try {
+      candidate = applyTrendProposal(existingForId, command.data.operations);
+    } catch (err) {
+      if (err instanceof ProposalConflictError) {
+        throw new SubmissionServiceError(err.message, 409);
+      }
+      throw err;
+    }
+    if (candidate.id !== command.data.targetTrendId) {
+      throw new SubmissionServiceError(
+        "The proposal target must match the trend created or modified by its operations.",
+        400
+      );
+    }
+    const validated = validateDraftSubmission(candidate, this.config);
+    if (!validated.valid || !validated.trend) {
+      throw new SubmissionServiceError(
+        "Proposed operations produce a record that fails schema validation.",
+        400,
+        validated.issues
+      );
+    }
+    candidate = validated.trend;
 
     // Cross-trend canonical URL check (V18)
     const crossIssues: ValidationIssue[] = [];
@@ -204,14 +216,10 @@ export class SubmissionService {
       urlChecks = await Promise.all(uniqueUrls.map((u) => this.probeFn(u)));
     }
 
-    const operations = compileTrendProposal(existingForId, candidate);
-    if (operations.length === 0) {
-      throw new SubmissionServiceError("The proposal does not contain any changes.", 400);
-    }
     const atomicProposal = ArchiveProposalSchema.safeParse({
       targetTrendId: candidate.id,
       baseTrendRevision: existingForId ? calculateTrendRevision(existingForId) : null,
-      operations,
+      operations: command.data.operations,
     });
     if (!atomicProposal.success) {
       throw new SubmissionServiceError("The proposed operations are invalid.", 400);

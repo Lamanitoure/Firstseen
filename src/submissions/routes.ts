@@ -112,11 +112,7 @@ export function createSubmissionsRouter(options: {
       const origin = parseSubmissionOrigin(req.body?.origin);
       const result = await options.service.createSubmission({
         mode,
-        targetTrendId:
-          typeof req.body?.targetTrendId === "string"
-            ? req.body.targetTrendId
-            : undefined,
-        candidate: req.body?.candidate,
+        proposal: req.body?.proposal,
         contributorNote:
           typeof req.body?.contributorNote === "string"
             ? req.body.contributorNote

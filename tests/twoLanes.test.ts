@@ -14,6 +14,7 @@ import {
   SubmissionService,
   SubmissionServiceError,
 } from "../src/submissions/service";
+import { compileTrendProposal } from "../src/submissions/proposal";
 import { SignalService, SignalServiceError } from "../src/submissions/signalService";
 import type { SignalRecord } from "../src/submissions/types";
 import {
@@ -352,11 +353,15 @@ test("single-language draft validates via validateDraftSubmission and end-to-end
     assert.equal(draftCheck.valid, true);
     assert.deepEqual(draftCheck.missingPivotLocales, ["en"]);
     assert.deepEqual(draftCheck.presentLocales, ["fr"]);
+    assert.ok(draftCheck.trend);
 
     // Submit French-only dossier referencing the signal
     const subRes = await submissionService.createSubmission({
       mode: "new",
-      candidate: frCandidateObj,
+      proposal: {
+        targetTrendId: draftCheck.trend.id,
+        operations: compileTrendProposal(null, draftCheck.trend),
+      },
       contributorNote: "Promu depuis le signal",
       sourceSignalId: sigRes.trackingId,
       origin: "human",

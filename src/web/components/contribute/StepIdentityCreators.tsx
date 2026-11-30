@@ -97,8 +97,8 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <section className="fs-surface space-y-5 p-6">
+    <div className="space-y-10">
+      <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
           <h2 className="font-display text-xl font-semibold text-ink">
             {t(strings, "contribute.section_trend")}
@@ -251,7 +251,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
         </div>
       </section>
 
-      <section className="fs-surface space-y-4 p-6">
+      <section className="space-y-4 border-t border-hairline pt-8">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
           <h2 className="font-display text-xl font-semibold text-ink">
             {t(strings, "contribute.section_creators")}
@@ -270,7 +270,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
           {creators.map((creator, idx) => (
             <div
               key={`creator-row-${idx}`}
-              className="fs-control space-y-3 bg-paper p-4"
+              className="space-y-3 border-s-2 border-hairline bg-paper px-4 py-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-lapis-ink">

@@ -79,7 +79,7 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
   };
 
   return (
-    <section className="space-y-4 border border-hairline bg-surface p-6">
+    <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
         <h2 className="font-display text-xl font-semibold text-ink">
           {showTechnical
@@ -109,7 +109,7 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-8">
         {contents.map((step, sIdx) => {
           const candidateParents = stepIds.filter((id) => id !== step.id);
           const isFocusedNewTrace = focusedStepIndex === sIdx;
@@ -125,7 +125,7 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
           return (
             <div
               key={`step-card-${step.id}-${sIdx}`}
-              className={`space-y-4 border bg-paper p-4 ${
+              className={`space-y-4 border-s-2 bg-paper px-4 py-3 ${
                 isFocusedNewTrace ? "border-lapis" : "border-hairline"
               }`}
             >

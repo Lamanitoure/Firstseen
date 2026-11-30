@@ -55,7 +55,7 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
   };
 
   return (
-    <section className="space-y-4 border border-hairline bg-surface p-6">
+    <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
         <h2 className="font-display text-xl font-semibold text-ink">
           {t(strings, "contribute.section_claims")}
@@ -84,11 +84,11 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
       </div>
 
       {claims.length === 0 ? (
-        <p className="border border-hairline bg-paper p-5 text-sm text-ink-muted">
+        <p className="border-s-2 border-hairline bg-paper px-4 py-3 text-sm text-ink-muted">
           {t(strings, "contribute.claims_empty")}
         </p>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-8">
           {claims.map((claim, cIdx) => {
             const visibleLocales = showAllLocales
               ? orderedLocales
@@ -102,7 +102,7 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
             return (
               <div
                 key={`claim-card-${cIdx}`}
-                className="space-y-3 border border-hairline bg-paper p-4"
+                className="space-y-3 border-s-2 border-hairline bg-paper px-4 py-3"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-ochre-ink">

@@ -152,11 +152,7 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
 
       {mode === "hubs" && (
         <div className="p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-stage-muted">
-              {t(strings, "global_graph.hubs_desc")}
-            </p>
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <div className="flex flex-wrap justify-end gap-1.5 text-xs">
               {(["all", "creator", "motif", "platform", "country"] as const).map(
                 (kind) => (
                   <button
@@ -176,7 +172,6 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
                   </button>
                 )
               )}
-            </div>
           </div>
 
           {hubsLoading ? (
@@ -228,11 +223,7 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
 
       {mode === "path" && (
         <div className="p-4 sm:p-5">
-          <p className="text-xs text-stage-muted">
-            {t(strings, "global_graph.path_desc")}
-          </p>
-
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-12">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
             <label className="min-w-0 sm:col-span-5">
               <span className="mb-1 block font-mono-tabular text-[11px] text-stage-muted">
                 {t(strings, "global_graph.path_from")}

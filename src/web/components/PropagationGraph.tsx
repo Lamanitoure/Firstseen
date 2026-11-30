@@ -31,10 +31,7 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
 
   return (
     <div className="border border-stage-border bg-stage p-5 text-stage-ink">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-stage-muted">
-        <span className="font-semibold text-stage-ink">
-          t₀ · {t(strings, "story.graph_title")}
-        </span>
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-2 text-xs text-stage-muted">
         <span className="font-mono-tabular">
           {trend.journey.length} {t(strings, "home.steps_count")}
         </span>

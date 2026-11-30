@@ -38,9 +38,6 @@ export const GlobalCypherConsole: React.FC<GlobalCypherConsoleProps> = ({
           <h2 className="font-display text-xl font-semibold text-stage-ink">
             {t(strings, "global_graph.cypher_title")}
           </h2>
-          <p className="mt-0.5 text-xs text-stage-muted">
-            {t(strings, "graph.inspector_desc")}
-          </p>
         </div>
         {open ? (
           <ChevronDown className="h-4 w-4 shrink-0 text-stage-muted" aria-hidden="true" />

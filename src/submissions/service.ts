@@ -14,7 +14,6 @@ import {
   applyTrendProposal,
   ArchiveProposalCommandSchema,
   ArchiveProposalSchema,
-  compileTrendProposal,
   ProposalConflictError,
 } from "./proposal";
 import type { RemoteSubmissionGateway, SubmissionRepository } from "./repositories";
@@ -350,7 +349,7 @@ export class SubmissionService {
   async approveSubmission(
     id: string,
     reviewNote?: string,
-    editedCandidate?: unknown
+    editedProposal?: unknown
   ): Promise<StoredSubmission> {
     if (id.startsWith("gh-") && this.github) {
       const prNumber = Number.parseInt(id.slice(3), 10);
@@ -388,21 +387,21 @@ export class SubmissionService {
       );
     }
     let operations = item.proposal.operations;
-    if (editedCandidate !== undefined) {
-      const validated = validateTrendObject(editedCandidate, this.config, undefined, {
-        requirePivotLocale: true,
-      });
-      if (!validated.valid || !validated.trend) {
+    if (editedProposal !== undefined) {
+      if (item.provider === "github") {
         throw new SubmissionServiceError(
-          `Submission must provide required "${this.config.default_locale}" fields and pass canonical validation before publication.`,
-          400,
-          validated.issues
+          "A GitHub-backed proposal cannot be modified locally. Update its pull request and resubmit for review.",
+          409
         );
       }
-      if (!currentTrend || validated.trend.id !== item.targetTrendId) {
-        throw new SubmissionServiceError("The reviewed record no longer has a valid target.", 409);
+      const command = ArchiveProposalCommandSchema.safeParse(editedProposal);
+      if (!command.success || command.data.targetTrendId !== item.targetTrendId) {
+        throw new SubmissionServiceError(
+          "The moderation change set has an invalid target or operation contract.",
+          400
+        );
       }
-      operations = compileTrendProposal(currentTrend, validated.trend);
+      operations = command.data.operations;
     }
     let publishTrend: Trend;
     try {
@@ -429,7 +428,7 @@ export class SubmissionService {
     publishTrend = publishValidation.trend;
     const publishYaml = dumpYaml(publishTrend, { lineWidth: 100, noRefs: true });
 
-    if (editedCandidate !== undefined) {
+    if (editedProposal !== undefined) {
       const refreshedSummary = buildSubmissionDiffSummary({
         mode: item.mode,
         candidate: publishTrend,

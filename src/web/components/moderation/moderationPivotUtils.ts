@@ -1,6 +1,11 @@
 import type { Trend } from "../../../schema/trend.schema";
 import type { SignalRecord, SignalStatus } from "../../../submissions/types";
 import type { ModerationSubmission, SubmissionStatus } from "../../../submissions/types";
+import {
+  compileTrendProposal,
+  type ArchiveProposal,
+  type ArchiveProposalCommand,
+} from "../../../submissions/proposal";
 
 export interface PivotFieldEdits {
   trendName: string;
@@ -118,6 +123,37 @@ export function hasCompletePivotEdits(
     spec.missingContentIds.length === 0 &&
     spec.missingClaimIds.length === 0
   );
+}
+
+/**
+ * Keeps moderation edits auditable: replace a creation payload, or append
+ * narrowly-scoped translation operations after the submitted command set.
+ */
+export function buildPivotApprovalProposal(
+  proposal: ArchiveProposal,
+  preview: Trend,
+  edits: PivotFieldEdits,
+  defaultLocale: string
+): ArchiveProposalCommand {
+  const translated = applyPivotTranslations(preview, edits, defaultLocale);
+  const createOperation = proposal.operations.find(
+    (operation) => operation.type === "create_trend"
+  );
+
+  if (createOperation) {
+    return {
+      targetTrendId: proposal.targetTrendId,
+      operations: [{ type: "create_trend", trend: translated }],
+    };
+  }
+
+  return {
+    targetTrendId: proposal.targetTrendId,
+    operations: [
+      ...proposal.operations,
+      ...compileTrendProposal(preview, translated),
+    ],
+  };
 }
 
 export type ModerationQueueTypeFilter = "all" | "signals" | "submissions";

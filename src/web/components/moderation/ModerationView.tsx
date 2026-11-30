@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { LogOut, RefreshCw } from "lucide-react";
-import type { Trend } from "../../../schema/trend.schema";
+import type { ArchiveProposalCommand } from "../../../submissions/proposal";
 import type {
   ModerationAuthStatus,
   ModerationSubmission,
@@ -121,7 +121,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
     id: string,
     action: "approve" | "reject",
     reviewNote?: string,
-    editedCandidate?: Trend
+    proposal?: ArchiveProposalCommand
   ) => {
     if (!activeToken || busyId) return;
     setBusyId(id);
@@ -137,7 +137,7 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
           },
           body: JSON.stringify({
             reviewNote: reviewNote?.trim() || undefined,
-            ...(editedCandidate ? { candidate: editedCandidate } : {}),
+            ...(proposal ? { proposal } : {}),
           }),
         }
       );
@@ -398,12 +398,12 @@ export const ModerationView: React.FC<ModerationViewProps> = ({
                 item={entry.item}
                 strings={strings}
                 busy={busyId === entry.item.id}
-                onApprove={(id, note, editedCandidate) =>
+                onApprove={(id, note, proposal) =>
                   void handleSubmissionAction(
                     id,
                     "approve",
                     note,
-                    editedCandidate
+                    proposal
                   )
                 }
                 onReject={(id, note) =>

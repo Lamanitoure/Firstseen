@@ -9,12 +9,12 @@ import {
   User,
   X,
 } from "lucide-react";
-import type { Trend } from "../../../schema/trend.schema";
+import type { ArchiveProposalCommand } from "../../../submissions/proposal";
 import type { ModerationSubmission } from "../../../submissions/types";
 import { t } from "../../i18n";
 import { ModerationPivotEditor } from "./ModerationPivotEditor";
 import {
-  applyPivotTranslations,
+  buildPivotApprovalProposal,
   createInitialPivotEdits,
   hasCompletePivotEdits,
   type PivotFieldEdits,
@@ -24,7 +24,7 @@ interface ModerationCardProps {
   item: ModerationSubmission;
   strings: Record<string, string>;
   busy: boolean;
-  onApprove: (id: string, note?: string, editedCandidate?: Trend) => void;
+  onApprove: (id: string, note?: string, proposal?: ArchiveProposalCommand) => void;
   onReject: (id: string, note?: string) => void;
 }
 
@@ -51,7 +51,7 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
   );
 
   const canApprovePivot = useMemo(() => {
-    if (!item.preview) return false;
+    if (!item.preview || !item.proposal) return false;
     if (!needsPivotTranslation) return true;
     return hasCompletePivotEdits(
       item.preview,
@@ -88,10 +88,16 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
       setPivotEditorOpen(true);
       return;
     }
-    const editedCandidate = needsPivotTranslation && item.preview
-      ? applyPivotTranslations(item.preview, pivotEdits, DEFAULT_PIVOT_LOCALE)
-      : undefined;
-    onApprove(item.id, reviewNote, editedCandidate);
+    const proposal =
+      needsPivotTranslation && item.preview && item.proposal
+        ? buildPivotApprovalProposal(
+            item.proposal,
+            item.preview,
+            pivotEdits,
+            DEFAULT_PIVOT_LOCALE
+          )
+        : undefined;
+    onApprove(item.id, reviewNote, proposal);
   };
 
   return (

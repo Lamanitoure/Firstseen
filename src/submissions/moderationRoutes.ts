@@ -81,14 +81,14 @@ export function createModerationRoutes(options: {
         const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
         const note =
           typeof req.body?.reviewNote === "string" ? req.body.reviewNote : undefined;
-        const editedCandidate =
-          req.body && typeof req.body === "object" && "candidate" in req.body
-            ? req.body.candidate
+        const editedProposal =
+          req.body && typeof req.body === "object" && "proposal" in req.body
+            ? req.body.proposal
             : undefined;
         const updated = await options.service.approveSubmission(
           id,
           note,
-          editedCandidate
+          editedProposal
         );
         res.json({ item: updated });
       } catch (err) {

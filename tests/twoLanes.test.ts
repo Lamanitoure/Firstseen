@@ -30,7 +30,7 @@ import {
   validateSignalDraft,
 } from "../src/web/components/contribute/signalDraft";
 import {
-  applyPivotTranslations,
+  buildPivotApprovalProposal,
   buildUnifiedModerationQueue,
   createInitialPivotEdits,
   hasCompletePivotEdits,
@@ -400,16 +400,20 @@ test("single-language draft validates via validateDraftSubmission and end-to-end
     edits.contentTitles["c1"] = "Inaugural clip";
     assert.equal(hasCompletePivotEdits(pendingSub.preview, edits, "en"), true);
 
-    const translatedCandidate = applyPivotTranslations(
+    assert.ok(pendingSub.proposal);
+    const approvalProposal = buildPivotApprovalProposal(
+      pendingSub.proposal,
       pendingSub.preview,
       edits,
       "en"
     );
+    assert.equal(approvalProposal.operations.length, 1);
+    assert.equal(approvalProposal.operations[0].type, "create_trend");
 
     const approved = await submissionService.approveSubmission(
       subRes.trackingId,
       "Approved after English pivot",
-      translatedCandidate
+      approvalProposal
     );
     assert.equal(approved.status, "approved");
     assert.deepEqual(approved.missingPivotLocales, []);

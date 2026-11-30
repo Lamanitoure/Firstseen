@@ -1,4 +1,4 @@
-import type { ContributionMode } from "../../submissions/types";
+import type { ContributeLane, ContributionMode } from "../../submissions/types";
 import type { RouteState } from "../types";
 
 export const LOCALE_STORAGE_KEY = "firstseen.locale";
@@ -73,9 +73,11 @@ export function resolveEffectiveLocale(options: {
 }
 
 function parseContributeQuery(search?: string): {
+  lane?: ContributeLane;
   mode?: ContributionMode;
   trendId?: string;
   prefillUrl?: string;
+  signalId?: string;
 } {
   const rawSearch =
     search !== undefined
@@ -85,6 +87,9 @@ function parseContributeQuery(search?: string): {
         : "";
   if (!rawSearch) return {};
   const params = new URLSearchParams(rawSearch);
+  const rawLane = params.get("lane");
+  const lane: ContributeLane | undefined =
+    rawLane === "express" || rawLane === "dossier" ? rawLane : undefined;
   const rawMode = params.get("mode");
   const mode: ContributionMode | undefined =
     rawMode === "correction" || rawMode === "earlier_trace" || rawMode === "new"
@@ -92,7 +97,8 @@ function parseContributeQuery(search?: string): {
       : undefined;
   const trendId = params.get("trend")?.trim() || undefined;
   const prefillUrl = params.get("url")?.trim() || undefined;
-  return { mode, trendId, prefillUrl };
+  const signalId = params.get("signal")?.trim() || undefined;
+  return { lane, mode, trendId, prefillUrl, signalId };
 }
 
 export function parsePathname(
@@ -142,9 +148,11 @@ export function parsePathname(
       route: {
         view: "contribute",
         lang,
+        ...(query.lane ? { lane: query.lane } : {}),
         ...(query.mode ? { mode: query.mode } : {}),
         ...(query.trendId ? { trendId: query.trendId } : {}),
         ...(query.prefillUrl ? { prefillUrl: query.prefillUrl } : {}),
+        ...(query.signalId ? { signalId: query.signalId } : {}),
       },
       hasExplicitLocale,
     };
@@ -164,9 +172,11 @@ export function buildRoutePath(route: RouteState): string {
   }
   if (route.view === "contribute") {
     const params = new URLSearchParams();
+    if (route.lane) params.set("lane", route.lane);
     if (route.mode && route.mode !== "new") params.set("mode", route.mode);
     if (route.trendId) params.set("trend", route.trendId);
     if (route.prefillUrl) params.set("url", route.prefillUrl);
+    if (route.signalId) params.set("signal", route.signalId);
     const qs = params.toString();
     return qs ? `/${route.lang}/contribute/?${qs}` : `/${route.lang}/contribute/`;
   }

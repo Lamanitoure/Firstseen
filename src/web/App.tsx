@@ -27,6 +27,7 @@ export const App: React.FC = () => {
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [indexData, setIndexData] = useState<ArchiveIndexPayload | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [moderationToken, setModerationToken] = useState<string | null>(null);
 
   const [route, setRoute] = useState<RouteState>(
     () =>
@@ -187,7 +188,7 @@ export const App: React.FC = () => {
     route.view === "trend"
       ? `trend-${route.trendId}-${route.lang}`
       : route.view === "contribute"
-        ? `contribute-${route.mode ?? "new"}-${route.trendId ?? "none"}-${route.prefillUrl ?? ""}-${route.lang}`
+        ? `contribute-${route.lane ?? "auto"}-${route.mode ?? "new"}-${route.trendId ?? "none"}-${route.signalId ?? "none"}-${route.prefillUrl ?? ""}-${route.lang}`
         : `${route.view}-${route.lang}`;
 
   return (
@@ -242,17 +243,24 @@ export const App: React.FC = () => {
               config={config}
               indexData={indexData}
               strings={strings}
+              initialLane={route.lane}
               prefillUrl={route.prefillUrl}
               initialMode={route.mode}
               targetTrendId={route.trendId}
+              signalId={route.signalId}
+              signalPrefill={route.signalPrefill}
               onNavigate={navigate}
             />
           )}
 
           {route.view === "moderation" && (
             <ModerationView
+              lang={route.lang}
               strings={strings}
+              token={moderationToken}
+              onTokenChange={setModerationToken}
               onArchiveUpdated={refreshIndex}
+              onNavigate={navigate}
             />
           )}
         </div>

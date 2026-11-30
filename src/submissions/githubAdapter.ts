@@ -1,5 +1,6 @@
 import { ID_REGEX } from "../schema/trend.schema";
-import type { StoredSubmission, SubmissionDiffSummary } from "./types";
+import type { RemoteSignalGateway, RemoteSubmissionGateway } from "./repositories";
+import type { SignalRecord, StoredSubmission, SubmissionDiffSummary } from "./types";
 
 export interface GitHubRepoConfig {
   token: string;
@@ -81,7 +82,36 @@ function buildPrBodyMarkdown(
   return lines.join("\n");
 }
 
-export class GitHubSubmissionAdapter {
+function buildSignalIssueBodyMarkdown(signal: SignalRecord): string {
+  const lines: string[] = [
+    `### Express Signal: ${signal.trendTitle}`,
+    "",
+    `- **Tracking ID**: \`${signal.id}\``,
+    `- **Mode**: \`${signal.mode}\``,
+    `- **Origin**: \`${signal.origin}\`${signal.agentName ? ` (${signal.agentName})` : ""}`,
+    `- **Locale**: \`${signal.locale}\``,
+    `- **Evidence URL**: <${signal.evidenceUrl}>`,
+    `- **Platform**: \`${signal.platform}\``,
+  ];
+  if (signal.targetTrendId) {
+    lines.push(`- **Target trend**: \`${signal.targetTrendId}\``);
+  }
+  if (signal.publishedApprox) {
+    lines.push(`- **Approximate date**: \`${signal.publishedApprox}\``);
+  }
+  if (signal.country) {
+    lines.push(`- **Country**: \`${signal.country}\``);
+  }
+  if (signal.matchedTrendIds.length > 0) {
+    lines.push(`- **Archive matches**: ${signal.matchedTrendIds.map((id) => `\`${id}\``).join(", ")}`);
+  }
+  lines.push("", "#### Note", signal.note);
+  return lines.join("\n");
+}
+
+export class GitHubSubmissionAdapter
+  implements RemoteSubmissionGateway, RemoteSignalGateway
+{
   private readonly cfg: GitHubRepoConfig;
   private readonly fetchFn: typeof fetch;
 
@@ -282,6 +312,92 @@ export class GitHubSubmissionAdapter {
   async closePullRequest(prNumber: number): Promise<void> {
     await this.request(
       `/repos/${this.cfg.owner}/${this.cfg.repo}/pulls/${prNumber}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ state: "closed" }),
+      }
+    );
+  }
+
+  async createSignalIssue(signal: SignalRecord): Promise<{
+    issueNumber: number;
+    issueUrl: string;
+  }> {
+    const titlePrefix =
+      signal.mode === "earlier_trace" ? "[Signal · Earlier trace]" : "[Signal · New]";
+    const issue = await this.request<{ number: number; html_url: string }>(
+      `/repos/${this.cfg.owner}/${this.cfg.repo}/issues`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          title: `${titlePrefix} ${signal.trendTitle} (${signal.id})`,
+          body: buildSignalIssueBodyMarkdown(signal),
+          labels: ["signal"],
+        }),
+      }
+    );
+    return { issueNumber: issue.number, issueUrl: issue.html_url };
+  }
+
+  async listOpenSignalIssues(): Promise<SignalRecord[]> {
+    const issues = await this.request<
+      Array<{
+        number: number;
+        title: string;
+        html_url: string;
+        created_at: string;
+        body: string | null;
+        pull_request?: unknown;
+      }>
+    >(`/repos/${this.cfg.owner}/${this.cfg.repo}/issues?state=open&labels=signal&per_page=30`);
+
+    return issues
+      .filter((issue) => !issue.pull_request)
+      .map((issue) => {
+        const body = issue.body ?? "";
+        const urlMatch = body.match(/Evidence URL\*\*:\s*<([^>]+)>/);
+        const trackingMatch = issue.title.match(/\((SIG-[^)]+)\)$/);
+        return {
+          id: trackingMatch?.[1] ?? `GH-SIG-${issue.number}`,
+          mode: issue.title.includes("Earlier trace") ? "earlier_trace" : "new_trend",
+          trendTitle: issue.title
+            .replace(/^\[Signal[^\]]*\]\s*/, "")
+            .replace(/\s*\(SIG-[^)]+\)$/, ""),
+          evidenceUrl: urlMatch?.[1] ?? "https://example.com",
+          canonicalUrl: null,
+          platform: "web",
+          note: body.split("#### Note\n")[1]?.trim() ?? body.slice(0, 300),
+          locale: "en",
+          origin: body.includes("Origin**: `agent`") ? "agent" : "human",
+          urlCheck: {
+            url: urlMatch?.[1] ?? "",
+            ok: false,
+            statusCategory: "invalid",
+            statusCode: null,
+            checkedAt: issue.created_at,
+          },
+          matchedTrendIds: [],
+          status: "pending",
+          provider: "github",
+          issueNumber: issue.number,
+          issueUrl: issue.html_url,
+          createdAt: issue.created_at,
+        };
+      });
+  }
+
+  async closeSignalIssue(issueNumber: number, comment?: string): Promise<void> {
+    if (comment?.trim()) {
+      await this.request(
+        `/repos/${this.cfg.owner}/${this.cfg.repo}/issues/${issueNumber}/comments`,
+        {
+          method: "POST",
+          body: JSON.stringify({ body: comment.trim() }),
+        }
+      );
+    }
+    await this.request(
+      `/repos/${this.cfg.owner}/${this.cfg.repo}/issues/${issueNumber}`,
       {
         method: "PATCH",
         body: JSON.stringify({ state: "closed" }),

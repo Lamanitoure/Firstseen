@@ -1,7 +1,11 @@
 import type { AppConfig } from "../schema/config.schema";
 import type { ArchiveIndexPayload, ExportedTrendPayload } from "../core/export";
 import type { RuleManifestPayload } from "../graph/queries";
-import type { ContributionMode } from "../submissions/types";
+import type {
+  ContributeLane,
+  ContributionMode,
+  SignalRecord,
+} from "../submissions/types";
 
 export type {
   AppConfig,
@@ -17,8 +21,11 @@ export type RouteState =
   | {
       view: "contribute";
       lang: string;
+      lane?: ContributeLane;
       prefillUrl?: string;
       mode?: ContributionMode;
       trendId?: string;
+      signalId?: string;
+      signalPrefill?: SignalRecord;
     }
   | { view: "moderation"; lang: string };

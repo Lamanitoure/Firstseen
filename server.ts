@@ -18,14 +18,17 @@ import {
 import { loadRawTrendFiles, TRENDS_DIR } from "./src/core/loader";
 import { validateTrendsCollection } from "./src/core/validator";
 import { RelateBackend } from "./src/graph/queries";
+import { createMcpHttpRouter } from "./src/mcp/httpTransport";
 import {
   GitHubSubmissionAdapter,
   resolveGitHubConfig,
 } from "./src/submissions/githubAdapter";
+import { LocalSignalStore } from "./src/submissions/localSignalStore";
 import { LocalSubmissionStore } from "./src/submissions/localStore";
 import { ModerationAuthManager } from "./src/submissions/moderationAuth";
 import { createSubmissionsRouter } from "./src/submissions/routes";
 import { SubmissionService } from "./src/submissions/service";
+import { SignalService } from "./src/submissions/signalService";
 
 async function startServer(): Promise<void> {
   const isProd = process.env.NODE_ENV === "production";
@@ -97,6 +100,7 @@ async function startServer(): Promise<void> {
     storageDir,
     trendsDir: TRENDS_DIR,
   });
+  const signalStore = new LocalSignalStore({ storageDir });
   const ghConfig = resolveGitHubConfig({
     token: process.env.GITHUB_TOKEN,
     repoSlug: process.env.GITHUB_REPO,
@@ -104,14 +108,30 @@ async function startServer(): Promise<void> {
     baseBranch: process.env.GITHUB_BASE_BRANCH,
   });
   const githubAdapter = ghConfig ? new GitHubSubmissionAdapter(ghConfig) : null;
+  const archiveRuntime = {
+    getTrends: () => archiveState.trends,
+    reloadArchive,
+  };
+  const signalService = new SignalService({
+    config,
+    runtime: archiveRuntime,
+    repository: signalStore,
+    remote: githubAdapter,
+  });
   const submissionService = new SubmissionService({
     config,
-    runtime: {
-      getTrends: () => archiveState.trends,
-      reloadArchive,
-    },
-    localStore,
+    runtime: archiveRuntime,
+    repository: localStore,
     github: githubAdapter,
+    onSubmissionApproved: async (approved) => {
+      if (approved.sourceSignalId) {
+        await signalService.markPromoted(approved.sourceSignalId, {
+          submissionId: approved.id,
+          trendId: approved.targetTrendId,
+          reviewNote: approved.reviewNote,
+        });
+      }
+    },
   });
   const moderationAuth = new ModerationAuthManager({
     storageDir,
@@ -177,9 +197,27 @@ async function startServer(): Promise<void> {
     "/api",
     createSubmissionsRouter({
       service: submissionService,
+      signalService,
+      runtime: archiveRuntime,
+      config,
       auth: moderationAuth,
       turnstileSiteKey: process.env.TURNSTILE_SITE_KEY,
       turnstileSecretKey: process.env.TURNSTILE_SECRET_KEY,
+    })
+  );
+
+  app.use(
+    "/mcp",
+    createMcpHttpRouter({
+      config,
+      locales,
+      siteUrl,
+      getTrends: () => archiveState.trends,
+      getBackend: () => archiveState.backend,
+      resolveLang,
+      resolveInterpretation,
+      signalService,
+      submissionService,
     })
   );
 

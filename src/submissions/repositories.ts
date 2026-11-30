@@ -1,0 +1,54 @@
+import type {
+  SignalRecord,
+  SignalStatus,
+  StoredSubmission,
+  SubmissionDiffSummary,
+  SubmissionStatus,
+} from "./types";
+
+export interface SubmissionRepository {
+  list(): StoredSubmission[];
+  getById(id: string): StoredSubmission | null;
+  save(submission: StoredSubmission): StoredSubmission;
+  updateStatus(
+    id: string,
+    status: SubmissionStatus,
+    reviewNote?: string
+  ): StoredSubmission | null;
+  writeApprovedTrendYaml(trendId: string, yamlContent: string): string;
+}
+
+export interface SignalStatusUpdate {
+  status: SignalStatus;
+  reviewNote?: string;
+  promotedSubmissionId?: string;
+  promotedTrendId?: string;
+}
+
+export interface SignalRepository {
+  list(): SignalRecord[];
+  getById(id: string): SignalRecord | null;
+  save(signal: SignalRecord): SignalRecord;
+  updateStatus(id: string, patch: SignalStatusUpdate): SignalRecord | null;
+}
+
+export interface RemoteSubmissionGateway {
+  createPullRequest(input: {
+    trackingId: string;
+    trendId: string;
+    yaml: string;
+    summary: SubmissionDiffSummary;
+  }): Promise<{ prNumber: number; prUrl: string; branchName: string }>;
+  listOpenSubmissionPrs(): Promise<StoredSubmission[]>;
+  mergePullRequest(prNumber: number): Promise<void>;
+  closePullRequest(prNumber: number): Promise<void>;
+}
+
+export interface RemoteSignalGateway {
+  createSignalIssue(signal: SignalRecord): Promise<{
+    issueNumber: number;
+    issueUrl: string;
+  }>;
+  listOpenSignalIssues(): Promise<SignalRecord[]>;
+  closeSignalIssue(issueNumber: number, comment?: string): Promise<void>;
+}

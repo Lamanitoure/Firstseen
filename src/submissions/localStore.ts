@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ID_REGEX } from "../schema/trend.schema";
+import type { SubmissionRepository } from "./repositories";
 import type { StoredSubmission, SubmissionStatus } from "./types";
 
-export class LocalSubmissionStore {
+export class LocalSubmissionStore implements SubmissionRepository {
   private readonly storeDir: string;
   private readonly storeFilePath: string;
   private readonly trendsDir: string;

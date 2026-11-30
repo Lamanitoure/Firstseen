@@ -1,6 +1,8 @@
 import type { Trend } from "../schema/trend.schema";
 
 export type ContributionMode = "new" | "correction" | "earlier_trace";
+export type ContributeLane = "express" | "dossier";
+export type SubmissionOrigin = "human" | "agent";
 
 export type UrlCheckCategory =
   | "reachable"
@@ -47,6 +49,11 @@ export interface StoredSubmission {
   urlChecks: UrlCheckResult[];
   status: SubmissionStatus;
   provider: SubmissionProvider;
+  origin?: SubmissionOrigin;
+  agentName?: string;
+  sourceLocale?: string;
+  missingPivotLocales?: string[];
+  sourceSignalId?: string;
   prNumber?: number;
   prUrl?: string;
   branchName?: string;
@@ -59,9 +66,66 @@ export interface SubmissionCreateResult {
   trackingId: string;
   provider: SubmissionProvider;
   status: SubmissionStatus;
+  origin: SubmissionOrigin;
+  missingPivotLocales: string[];
   prNumber?: number;
   prUrl?: string;
   summary: SubmissionDiffSummary;
+}
+
+export type SignalMode = "new_trend" | "earlier_trace";
+export type SignalStatus = "pending" | "promoted" | "rejected";
+
+export interface SignalCreateInput {
+  mode: SignalMode;
+  targetTrendId?: string;
+  trendTitle?: string;
+  evidenceUrl: string;
+  publishedApprox?: string;
+  country?: string;
+  note: string;
+  locale?: string;
+  origin?: SubmissionOrigin;
+  agentName?: string;
+  urlCheck?: UrlCheckResult;
+}
+
+export interface SignalRecord {
+  id: string;
+  mode: SignalMode;
+  targetTrendId?: string;
+  trendTitle: string;
+  evidenceUrl: string;
+  canonicalUrl: string | null;
+  platform: string;
+  publishedApprox?: string;
+  country?: string;
+  note: string;
+  locale: string;
+  origin: SubmissionOrigin;
+  agentName?: string;
+  urlCheck: UrlCheckResult;
+  matchedTrendIds: string[];
+  status: SignalStatus;
+  provider: SubmissionProvider;
+  issueNumber?: number;
+  issueUrl?: string;
+  createdAt: string;
+  reviewedAt?: string;
+  reviewNote?: string;
+  promotedSubmissionId?: string;
+  promotedTrendId?: string;
+}
+
+export interface SignalCreateResult {
+  trackingId: string;
+  provider: SubmissionProvider;
+  status: SignalStatus;
+  origin: SubmissionOrigin;
+  matchedTrendIds: string[];
+  urlCheck: UrlCheckResult;
+  issueNumber?: number;
+  issueUrl?: string;
 }
 
 export interface PublicServerFeatures {

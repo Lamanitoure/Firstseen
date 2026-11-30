@@ -1,26 +1,29 @@
 import express, { type Request, type Response } from "express";
+import type { AppConfig } from "../schema/config.schema";
+import {
+  parseContributionMode,
+  parseSubmissionOrigin,
+  resolveClientIp,
+} from "./httpUtils";
 import { ModerationAuthManager } from "./moderationAuth";
+import { createModerationRoutes } from "./moderationRoutes";
 import { createSlidingWindowLimiter } from "./rateLimit";
-import { SubmissionService, SubmissionServiceError } from "./service";
+import {
+  ArchiveRuntimeController,
+  SubmissionService,
+  SubmissionServiceError,
+} from "./service";
+import { createSignalRoutes } from "./signalRoutes";
+import { SignalService } from "./signalService";
 import { verifyHumanSubmission } from "./turnstile";
-import type { ContributionMode, UrlCheckResult } from "./types";
+import type { UrlCheckResult } from "./types";
 import { probeUrlReachability } from "./urlProber";
-
-function resolveClientIp(req: Request): string {
-  const forwarded = req.headers["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded.trim()) {
-    return forwarded.split(",")[0].trim();
-  }
-  return req.ip || req.socket.remoteAddress || "unknown";
-}
-
-function parseMode(raw: unknown): ContributionMode {
-  if (raw === "correction" || raw === "earlier_trace") return raw;
-  return "new";
-}
 
 export function createSubmissionsRouter(options: {
   service: SubmissionService;
+  signalService?: SignalService;
+  runtime?: ArchiveRuntimeController;
+  config?: AppConfig;
   auth: ModerationAuthManager;
   turnstileSiteKey?: string;
   turnstileSecretKey?: string;
@@ -36,13 +39,17 @@ export function createSubmissionsRouter(options: {
     windowMs: 10 * 60_000,
     maxRequests: 8,
   });
-  const authLimiter = createSlidingWindowLimiter({
-    windowMs: 15 * 60_000,
-    maxRequests: 20,
-  });
 
   const siteKey = options.turnstileSiteKey?.trim() || null;
   const secretKey = options.turnstileSecretKey?.trim() || undefined;
+
+  const requireModerationAuth: express.RequestHandler = (req, res, next) => {
+    if (!options.auth.verifyBearerToken(req.headers.authorization)) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+    next();
+  };
 
   router.get("/features", (_req: Request, res: Response) => {
     const mode = options.service.getProviderMode();
@@ -101,7 +108,8 @@ export function createSubmissionsRouter(options: {
     }
 
     try {
-      const mode = parseMode(req.body?.mode);
+      const mode = parseContributionMode(req.body?.mode);
+      const origin = parseSubmissionOrigin(req.body?.origin);
       const result = await options.service.createSubmission({
         mode,
         targetTrendId:
@@ -116,6 +124,13 @@ export function createSubmissionsRouter(options: {
         urlChecks: Array.isArray(req.body?.urlChecks)
           ? (req.body.urlChecks as UrlCheckResult[])
           : undefined,
+        origin,
+        agentName:
+          typeof req.body?.agentName === "string" ? req.body.agentName : undefined,
+        sourceSignalId:
+          typeof req.body?.sourceSignalId === "string"
+            ? req.body.sourceSignalId
+            : undefined,
       });
       res.status(201).json(result);
     } catch (err) {
@@ -130,113 +145,24 @@ export function createSubmissionsRouter(options: {
     }
   });
 
-  router.get("/moderation/status", (_req: Request, res: Response) => {
-    res.json(options.auth.getStatus());
-  });
+  if (options.signalService && options.runtime && options.config) {
+    router.use(
+      createSignalRoutes({
+        signalService: options.signalService,
+        runtime: options.runtime,
+        config: options.config,
+        requireModerationAuth,
+        turnstileSecretKey: secretKey,
+      })
+    );
+  }
 
-  router.post("/moderation/setup", (req: Request, res: Response) => {
-    const ip = resolveClientIp(req);
-    const limit = authLimiter.check(ip);
-    if (!limit.allowed) {
-      res.status(429).json({ error: "Too many attempts." });
-      return;
-    }
-
-    const passcode =
-      typeof req.body?.passcode === "string" ? req.body.passcode : "";
-    const claimed = options.auth.claimInitialPasscode(passcode);
-    if (!claimed.ok) {
-      const status = claimed.error === "already_configured" ? 409 : 400;
-      res.status(status).json({ error: claimed.error });
-      return;
-    }
-
-    const token = options.auth.issueToken();
-    res.status(201).json({ token });
-  });
-
-  router.post("/moderation/login", (req: Request, res: Response) => {
-    const ip = resolveClientIp(req);
-    const limit = authLimiter.check(ip);
-    if (!limit.allowed) {
-      res.status(429).json({ error: "Too many login attempts." });
-      return;
-    }
-
-    const passcode =
-      typeof req.body?.passcode === "string" ? req.body.passcode : "";
-    if (!options.auth.verifyPasscode(passcode)) {
-      res.status(401).json({ error: "Invalid passcode." });
-      return;
-    }
-
-    const token = options.auth.issueToken();
-    res.json({ token });
-  });
-
-  const requireModerationAuth = (
-    req: Request,
-    res: Response,
-    next: express.NextFunction
-  ) => {
-    if (!options.auth.verifyBearerToken(req.headers.authorization)) {
-      res.status(401).json({ error: "Unauthorized" });
-      return;
-    }
-    next();
-  };
-
-  router.get(
-    "/moderation/submissions",
-    requireModerationAuth,
-    async (_req: Request, res: Response) => {
-      try {
-        const items = await options.service.listModerationItems();
-        res.json({ items });
-      } catch {
-        res.status(500).json({ error: "Failed to load moderation queue." });
-      }
-    }
-  );
-
-  router.post(
-    "/moderation/submissions/:id/approve",
-    requireModerationAuth,
-    async (req: Request, res: Response) => {
-      try {
-        const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-        const note =
-          typeof req.body?.reviewNote === "string" ? req.body.reviewNote : undefined;
-        const updated = await options.service.approveSubmission(id, note);
-        res.json({ item: updated });
-      } catch (err) {
-        if (err instanceof SubmissionServiceError) {
-          res.status(err.statusCode).json({ error: err.message });
-          return;
-        }
-        res.status(500).json({ error: "Failed to approve submission." });
-      }
-    }
-  );
-
-  router.post(
-    "/moderation/submissions/:id/reject",
-    requireModerationAuth,
-    async (req: Request, res: Response) => {
-      try {
-        const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-        const note =
-          typeof req.body?.reviewNote === "string" ? req.body.reviewNote : undefined;
-        const updated = await options.service.rejectSubmission(id, note);
-        res.json({ item: updated });
-      } catch (err) {
-        if (err instanceof SubmissionServiceError) {
-          res.status(err.statusCode).json({ error: err.message });
-          return;
-        }
-        res.status(500).json({ error: "Failed to reject submission." });
-      }
-    }
+  router.use(
+    createModerationRoutes({
+      service: options.service,
+      auth: options.auth,
+      requireModerationAuth,
+    })
   );
 
   return router;

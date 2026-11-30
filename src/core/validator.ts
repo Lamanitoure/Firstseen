@@ -17,6 +17,57 @@ export interface ValidateTrendResult {
   issues: ValidationIssue[];
 }
 
+export interface ValidateDraftResult extends ValidateTrendResult {
+  missingPivotLocales: string[];
+  presentLocales: string[];
+}
+
+export interface ValidateTrendOptions {
+  requirePivotLocale?: boolean;
+}
+
+function hasAnyLocalizedText(record: Record<string, unknown> | undefined): boolean {
+  if (!record || typeof record !== "object") return false;
+  return Object.values(record).some(
+    (val) => typeof val === "string" && val.trim().length > 0
+  );
+}
+
+export function collectPresentLocales(trend: Trend): string[] {
+  const found = new Set<string>();
+  const scan = (rec?: Record<string, string>) => {
+    if (!rec) return;
+    for (const [code, val] of Object.entries(rec)) {
+      if (val.trim().length > 0) found.add(code);
+    }
+  };
+  scan(trend.names);
+  scan(trend.summary);
+  for (const content of trend.contents) {
+    scan(content.title);
+    scan(content.description);
+  }
+  for (const claim of trend.claims) {
+    scan(claim.text);
+  }
+  return Array.from(found).sort();
+}
+
+export function collectMissingPivotLocales(
+  trend: Trend,
+  defaultLocale: string
+): string[] {
+  if (!trend.names[defaultLocale]?.trim()) return [defaultLocale];
+  if (!trend.summary[defaultLocale]?.trim()) return [defaultLocale];
+  for (const content of trend.contents) {
+    if (!content.title[defaultLocale]?.trim()) return [defaultLocale];
+  }
+  for (const claim of trend.claims) {
+    if (!claim.text[defaultLocale]?.trim()) return [defaultLocale];
+  }
+  return [];
+}
+
 function mapZodPathToCode(pathParts: PropertyKey[]): string {
   const joined = pathParts.map(String).join(".");
   if (joined === "id" || joined === "kind") return "V02";
@@ -103,8 +154,10 @@ function detectDerivationCycle(
 export function validateTrendObject(
   raw: unknown,
   config: AppConfig,
-  fileName?: string
+  fileName?: string,
+  options?: ValidateTrendOptions
 ): ValidateTrendResult {
+  const requirePivotLocale = options?.requirePivotLocale ?? true;
   const issues: ValidationIssue[] = [];
   const push = (
     code: string,
@@ -131,31 +184,53 @@ export function validateTrendObject(
     const rawObj = raw as Record<string, unknown>;
     const defaultLocale = config.default_locale;
     const names = rawObj.names as Record<string, unknown> | undefined;
-    if (names && typeof names === "object" && !String(names[defaultLocale] ?? "").trim()) {
+    if (
+      names &&
+      typeof names === "object" &&
+      (requirePivotLocale
+        ? !String(names[defaultLocale] ?? "").trim()
+        : !hasAnyLocalizedText(names))
+    ) {
       push(
         "V03",
-        `names.${defaultLocale}`,
-        `Missing required default locale "${defaultLocale}" in names`,
+        requirePivotLocale ? `names.${defaultLocale}` : "names",
+        `Missing required text in names`,
         { locale: defaultLocale, field: "names" }
       );
     }
     const summary = rawObj.summary as Record<string, unknown> | undefined;
-    if (summary && typeof summary === "object" && !String(summary[defaultLocale] ?? "").trim()) {
+    if (
+      summary &&
+      typeof summary === "object" &&
+      (requirePivotLocale
+        ? !String(summary[defaultLocale] ?? "").trim()
+        : !hasAnyLocalizedText(summary))
+    ) {
       push(
         "V03",
-        `summary.${defaultLocale}`,
-        `Missing required default locale "${defaultLocale}" in summary`,
+        requirePivotLocale ? `summary.${defaultLocale}` : "summary",
+        `Missing required text in summary`,
         { locale: defaultLocale, field: "summary" }
       );
     }
     if (Array.isArray(rawObj.contents)) {
       rawObj.contents.forEach((c, idx) => {
-        const title = (c as Record<string, unknown> | null)?.title as Record<string, unknown> | undefined;
-        if (title && typeof title === "object" && !String(title[defaultLocale] ?? "").trim()) {
+        const title = (c as Record<string, unknown> | null)?.title as
+          | Record<string, unknown>
+          | undefined;
+        if (
+          title &&
+          typeof title === "object" &&
+          (requirePivotLocale
+            ? !String(title[defaultLocale] ?? "").trim()
+            : !hasAnyLocalizedText(title))
+        ) {
           push(
             "V03",
-            `contents[${idx}].title.${defaultLocale}`,
-            `Missing required default locale "${defaultLocale}" in content title`,
+            requirePivotLocale
+              ? `contents[${idx}].title.${defaultLocale}`
+              : `contents[${idx}].title`,
+            `Missing required text in content title`,
             { locale: defaultLocale, field: `contents[${idx}].title` }
           );
         }
@@ -204,20 +279,28 @@ export function validateTrendObject(
     );
   }
 
-  // V03: default_locale text required in names and summary
-  if (!trend.names[defaultLocale]?.trim()) {
+  // V03: localized text required (pivot locale strictly for publication, any non-empty locale for drafts)
+  if (requirePivotLocale ? !trend.names[defaultLocale]?.trim() : !hasAnyLocalizedText(trend.names)) {
     push(
       "V03",
-      `names.${defaultLocale}`,
-      `Missing required default locale "${defaultLocale}" in names`,
+      requirePivotLocale ? `names.${defaultLocale}` : "names",
+      requirePivotLocale
+        ? `Missing required default locale "${defaultLocale}" in names`
+        : "Missing localized name",
       { locale: defaultLocale, field: "names" }
     );
   }
-  if (!trend.summary[defaultLocale]?.trim()) {
+  if (
+    requirePivotLocale
+      ? !trend.summary[defaultLocale]?.trim()
+      : !hasAnyLocalizedText(trend.summary)
+  ) {
     push(
       "V03",
-      `summary.${defaultLocale}`,
-      `Missing required default locale "${defaultLocale}" in summary`,
+      requirePivotLocale ? `summary.${defaultLocale}` : "summary",
+      requirePivotLocale
+        ? `Missing required default locale "${defaultLocale}" in summary`
+        : "Missing localized summary",
       { locale: defaultLocale, field: "summary" }
     );
   }
@@ -266,12 +349,18 @@ export function validateTrendObject(
   trend.contents.forEach((content, idx) => {
     const base = `contents[${idx}]`;
 
-    // V03: title default locale
-    if (!content.title[defaultLocale]?.trim()) {
+    // V03: content title text
+    if (
+      requirePivotLocale
+        ? !content.title[defaultLocale]?.trim()
+        : !hasAnyLocalizedText(content.title)
+    ) {
       push(
         "V03",
-        `${base}.title.${defaultLocale}`,
-        `Missing required default locale "${defaultLocale}" in content title`,
+        requirePivotLocale ? `${base}.title.${defaultLocale}` : `${base}.title`,
+        requirePivotLocale
+          ? `Missing required default locale "${defaultLocale}" in content title`
+          : "Missing localized content title",
         { locale: defaultLocale, field: `${base}.title` }
       );
     }
@@ -437,11 +526,17 @@ export function validateTrendObject(
         value: claim.by,
       });
     }
-    if (!claim.text[defaultLocale]?.trim()) {
+    if (
+      requirePivotLocale
+        ? !claim.text[defaultLocale]?.trim()
+        : !hasAnyLocalizedText(claim.text)
+    ) {
       push(
         "V03",
-        `${base}.text.${defaultLocale}`,
-        `Missing required default locale "${defaultLocale}" in claim text`,
+        requirePivotLocale ? `${base}.text.${defaultLocale}` : `${base}.text`,
+        requirePivotLocale
+          ? `Missing required default locale "${defaultLocale}" in claim text`
+          : "Missing localized claim text",
         { locale: defaultLocale, field: `${base}.text` }
       );
     }
@@ -479,6 +574,23 @@ export function validateTrendObject(
     valid: issues.length === 0,
     trend: issues.length === 0 ? trend : null,
     issues,
+  };
+}
+
+export function validateDraftSubmission(
+  raw: unknown,
+  config: AppConfig,
+  fileName?: string
+): ValidateDraftResult {
+  const result = validateTrendObject(raw, config, fileName, {
+    requirePivotLocale: false,
+  });
+  return {
+    ...result,
+    missingPivotLocales: result.trend
+      ? collectMissingPivotLocales(result.trend, config.default_locale)
+      : [],
+    presentLocales: result.trend ? collectPresentLocales(result.trend) : [],
   };
 }
 

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { dump as dumpYaml } from "js-yaml";
 import { normalizeUrl } from "../core/normalize";
 import {
@@ -369,26 +370,22 @@ export class SubmissionService {
     reviewNote?: string,
     editedProposal?: unknown
   ): Promise<StoredSubmission> {
-    if (id.startsWith("gh-") && this.github) {
+    let item = this.repository.getById(id);
+    let remoteOnly = false;
+    if (!item && id.startsWith("gh-") && this.github) {
       const prNumber = Number.parseInt(id.slice(3), 10);
       if (!Number.isFinite(prNumber)) {
         throw new SubmissionServiceError("Invalid GitHub PR identifier", 400);
       }
-      await this.github.mergePullRequest(prNumber);
       const list = await this.listModerationItems();
-      const found = list.find((item) => item.id === id);
+      const found = list.find((entry) => entry.id === id);
       if (found) {
-        return {
-          ...found,
-          status: "approved",
-          reviewedAt: new Date().toISOString(),
-          ...(reviewNote?.trim() ? { reviewNote: reviewNote.trim() } : {}),
-        };
+        item = found;
+        remoteOnly = true;
+      } else {
+        throw new SubmissionServiceError("Submission not found", 404);
       }
-      throw new SubmissionServiceError("PR merged", 200);
     }
-
-    const item = this.repository.getById(id);
     if (!item) {
       throw new SubmissionServiceError("Submission not found", 404);
     }
@@ -477,7 +474,34 @@ export class SubmissionService {
     }
 
     if (item.provider === "github" && item.prNumber && this.github) {
+      const remoteTrend = await this.github.readPullRequestTrend(
+        item.prNumber,
+        publishTrend.id
+      );
+      if (!isDeepStrictEqual(remoteTrend, publishTrend)) {
+        throw new SubmissionServiceError(
+          "The pull request YAML no longer matches its atomic proposal. No changes were published.",
+          409
+        );
+      }
       await this.github.mergePullRequest(item.prNumber);
+      if (remoteOnly) {
+        const reviewedAt = new Date().toISOString();
+        return appendAudit(
+          {
+            ...item,
+            status: "approved",
+            reviewedAt,
+            ...(reviewNote?.trim() ? { reviewNote: reviewNote.trim() } : {}),
+          },
+          {
+            type: "approved",
+            at: reviewedAt,
+            actor: "moderator",
+            ...(reviewNote?.trim() ? { note: reviewNote.trim() } : {}),
+          }
+        );
+      }
       const updated = this.updateStatusWithAudit(item.id, "approved", reviewNote);
       if (updated) await this.onSubmissionApproved?.(updated);
       return updated!;

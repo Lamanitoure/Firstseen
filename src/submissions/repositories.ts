@@ -6,6 +6,7 @@ import type {
   SubmissionStatus,
 } from "./types";
 import type { ArchiveProposal } from "./proposal";
+import type { Trend } from "../schema/trend.schema";
 
 export interface SubmissionRepository {
   list(): StoredSubmission[];
@@ -42,6 +43,7 @@ export interface RemoteSubmissionGateway {
     proposal: ArchiveProposal;
   }): Promise<{ prNumber: number; prUrl: string; branchName: string }>;
   listOpenSubmissionPrs(): Promise<StoredSubmission[]>;
+  readPullRequestTrend(prNumber: number, trendId: string): Promise<Trend>;
   mergePullRequest(prNumber: number): Promise<void>;
   closePullRequest(prNumber: number): Promise<void>;
 }

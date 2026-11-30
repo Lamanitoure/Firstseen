@@ -415,6 +415,65 @@ test("GitHub PR manifests restore an atomic proposal without trusting prose", ()
   assert.equal(parseGitHubSubmissionManifest("<!-- firstseen-proposal\n{}\n-->"), null);
 });
 
+test("SubmissionService refuses a GitHub merge when branch YAML diverges from its operations", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fs-github-proposal-"));
+  const trendsDir = path.join(tmpDir, "trends");
+  const storageDir = path.join(tmpDir, "store");
+  fs.mkdirSync(trendsDir, { recursive: true });
+
+  try {
+    const candidate = makeSampleTrend({ id: "github-verified-trend" });
+    let merged = false;
+    const remote = {
+      createPullRequest: async () => ({
+        prNumber: 42,
+        prUrl: "https://github.example/pull/42",
+        branchName: "submission/fs-2026-abcd-github-verified-trend",
+      }),
+      listOpenSubmissionPrs: async () => [],
+      readPullRequestTrend: async () =>
+        makeSampleTrend({
+          id: candidate.id,
+          summary: { en: "This branch was modified after the manifest was created." },
+        }),
+      mergePullRequest: async () => {
+        merged = true;
+      },
+      closePullRequest: async () => undefined,
+    };
+    const store = new LocalSubmissionStore({ storageDir, trendsDir });
+    const service = new SubmissionService({
+      config,
+      runtime: { getTrends: () => [], reloadArchive: () => undefined },
+      repository: store,
+      github: remote,
+      probeFn: async (url) => ({
+        url,
+        ok: true,
+        statusCategory: "reachable",
+        statusCode: 200,
+        checkedAt: "2026-11-30T00:00:00.000Z",
+      }),
+    });
+    const submission = await service.createSubmission({
+      mode: "new",
+      proposal: proposalFor(null, candidate),
+    });
+
+    await assert.rejects(
+      () => service.approveSubmission(submission.trackingId),
+      (err: unknown) =>
+        err instanceof SubmissionServiceError &&
+        err.statusCode === 409 &&
+        err.message.includes("no longer matches")
+    );
+    assert.equal(merged, false);
+    assert.equal(store.getById(submission.trackingId)?.status, "pending");
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test("SubmissionService composes independent atomic corrections on the latest archive revision", async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fs-revision-"));
   const trendsDir = path.join(tmpDir, "trends");

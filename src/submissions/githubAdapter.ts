@@ -1,6 +1,8 @@
 import { ID_REGEX } from "../schema/trend.schema";
+import { load as loadYaml } from "js-yaml";
 import { z } from "zod";
 import { ArchiveProposalSchema, type ArchiveProposal } from "./proposal";
+import { TrendSchema, type Trend } from "../schema/trend.schema";
 import type { RemoteSignalGateway, RemoteSubmissionGateway } from "./repositories";
 import type {
   ContributionMode,
@@ -341,6 +343,28 @@ export class GitHubSubmissionAdapter
         createdAt: pr.created_at,
       };
     });
+  }
+
+  async readPullRequestTrend(prNumber: number, trendId: string): Promise<Trend> {
+    if (!Number.isSafeInteger(prNumber) || prNumber < 1 || !ID_REGEX.test(trendId)) {
+      throw new Error("Invalid pull request or trend identifier");
+    }
+    const pull = await this.request<{ head: { sha: string } }>(
+      `/repos/${this.cfg.owner}/${this.cfg.repo}/pulls/${prNumber}`
+    );
+    const file = await this.request<{ content: string; encoding: string }>(
+      `/repos/${this.cfg.owner}/${this.cfg.repo}/contents/data/trends/${trendId}.yaml?ref=${encodeURIComponent(pull.head.sha)}`
+    );
+    if (file.encoding !== "base64") {
+      throw new Error("GitHub did not return the proposed trend as base64 content");
+    }
+    const raw = Buffer.from(file.content.replace(/\s/g, ""), "base64").toString("utf-8");
+    const parsedYaml: unknown = loadYaml(raw);
+    const parsedTrend = TrendSchema.safeParse(parsedYaml);
+    if (!parsedTrend.success) {
+      throw new Error("The pull request trend YAML does not satisfy the archive schema");
+    }
+    return parsedTrend.data;
   }
 
   async mergePullRequest(prNumber: number): Promise<void> {

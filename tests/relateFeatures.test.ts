@@ -6,6 +6,11 @@ import { loadRawTrendFiles } from "../src/core/loader";
 import { validateTrendsCollection } from "../src/core/validator";
 import { RelateBackend } from "../src/graph/queries";
 import {
+  ARCHIVE_GRAPH_SCHEMA,
+  ReadOnlyCypherError,
+  validateReadOnlyCypher,
+} from "../src/graph/readOnlyQuery";
+import {
   buildEntityPathCypher,
   computeHighlightedEdgeKeys,
   extractEntityPathFromRows,
@@ -72,6 +77,40 @@ test("RelateBackend computes cross-trend hubs and recurring creators across all 
     assert.ok(renegadeTrend);
     const payload = buildTrendJson(renegadeTrend, config, backend);
     assert.equal(payload.recurring_creators?.length, 1);
+  } finally {
+    backend.close();
+  }
+});
+
+test("Relate read-only Cypher guard bounds graph inspection without exposing mutations", () => {
+  assert.deepEqual(ARCHIVE_GRAPH_SCHEMA.labels.Trend, ["id", "kind", "name_default"]);
+  assert.ok(ARCHIVE_GRAPH_SCHEMA.relationships.includes("(:Content)-[:PART_OF]->(:Trend)"));
+  assert.equal(
+    validateReadOnlyCypher("MATCH (t:Trend) RETURN t.id AS id ORDER BY id LIMIT 2"),
+    "MATCH (t:Trend) RETURN t.id AS id ORDER BY id LIMIT 2"
+  );
+  assert.throws(
+    () => validateReadOnlyCypher("MATCH (t:Trend) RETURN t LIMIT 101"),
+    ReadOnlyCypherError
+  );
+  assert.throws(
+    () => validateReadOnlyCypher("MATCH (t:Trend) DELETE t RETURN t LIMIT 1"),
+    ReadOnlyCypherError
+  );
+
+  const rawFiles = loadRawTrendFiles({ includeFixtures: false });
+  const validated = validateTrendsCollection(
+    rawFiles.map((file) => ({ fileName: file.fileName, data: file.data })),
+    config
+  );
+  assert.equal(validated.valid, true);
+  const backend = RelateBackend.fromTrends(validated.trends, config);
+  try {
+    const result = backend.executeReadOnlyCypher(
+      "MATCH (t:Trend) RETURN t.id AS id ORDER BY id LIMIT 2"
+    );
+    assert.equal(result.rows.length, 2);
+    assert.deepEqual(result.columns, ["id"]);
   } finally {
     backend.close();
   }

@@ -12,6 +12,7 @@ import { ArchiveProposalCommandSchema } from "../submissions/proposal";
 import { SubmissionServiceError } from "../submissions/service";
 import { SignalServiceError } from "../submissions/signalService";
 import { probeUrlReachability } from "../submissions/urlProber";
+import { ARCHIVE_GRAPH_SCHEMA } from "../graph/readOnlyQuery";
 import type { ArchiveMcpContext } from "./archiveContext";
 
 function jsonResult(payload: unknown, isError = false) {
@@ -25,6 +26,76 @@ export function registerFirstSeenTools(
   server: McpServer,
   ctx: ArchiveMcpContext
 ): void {
+  server.registerTool(
+    "archive_status",
+    {
+      description:
+        "Report the active First Seen archive and Relate graph context: schema version, locales, record counts, and available agent capabilities.",
+      inputSchema: {},
+    },
+    async () => {
+      const trends = ctx.getTrends();
+      return jsonResult({
+        engine: "Relate WASM",
+        schema_version: ctx.config.schema_version,
+        default_locale: ctx.config.default_locale,
+        locales: ctx.locales,
+        records: {
+          trends: trends.length,
+          contents: trends.reduce((total, trend) => total + trend.contents.length, 0),
+          creators: trends.reduce((total, trend) => total + trend.creators.length, 0),
+          claims: trends.reduce((total, trend) => total + trend.claims.length, 0),
+        },
+        capabilities: [
+          "read_only_cypher",
+          "atomic_proposals",
+          "signal_moderation",
+          "archive_cross_check",
+        ],
+      });
+    }
+  );
+
+  server.registerTool(
+    "get_graph_schema",
+    {
+      description:
+        "Return the labels, properties, and relationship directions in the active Relate graph projection.",
+      inputSchema: {},
+    },
+    async () => jsonResult(ARCHIVE_GRAPH_SCHEMA)
+  );
+
+  server.registerTool(
+    "query_graph",
+    {
+      description:
+        "Execute one bounded, read-only Cypher MATCH query directly against the active Relate graph. The query must end with LIMIT 1..100; mutations and procedures are rejected.",
+      inputSchema: {
+        query: z.string().min(1).max(8_000).describe(
+          "One MATCH or OPTIONAL MATCH query ending in LIMIT 1..100, for example: MATCH (t:Trend) RETURN t.id AS id LIMIT 20"
+        ),
+      },
+    },
+    async ({ query }) => {
+      const backend = ctx.getBackend();
+      if (!backend.executeReadOnlyCypher) {
+        return jsonResult({ error: "Relate graph querying is unavailable." }, true);
+      }
+      try {
+        return jsonResult({
+          engine: "Relate WASM",
+          result: backend.executeReadOnlyCypher(query),
+        });
+      } catch (err) {
+        if (err instanceof Error) {
+          return jsonResult({ error: err.message }, true);
+        }
+        return jsonResult({ error: "Graph query failed." }, true);
+      }
+    }
+  );
+
   server.registerTool(
     "find_origin",
     {

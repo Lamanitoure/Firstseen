@@ -74,6 +74,11 @@ export interface GraphBackend {
   relatedTrends(trendId: string): RelatedTrendResult[];
   crossTrendHubs?(): CrossTrendHubResult[];
   recurringCreators?(trendId: string): RecurringCreatorResult[];
+  executeReadOnlyCypher?(query: string): {
+    columns: string[];
+    rows: Record<string, unknown>[];
+    stats: Record<string, number>;
+  };
 }
 
 export function getCertaintyRankMap(config: AppConfig): Map<string, number> {

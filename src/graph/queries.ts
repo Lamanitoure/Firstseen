@@ -15,6 +15,7 @@ import {
 import { populateRelateDb } from "./builder";
 import { executeCypher, type RelateDb } from "./relate";
 import { createNodeRelateDb, loadCypherRule } from "./relate-node";
+import { validateReadOnlyCypher } from "./readOnlyQuery";
 
 export type RuleMap = {
   first_seen: string;
@@ -149,6 +150,14 @@ export class RelateBackend implements GraphBackend {
 
   close(): void {
     this.db.free();
+  }
+
+  executeReadOnlyCypher(query: string): {
+    columns: string[];
+    rows: Record<string, unknown>[];
+    stats: Record<string, number>;
+  } {
+    return executeCypher(this.db, validateReadOnlyCypher(query));
   }
 
   firstSeen(trendId: string): FirstSeenResult | null {

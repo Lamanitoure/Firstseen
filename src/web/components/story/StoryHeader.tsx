@@ -1,9 +1,10 @@
 import React from "react";
-import { Clock, PencilLine, Share2 } from "lucide-react";
+import { Share2 } from "lucide-react";
 import { pickLocalizedText, pickOriginalText } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig, ExportedTrendPayload } from "../../types";
 import { StoryHeaderCarousel } from "./StoryHeaderCarousel";
+import { StoryContributionMenu } from "./StoryContributionMenu";
 
 interface StoryHeaderProps {
   trend: ExportedTrendPayload;
@@ -70,33 +71,21 @@ export const StoryHeader: React.FC<StoryHeaderProps> = ({
           </span>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2.5">
+        <div className="mt-5 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onOpenShare}
-            className="fs-button-primary inline-flex cursor-pointer items-center gap-2 whitespace-nowrap px-4 py-2 text-xs"
+            className="fs-button-secondary inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-xs"
           >
             <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(strings, "story.share")}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onReportEarlierTrace}
-            className="fs-button-secondary inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-xs"
-          >
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t(strings, "story.report_earlier_trace")}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onProposeCorrection}
-            className="fs-button-secondary inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-xs"
-          >
-            <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t(strings, "story.propose_correction")}</span>
-          </button>
+          <StoryContributionMenu
+            strings={strings}
+            onReportEarlierTrace={onReportEarlierTrace}
+            onProposeCorrection={onProposeCorrection}
+          />
         </div>
 
       </div>

@@ -27,25 +27,25 @@ export function buildNodeCypherQuery(node: GlobalGraphNode): string {
     case "Motif":
       return [
         `MATCH (t:Trend)-[:USES_MOTIF]->(m:Motif {id: ${JSON.stringify(node.entityId)}})`,
-        `RETURN t.id AS trend_id, t.name_default AS trend, m.id AS motif`,
+        `RETURN t.id AS trend_id, t.name_original AS trend, m.id AS motif`,
         `ORDER BY t.id ASC`,
       ].join("\n");
     case "Creator":
       return [
         `MATCH (cr:Creator {uid: ${JSON.stringify(node.entityId)}})<-[:BELONGS_TO]-(a:Account)<-[:POSTED_BY]-(c:Content)-[:PART_OF]->(t:Trend)`,
-        `RETURN DISTINCT t.id AS trend_id, t.name_default AS trend, a.uid AS account, c.published AS published`,
+        `RETURN DISTINCT t.id AS trend_id, t.name_original AS trend, a.uid AS account, c.published AS published`,
         `ORDER BY c.published ASC`,
       ].join("\n");
     case "Country":
       return [
         `MATCH (co:Country {code: ${JSON.stringify(node.entityId)}})<-[:DOCUMENTED_IN]-(c:Content)-[:PART_OF]->(t:Trend)`,
-        `RETURN t.id AS trend_id, t.name_default AS trend, c.id AS step, c.published AS published, c.certainty AS certainty`,
+        `RETURN t.id AS trend_id, t.name_original AS trend, c.id AS step, c.published AS published, c.certainty AS certainty`,
         `ORDER BY c.published ASC`,
       ].join("\n");
     case "Platform":
       return [
         `MATCH (p:Platform {id: ${JSON.stringify(node.entityId)}})<-[:POSTED_ON]-(c:Content)-[:PART_OF]->(t:Trend)`,
-        `RETURN t.id AS trend_id, t.name_default AS trend, count(c) AS clips, min(c.published) AS earliest`,
+        `RETURN t.id AS trend_id, t.name_original AS trend, count(c) AS clips, min(c.published) AS earliest`,
         `ORDER BY earliest ASC`,
       ].join("\n");
     case "Claim":

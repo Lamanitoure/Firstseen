@@ -1,6 +1,6 @@
 import type { AppConfig } from "../schema/config.schema";
 import type { Trend } from "../schema/trend.schema";
-import { pickLocalizedText } from "./iso";
+import { pickLocalizedText, pickOriginalText } from "./iso";
 import { normalizeUrl } from "./normalize";
 import { computeLastVerified } from "./export";
 import type {
@@ -182,7 +182,7 @@ export function findOrigin(
       trend: {
         id: trend.id,
         kind: trend.kind,
-        name: pickLocalizedText(trend.names, lang, config.default_locale),
+        name: pickOriginalText(trend.names, trend.name_origin_locale),
       },
       first_seen: null,
       certainty: null,
@@ -205,7 +205,7 @@ export function findOrigin(
     trend: {
       id: trend.id,
       kind: trend.kind,
-      name: pickLocalizedText(trend.names, lang, config.default_locale),
+      name: pickOriginalText(trend.names, trend.name_origin_locale),
     },
     first_seen: {
       id: firstContent.id,
@@ -264,7 +264,7 @@ export function pathBetween(
   const trendInfo = {
     id: trend.id,
     kind: trend.kind,
-    name: pickLocalizedText(trend.names, lang, config.default_locale),
+    name: pickOriginalText(trend.names, trend.name_origin_locale),
   };
 
   const path = backend.pathToCountry(trend.id, normalizedCountry);

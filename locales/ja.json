@@ -181,6 +181,7 @@
   "contribute.trend_id": "トレンドID (kebab-case)",
   "contribute.kind": "種別",
   "contribute.trend_name": "トレンド名",
+  "contribute.name_origin_locale": "名称の原言語",
   "contribute.aliases": "別名（カンマ区切り）",
   "contribute.motifs": "共通モチーフ（カンマ区切り）",
   "contribute.motifs_suggestions": "アーカイブ内の既存モチーフ",

@@ -181,6 +181,7 @@
   "contribute.trend_id": "Identifiant (kebab-case)",
   "contribute.kind": "Type",
   "contribute.trend_name": "Nom de la tendance",
+  "contribute.name_origin_locale": "Langue d’origine du nom",
   "contribute.aliases": "Alias (séparés par des virgules)",
   "contribute.motifs": "Motifs partagés (séparés par des virgules)",
   "contribute.motifs_suggestions": "Motifs déjà présents dans l’archive",

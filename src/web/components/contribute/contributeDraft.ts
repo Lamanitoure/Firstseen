@@ -104,6 +104,7 @@ export interface HydratedContributeDraft {
   trendId: string;
   kind: string;
   names: Record<string, string>;
+  nameOriginLocale: string;
   aliasesRaw: string;
   motifsRaw: string;
   summaries: Record<string, string>;
@@ -288,6 +289,7 @@ export function hydrateDraftFromTrend(
     trendId: payload.id,
     kind: payload.kind,
     names: { ...payload.names },
+    nameOriginLocale: payload.name_origin_locale,
     aliasesRaw: payload.aliases.join(", "),
     motifsRaw: payload.motifs.join(", "),
     summaries: { ...payload.summary },
@@ -386,6 +388,7 @@ export function hydrateDraftFromSignal(
       trendId: slug,
       kind: config.taxonomy.kinds[0]?.id ?? "dance",
       names: signal.trendTitle ? { [locale]: signal.trendTitle } : {},
+      nameOriginLocale: locale,
       aliasesRaw: "",
       motifsRaw: "",
       summaries: signal.note ? { [locale]: signal.note } : {},
@@ -425,6 +428,7 @@ export function buildCandidateTrendObject(input: {
   trendId: string;
   kind: string;
   names: Record<string, string>;
+  nameOriginLocale: string;
   aliasesRaw: string;
   motifsRaw: string;
   summaries: Record<string, string>;
@@ -443,6 +447,7 @@ export function buildCandidateTrendObject(input: {
     id: input.trendId.trim(),
     kind: input.kind,
     names: buildLocalizedRecord(input.names),
+    name_origin_locale: input.nameOriginLocale,
     aliases: splitList(input.aliasesRaw),
     motifs: splitList(input.motifsRaw),
     summary: buildLocalizedRecord(input.summaries),

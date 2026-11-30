@@ -170,12 +170,12 @@ export async function queryGlobalGraphSnapshot(): Promise<GlobalGraphSnapshot> {
   const trendsRes = executeCypher<{
     id: string;
     kind: string;
-    name_default: string;
-  }>(db, "MATCH (t:Trend) RETURN t.id AS id, t.kind AS kind, t.name_default AS name_default ORDER BY t.id ASC");
+    name_original: string;
+  }>(db, "MATCH (t:Trend) RETURN t.id AS id, t.kind AS kind, t.name_original AS name_original ORDER BY t.id ASC");
 
   for (const row of trendsRes.rows) {
     const tid = String(row.id);
-    ensureNode(`Trend:${tid}`, "Trend", tid, String(row.name_default || tid), tid, String(row.kind));
+    ensureNode(`Trend:${tid}`, "Trend", tid, String(row.name_original || tid), tid, String(row.kind));
   }
 
   const motifRes = executeCypher<{ trend_id: string; motif_id: string }>(

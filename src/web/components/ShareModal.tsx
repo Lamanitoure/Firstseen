@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download, X } from "lucide-react";
-import { pickLocalizedText } from "../../core/iso";
+import { pickOriginalText } from "../../core/iso";
 import { t, tf } from "../i18n";
 import type { AppConfig, ExportedTrendPayload } from "../types";
 import { renderShareCardDataUrl } from "../utils/shareCard";
@@ -34,7 +34,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
   if (!open) return null;
 
-  const title = pickLocalizedText(trend.names, lang, config.default_locale);
+  const title = pickOriginalText(trend.names, trend.name_origin_locale);
 
   return createPortal(
     <div

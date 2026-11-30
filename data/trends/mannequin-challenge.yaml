@@ -3,6 +3,7 @@ kind: challenge
 names:
   en: "Mannequin Challenge"
   fr: "Mannequin Challenge"
+name_origin_locale: en
 aliases:
   - "#MannequinChallenge"
 motifs:

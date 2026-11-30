@@ -3,6 +3,7 @@ kind: challenge
 names:
   en: "Silhouette Challenge"
   fr: "Défi Silhouette"
+name_origin_locale: en
 aliases:
   - "#SilhouetteChallenge"
 motifs:

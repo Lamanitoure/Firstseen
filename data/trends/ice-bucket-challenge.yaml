@@ -3,6 +3,7 @@ kind: challenge
 names:
   en: "ALS Ice Bucket Challenge"
   fr: "Ice Bucket Challenge (SLA)"
+name_origin_locale: en
 aliases:
   - "Ice Bucket Challenge"
   - "#IceBucketChallenge"

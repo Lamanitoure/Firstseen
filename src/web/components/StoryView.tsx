@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { pickLocalizedText } from "../../core/iso";
+import { pickOriginalText } from "../../core/iso";
 import { t } from "../i18n";
 import type {
   AppConfig,
@@ -44,11 +44,11 @@ export const StoryView: React.FC<StoryViewProps> = ({
     for (const entry of indexData.trends) {
       map.set(
         entry.id,
-        pickLocalizedText(entry.names, lang, config.default_locale)
+        pickOriginalText(entry.names, entry.name_origin_locale)
       );
     }
     return map;
-  }, [indexData.trends, lang, config.default_locale]);
+  }, [indexData.trends]);
 
   const trendThumbById = useMemo(() => {
     const map = new Map<string, string | null>();

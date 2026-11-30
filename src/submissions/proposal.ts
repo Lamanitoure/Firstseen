@@ -14,6 +14,7 @@ import {
 export const TrendMetadataSchema = z.object({
   kind: z.string().min(1),
   names: LocalizedTextSchema,
+  name_origin_locale: z.string().trim().min(1),
   aliases: z.array(z.string()),
   motifs: z.array(z.string()),
   summary: LocalizedTextSchema,
@@ -98,6 +99,7 @@ function metadata(trend: Trend): TrendMetadata {
   return {
     kind: trend.kind,
     names: trend.names,
+    name_origin_locale: trend.name_origin_locale,
     aliases: trend.aliases,
     motifs: trend.motifs,
     summary: trend.summary,

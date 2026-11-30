@@ -181,6 +181,7 @@
   "contribute.trend_id": "معرّف الاتجاه (kebab-case)",
   "contribute.kind": "النوع",
   "contribute.trend_name": "اسم الاتجاه",
+  "contribute.name_origin_locale": "لغة الاسم الأصلية",
   "contribute.aliases": "الأسماء البديلة (مفصولة بفواصل)",
   "contribute.motifs": "السمات المشتركة (مفصولة بفواصل)",
   "contribute.motifs_suggestions": "سمات موجودة في الأرشيف",

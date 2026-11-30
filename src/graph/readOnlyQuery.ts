@@ -44,7 +44,7 @@ export interface ArchiveGraphSchema {
 /** The Relate projection contract; kept next to its query guard for MCP use. */
 export const ARCHIVE_GRAPH_SCHEMA: ArchiveGraphSchema = {
   labels: {
-    Trend: ["id", "kind", "name_default"],
+    Trend: ["id", "kind", "name_original"],
     Content: [
       "uid",
       "id",

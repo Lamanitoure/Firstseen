@@ -23,6 +23,7 @@ test("RelateBackend and ReferenceBackend match 100% across all 6 rules", () => {
     id: "companion-groove",
     kind: "sound",
     names: { en: "Companion Groove" },
+    name_origin_locale: "en",
     aliases: [],
     motifs: ["sound:demo-groove-118"],
     summary: { en: "Sound clip sharing the demo groove motif." },

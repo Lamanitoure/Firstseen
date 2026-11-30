@@ -3,6 +3,7 @@ kind: challenge
 names:
   en: "Blinding Lights Challenge"
   fr: "Défi Blinding Lights"
+name_origin_locale: en
 aliases:
   - "#BlindingLightsChallenge"
 motifs:

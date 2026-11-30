@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import type { IndexEntry } from "../../../core/export";
-import { getCountryName, pickLocalizedText } from "../../../core/iso";
+import { getCountryName, pickLocalizedText, pickOriginalText } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig, RouteState } from "../../types";
 import { wrapSlideIndex } from "../../utils/carousel";
@@ -49,7 +49,7 @@ export const HeroOriginStage: React.FC<HeroOriginStageProps> = ({
 
   if (!active) return null;
 
-  const title = pickLocalizedText(active.names, lang, config.default_locale);
+  const title = pickOriginalText(active.names, active.name_origin_locale);
   const pathCodes =
     active.country_path && active.country_path.length > 0
       ? active.country_path
@@ -81,10 +81,9 @@ export const HeroOriginStage: React.FC<HeroOriginStageProps> = ({
             style={{ transform: `translate3d(-${safeIdx * 100}%, 0, 0)` }}
           >
             {featured.map((entry) => {
-              const entryTitle = pickLocalizedText(
+              const entryTitle = pickOriginalText(
                 entry.names,
-                lang,
-                config.default_locale
+                entry.name_origin_locale
               );
               const coverUrl = resolveTrendCoverUrl(entry.id, entry.thumbnail_url);
               const failed = failedIds.has(entry.id);

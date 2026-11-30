@@ -1,4 +1,4 @@
-import { pickLocalizedText } from "../core/iso";
+import { pickLocalizedText, pickOriginalText } from "../core/iso";
 import type { Trend } from "../schema/trend.schema";
 import type { ContributionMode, SubmissionDiffSummary } from "./types";
 
@@ -19,7 +19,7 @@ export function buildSubmissionDiffSummary(options: {
   contributorNote?: string;
 }): SubmissionDiffSummary {
   const { mode, candidate, existing, defaultLocale, contributorNote } = options;
-  const trendTitle = pickLocalizedText(candidate.names, defaultLocale, defaultLocale) || candidate.id;
+  const trendTitle = pickOriginalText(candidate.names, candidate.name_origin_locale) || candidate.id;
   const earliestAfter = earliestPublished(candidate.contents);
   const earliestBefore = existing ? earliestPublished(existing.contents) : null;
   const isEarlierTrace = Boolean(

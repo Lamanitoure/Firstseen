@@ -3,6 +3,7 @@ kind: challenge
 names:
   en: "Buss It Challenge"
   fr: "Défi Buss It"
+name_origin_locale: en
 aliases:
   - "#BussItChallenge"
 motifs:

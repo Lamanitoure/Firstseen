@@ -123,7 +123,8 @@ test("validateTrendObject attaches structured template params for localized UI e
     {
       id: "test-params",
       kind: "unknown_kind",
-      names: {},
+      names: { en: "Placeholder name" },
+      name_origin_locale: "en",
       aliases: [],
       motifs: [],
       summary: {},
@@ -246,6 +247,4 @@ test("getLocaleDirection detects RTL for Arabic and LTR for other locales", () =
   assert.equal(getLocaleDirection("fr"), "ltr");
   assert.equal(getLocaleDirection("ja"), "ltr");
 });
-
-
 

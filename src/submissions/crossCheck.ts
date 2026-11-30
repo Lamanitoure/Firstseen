@@ -1,5 +1,6 @@
 import type { AppConfig } from "../schema/config.schema";
 import type { Trend } from "../schema/trend.schema";
+import { pickOriginalText } from "../core/iso";
 import {
   evaluateCrossCheckResponses,
   type DraftCrossCheckInput,
@@ -31,8 +32,7 @@ export function runServerCrossCheck(
   const dateRows: RelateTrendDateRow[] = [];
 
   for (const trend of trends) {
-    const trendName =
-      trend.names[config.default_locale] || Object.values(trend.names)[0] || trend.id;
+    const trendName = pickOriginalText(trend.names, trend.name_origin_locale);
 
     let earliest = "";
     for (const content of trend.contents) {

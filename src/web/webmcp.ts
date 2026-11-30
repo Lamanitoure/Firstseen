@@ -1,5 +1,5 @@
 import { findOrigin, pathBetween, relatedTrendsAnswer } from "../core/answers";
-import { pickLocalizedText } from "../core/iso";
+import { pickOriginalText } from "../core/iso";
 import { normalizeUrl } from "../core/normalize";
 import {
   getCertaintyByRank,
@@ -81,6 +81,7 @@ async function loadTrendById(trendId: string): Promise<Trend | null> {
     id: payload.id,
     kind: payload.kind,
     names: payload.names,
+    name_origin_locale: payload.name_origin_locale,
     aliases: payload.aliases,
     motifs: payload.motifs,
     summary: payload.summary,
@@ -337,7 +338,7 @@ export function registerWebMcpTools(
             return {
               ...rel,
               ...(entry
-                ? { name: pickLocalizedText(entry.names, lang, config.default_locale) }
+                ? { name: pickOriginalText(entry.names, entry.name_origin_locale) }
                 : {}),
             };
           }),

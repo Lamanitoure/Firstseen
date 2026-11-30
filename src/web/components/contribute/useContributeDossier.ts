@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { pickLocalizedText } from "../../../core/iso";
+import { pickOriginalText } from "../../../core/iso";
 import { validateDraftSubmission } from "../../../core/validator";
 import { TrendSchema, type Trend } from "../../../schema/trend.schema";
 import { compileTrendProposal } from "../../../submissions/proposal";
@@ -104,6 +104,7 @@ export function useContributeDossier({
   );
   const [kind, setKind] = useState(config.taxonomy.kinds[0]?.id ?? "");
   const [names, setNames] = useState<Record<string, string>>({});
+  const [nameOriginLocale, setNameOriginLocale] = useState(lang);
   const [aliasesRaw, setAliasesRaw] = useState("");
   const [motifsRaw, setMotifsRaw] = useState("");
   const [summaries, setSummaries] = useState<Record<string, string>>({});
@@ -177,6 +178,7 @@ export function useContributeDossier({
       setTrendId(hydrated.trendId);
       setKind(hydrated.kind);
       setNames(hydrated.names);
+      setNameOriginLocale(hydrated.nameOriginLocale);
       setAliasesRaw(hydrated.aliasesRaw);
       setMotifsRaw(hydrated.motifsRaw);
       setSummaries(hydrated.summaries);
@@ -261,17 +263,14 @@ export function useContributeDossier({
   // Auto-generate clean kebab-case trend ID when adding a new trend unless manually edited
   useEffect(() => {
     if (isExistingTrend || manualTrendIdOverride) return;
-    const primaryName =
-      (names[config.default_locale] ?? "").trim() ||
-      (names[lang] ?? "").trim();
+    const primaryName = (names[nameOriginLocale] ?? "").trim();
     const generated = slugifyTrendName(primaryName, existingTrendIds);
     setTrendId(generated);
   }, [
     isExistingTrend,
     manualTrendIdOverride,
     names,
-    config.default_locale,
-    lang,
+    nameOriginLocale,
     existingTrendIds,
   ]);
 
@@ -294,7 +293,7 @@ export function useContributeDossier({
       if (entry.fixture) continue;
       map.set(
         entry.id,
-        pickLocalizedText(entry.names, lang, config.default_locale)
+        pickOriginalText(entry.names, entry.name_origin_locale)
       );
     }
     return map;
@@ -330,6 +329,7 @@ export function useContributeDossier({
         trendId,
         kind,
         names,
+        nameOriginLocale,
         aliasesRaw,
         motifsRaw,
         summaries,
@@ -342,6 +342,7 @@ export function useContributeDossier({
       trendId,
       kind,
       names,
+      nameOriginLocale,
       aliasesRaw,
       motifsRaw,
       summaries,
@@ -572,6 +573,8 @@ export function useContributeDossier({
     setKind,
     names,
     setNames,
+    nameOriginLocale,
+    setNameOriginLocale,
     aliasesRaw,
     setAliasesRaw,
     motifsRaw,

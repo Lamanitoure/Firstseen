@@ -3,6 +3,7 @@ kind: dance
 names:
   en: "Say So Dance"
   fr: "Chorégraphie Say So"
+name_origin_locale: en
 aliases:
   - "#SaySoChallenge"
   - "Say So TikTok Dance"

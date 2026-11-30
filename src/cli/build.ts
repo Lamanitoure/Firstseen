@@ -9,6 +9,7 @@ import {
   loadConfig,
   loadLocale,
   pickLocalizedText,
+  pickOriginalText,
   ROOT,
 } from "../core/config";
 import {
@@ -302,7 +303,7 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
         for (const trend of trends) {
           const trendDir = path.join(trendRootDir, trend.id);
           fs.mkdirSync(trendDir, { recursive: true });
-          const name = pickLocalizedText(trend.names, lang, config.default_locale);
+          const name = pickOriginalText(trend.names, trend.name_origin_locale);
           const summary = pickLocalizedText(trend.summary, lang, config.default_locale);
           const firstSeen = backend.firstSeen(trend.id);
           const jsonLd = buildClaimReviewJsonLd(trend, lang, config, siteUrl, {

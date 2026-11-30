@@ -83,7 +83,7 @@ test("RelateBackend computes cross-trend hubs and recurring creators across all 
 });
 
 test("Relate read-only Cypher guard bounds graph inspection without exposing mutations", () => {
-  assert.deepEqual(ARCHIVE_GRAPH_SCHEMA.labels.Trend, ["id", "kind", "name_default"]);
+  assert.deepEqual(ARCHIVE_GRAPH_SCHEMA.labels.Trend, ["id", "kind", "name_original"]);
   assert.ok(ARCHIVE_GRAPH_SCHEMA.relationships.includes("(:Content)-[:PART_OF]->(:Trend)"));
   assert.equal(
     validateReadOnlyCypher("MATCH (t:Trend) RETURN t.id AS id ORDER BY id LIMIT 2"),

@@ -246,6 +246,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                   trendId={dossier.trendId}
                   kind={dossier.kind}
                   names={dossier.names}
+                  nameOriginLocale={dossier.nameOriginLocale}
                   aliasesRaw={dossier.aliasesRaw}
                   motifsRaw={dossier.motifsRaw}
                   summaries={dossier.summaries}
@@ -256,6 +257,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                   }}
                   onChangeKind={dossier.setKind}
                   onChangeNames={dossier.setNames}
+                  onChangeNameOriginLocale={dossier.setNameOriginLocale}
                   onChangeAliases={dossier.setAliasesRaw}
                   onChangeMotifs={dossier.setMotifsRaw}
                   onChangeSummaries={dossier.setSummaries}

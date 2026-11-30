@@ -175,3 +175,15 @@ export function pickLocalizedText(
   if (!mapping) return "";
   return mapping[lang] || mapping[defaultLocale] || Object.values(mapping)[0] || "";
 }
+
+/**
+ * Challenge names are archival identifiers, not UI copy. The schema requires
+ * this locale to point to a non-empty name, so there is deliberately no
+ * language-dependent fallback here.
+ */
+export function pickOriginalText(
+  mapping: Record<string, string>,
+  originLocale: string
+): string {
+  return mapping[originLocale];
+}

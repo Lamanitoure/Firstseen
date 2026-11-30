@@ -1,4 +1,4 @@
-import { pickLocalizedText } from "../../../core/iso";
+import { pickLocalizedText, pickOriginalText } from "../../../core/iso";
 import type { AppConfig, ExportedTrendPayload } from "../../types";
 
 export interface DagLayoutResult {
@@ -113,7 +113,7 @@ export function buildStoryJsonLd(
   interpretation: string,
   pageUrl: string
 ): Record<string, unknown> {
-  const title = pickLocalizedText(trend.names, lang, config.default_locale);
+  const title = pickOriginalText(trend.names, trend.name_origin_locale);
   const summary = pickLocalizedText(trend.summary, lang, config.default_locale);
 
   return {

@@ -1,6 +1,6 @@
 import React from "react";
 import { Clock, PencilLine, Share2 } from "lucide-react";
-import { pickLocalizedText } from "../../../core/iso";
+import { pickLocalizedText, pickOriginalText } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig, ExportedTrendPayload } from "../../types";
 import { StoryHeaderCarousel } from "./StoryHeaderCarousel";
@@ -36,7 +36,7 @@ export const StoryHeader: React.FC<StoryHeaderProps> = ({
   onNextStep,
   onTogglePlay,
 }) => {
-  const title = pickLocalizedText(trend.names, lang, config.default_locale);
+  const title = pickOriginalText(trend.names, trend.name_origin_locale);
   const summary = pickLocalizedText(trend.summary, lang, config.default_locale);
   const kindLabel = t(strings, `kind.${trend.kind}`, trend.kind);
   const uniqueCountries = new Set(

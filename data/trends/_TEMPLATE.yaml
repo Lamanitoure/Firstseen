@@ -8,6 +8,7 @@ kind: dance
 names:
   en: "Trend name"
   fr: "Nom de la tendance"
+name_origin_locale: en
 aliases: []
 motifs: []
 summary:

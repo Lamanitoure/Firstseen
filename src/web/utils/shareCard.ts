@@ -1,4 +1,4 @@
-import { getCountryName, pickLocalizedText } from "../../core/iso";
+import { getCountryName, pickLocalizedText, pickOriginalText } from "../../core/iso";
 import { t } from "../i18n";
 import type { AppConfig, ExportedTrendPayload } from "../types";
 import { getThemeTokens } from "./themeTokens";
@@ -58,7 +58,7 @@ export function renderShareCardDataUrl(
   ctx.fillText(`t0  ·  ${appName}  ·  ${kindLabel}`, 128, 98);
 
   // Trend Title
-  const title = pickLocalizedText(trend.names, lang, config.default_locale);
+  const title = pickOriginalText(trend.names, trend.name_origin_locale);
   ctx.fillStyle = tokens.ink;
   ctx.font = `600 58px ${tokens.fontDisplay}`;
   ctx.fillText(title.slice(0, 34), 76, 184);

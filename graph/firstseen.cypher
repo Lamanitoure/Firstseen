@@ -1,5 +1,5 @@
 // First Seen — Deterministic Relate openCypher Graph Seed
-// Schema version: 2.0.0 | Trends: 14
+// Schema version: 2.1.0 | Trends: 14
 
 CREATE (:Platform {id: "tiktok", name: "TikTok"});
 CREATE (:Platform {id: "instagram", name: "Instagram"});
@@ -23,7 +23,7 @@ CREATE (:Platform {id: "tumblr", name: "Tumblr"});
 CREATE (:Platform {id: "linkedin", name: "LinkedIn"});
 CREATE (:Platform {id: "vimeo", name: "Vimeo"});
 CREATE (:Platform {id: "web", name: "Web / Other site"});
-CREATE (:Trend {id: "blinding-lights-challenge", kind: "challenge", name_default: "Blinding Lights Challenge"});
+CREATE (:Trend {id: "blinding-lights-challenge", kind: "challenge", name_original: "Blinding Lights Challenge"});
 CREATE (:Motif {id: "format:tiktok-choreography"});
 MATCH (t:Trend {id: "blinding-lights-challenge"}), (m:Motif {id: "format:tiktok-choreography"}) CREATE (t)-[:USES_MOTIF]->(m);
 CREATE (:Motif {id: "format:group-synchronization"});
@@ -59,7 +59,7 @@ CREATE (:Country {code: "GB"});
 MATCH (c:Content {uid: "blinding-lights-challenge:c3"}), (co:Country {code: "GB"}) CREATE (c)-[:DOCUMENTED_IN {meaning: "documented_in"}]->(co);
 MATCH (child:Content {uid: "blinding-lights-challenge:c2"}), (parent:Content {uid: "blinding-lights-challenge:c1"}) CREATE (child)-[:DERIVES_FROM {type: "remix"}]->(parent);
 MATCH (child:Content {uid: "blinding-lights-challenge:c3"}), (parent:Content {uid: "blinding-lights-challenge:c2"}) CREATE (child)-[:DERIVES_FROM {type: "copy"}]->(parent);
-CREATE (:Trend {id: "buss-it-challenge", kind: "challenge", name_default: "Buss It Challenge"});
+CREATE (:Trend {id: "buss-it-challenge", kind: "challenge", name_original: "Buss It Challenge"});
 CREATE (:Motif {id: "format:tiktok-transition"});
 MATCH (t:Trend {id: "buss-it-challenge"}), (m:Motif {id: "format:tiktok-transition"}) CREATE (t)-[:USES_MOTIF]->(m);
 CREATE (:Motif {id: "sound:sampled-hook"});
@@ -91,7 +91,7 @@ MATCH (a:Account {uid: "tiktok:@bussitchallenge"}), (cr:Creator {uid: "ref:creat
 MATCH (c:Content {uid: "buss-it-challenge:c3"}), (co:Country {code: "GB"}) CREATE (c)-[:DOCUMENTED_IN {meaning: "documented_in"}]->(co);
 MATCH (child:Content {uid: "buss-it-challenge:c2"}), (parent:Content {uid: "buss-it-challenge:c1"}) CREATE (child)-[:DERIVES_FROM {type: "remix"}]->(parent);
 MATCH (child:Content {uid: "buss-it-challenge:c3"}), (parent:Content {uid: "buss-it-challenge:c2"}) CREATE (child)-[:DERIVES_FROM {type: "copy"}]->(parent);
-CREATE (:Trend {id: "coffin-dance-astronomia", kind: "meme", name_default: "Coffin Dance (Astronomia)"});
+CREATE (:Trend {id: "coffin-dance-astronomia", kind: "meme", name_original: "Coffin Dance (Astronomia)"});
 MATCH (t:Trend {id: "coffin-dance-astronomia"}), (m:Motif {id: "motif:pandemic-era-viral"}) CREATE (t)-[:USES_MOTIF]->(m);
 CREATE (:Motif {id: "sound:edm-meme-loop"});
 MATCH (t:Trend {id: "coffin-dance-astronomia"}), (m:Motif {id: "sound:edm-meme-loop"}) CREATE (t)-[:USES_MOTIF]->(m);
@@ -135,7 +135,7 @@ MATCH (c:Content {uid: "coffin-dance-astronomia:c4"}), (co:Country {code: "US"})
 MATCH (child:Content {uid: "coffin-dance-astronomia:c2"}), (parent:Content {uid: "coffin-dance-astronomia:c1"}) CREATE (child)-[:DERIVES_FROM {type: "remix"}]->(parent);
 MATCH (child:Content {uid: "coffin-dance-astronomia:c4"}), (parent:Content {uid: "coffin-dance-astronomia:c2"}) CREATE (child)-[:DERIVES_FROM {type: "remix"}]->(parent);
 MATCH (child:Content {uid: "coffin-dance-astronomia:c4"}), (parent:Content {uid: "coffin-dance-astronomia:c3"}) CREATE (child)-[:DERIVES_FROM {type: "remix"}]->(parent);
-CREATE (:Trend {id: "gangnam-style", kind: "dance", name_default: "Gangnam Style"});
+CREATE (:Trend {id: "gangnam-style", kind: "dance", name_original: "Gangnam Style"});
 CREATE (:Motif {id: "format:viral-choreography"});
 MATCH (t:Trend {id: "gangnam-style"}), (m:Motif {id: "format:viral-choreography"}) CREATE (t)-[:USES_MOTIF]->(m);
 CREATE (:Motif {id: "format:flash-mob-wave"});
@@ -167,7 +167,7 @@ CREATE (:Country {code: "FR"});
 MATCH (c:Content {uid: "gangnam-style:c3"}), (co:Country {code: "FR"}) CREATE (c)-[:DOCUMENTED_IN {meaning: "documented_in"}]->(co);
 MATCH (child:Content {uid: "gangnam-style:c2"}), (parent:Content {uid: "gangnam-style:c1"}) CREATE (child)-[:DERIVES_FROM {type: "remix"}]->(parent);
 MATCH (child:Content {uid: "gangnam-style:c3"}), (parent:Content {uid: "gangnam-style:c1"}) CREATE (child)-[:DERIVES_FROM {type: "copy"}]->(parent);
-CREATE (:Trend {id: "harlem-shake", kind: "meme", name_default: "Harlem Shake"});
+CREATE (:Trend {id: "harlem-shake", kind: "meme", name_original: "Harlem Shake"});
 MATCH (t:Trend {id: "harlem-shake"}), (m:Motif {id: "format:group-synchronization"}) CREATE (t)-[:USES_MOTIF]->(m);
 MATCH (t:Trend {id: "harlem-shake"}), (m:Motif {id: "format:flash-mob-wave"}) CREATE (t)-[:USES_MOTIF]->(m);
 MATCH (t:Trend {id: "harlem-shake"}), (m:Motif {id: "sound:edm-meme-loop"}) CREATE (t)-[:USES_MOTIF]->(m);
@@ -199,7 +199,7 @@ CREATE (:Country {code: "AU"});
 MATCH (c:Content {uid: "harlem-shake:c3"}), (co:Country {code: "AU"}) CREATE (c)-[:DOCUMENTED_IN {meaning: "documented_in"}]->(co);
 MATCH (child:Content {uid: "harlem-shake:c2"}), (parent:Content {uid: "harlem-shake:c1"}) CREATE (child)-[:DERIVES_FROM {type: "remix"}]->(parent);
 MATCH (child:Content {uid: "harlem-shake:c3"}), (parent:Content {uid: "harlem-shake:c2"}) CREATE (child)-[:DERIVES_FROM {type: "copy"}]->(parent);
-CREATE (:Trend {id: "ice-bucket-challenge", kind: "challenge", name_default: "ALS Ice Bucket Challenge"});
+CREATE (:Trend {id: "ice-bucket-challenge", kind: "challenge", name_original: "ALS Ice Bucket Challenge"});
 CREATE (:Motif {id: "motif:charity-chain"});
 MATCH (t:Trend {id: "ice-bucket-challenge"}), (m:Motif {id: "motif:charity-chain"}) CREATE (t)-[:USES_MOTIF]->(m);
 CREATE (:Motif {id: "format:nomination-chain"});
@@ -230,7 +230,7 @@ MATCH (a:Account {uid: "youtube:@thegatesnotes"}), (cr:Creator {uid: "ref:creato
 MATCH (c:Content {uid: "ice-bucket-challenge:c3"}), (co:Country {code: "GB"}) CREATE (c)-[:DOCUMENTED_IN {meaning: "documented_in"}]->(co);
 MATCH (child:Content {uid: "ice-bucket-challenge:c2"}), (parent:Content {uid: "ice-bucket-challenge:c1"}) CREATE (child)-[:DERIVES_FROM {type: "copy"}]->(parent);
 MATCH (child:Content {uid: "ice-bucket-challenge:c3"}), (parent:Content {uid: "ice-bucket-challenge:c2"}) CREATE (child)-[:DERIVES_FROM {type: "reply"}]->(parent);
-CREATE (:Trend {id: "in-my-feelings-challenge", kind: "dance", name_default: "In My Feelings / Kiki Challenge"});
+CREATE (:Trend {id: "in-my-feelings-challenge", kind: "dance", name_original: "In My Feelings / Kiki Challenge"});
 CREATE (:Motif {id: "format:instagram-dance-challenge"});
 MATCH (t:Trend {id: "in-my-feelings-challenge"}), (m:Motif {id: "format:instagram-dance-challenge"}) CREATE (t)-[:USES_MOTIF]->(m);
 MATCH (t:Trend {id: "in-my-feelings-challenge"}), (m:Motif {id: "format:viral-choreography"}) CREATE (t)-[:USES_MOTIF]->(m);
@@ -263,7 +263,7 @@ CREATE (:Country {code: "HU"});
 MATCH (c:Content {uid: "in-my-feelings-challenge:c3"}), (co:Country {code: "HU"}) CREATE (c)-[:DOCUMENTED_IN {meaning: "documented_in"}]->(co);
 MATCH (child:Content {uid: "in-my-feelings-challenge:c2"}), (parent:Content {uid: "in-my-feelings-challenge:c1"}) CREATE (child)-[:DERIVES_FROM {type: "remix"}]->(parent);
 MATCH (child:Content {uid: "in-my-feelings-challenge:c3"}), (parent:Content {uid: "in-my-feelings-challenge:c2"}) CREATE (child)-[:DERIVES_FROM {type: "copy"}]->(parent);
-CREATE (:Trend {id: "jerusalema-dance-challenge", kind: "challenge", name_default: "Jerusalema Dance Challenge"});
+CREATE (:Trend {id: "jerusalema-dance-challenge", kind: "challenge", name_original: "Jerusalema Dance Challenge"});
 MATCH (t:Trend {id: "jerusalema-dance-challenge"}), (m:Motif {id: "format:tiktok-choreography"}) CREATE (t)-[:USES_MOTIF]->(m);
 CREATE (:Motif {id: "sound:jerusalema"});
 MATCH (t:Trend {id: "jerusalema-dance-challenge"}), (m:Motif {id: "sound:jerusalema"}) CREATE (t)-[:USES_MOTIF]->(m);
@@ -309,7 +309,7 @@ MATCH (c:Content {uid: "jerusalema-dance-challenge:c4"}), (co:Country {code: "CH
 MATCH (child:Content {uid: "jerusalema-dance-challenge:c2"}), (parent:Content {uid: "jerusalema-dance-challenge:c1"}) CREATE (child)-[:DERIVES_FROM {type: "remix"}]->(parent);
 MATCH (child:Content {uid: "jerusalema-dance-challenge:c3"}), (parent:Content {uid: "jerusalema-dance-challenge:c2"}) CREATE (child)-[:DERIVES_FROM {type: "copy"}]->(parent);
 MATCH (child:Content {uid: "jerusalema-dance-challenge:c4"}), (parent:Content {uid: "jerusalema-dance-challenge:c3"}) CREATE (child)-[:DERIVES_FROM {type: "reply"}]->(parent);
-CREATE (:Trend {id: "laxed-siren-beat", kind: "sound", name_default: "Laxed (Siren Beat) / Savage Love"});
+CREATE (:Trend {id: "laxed-siren-beat", kind: "sound", name_original: "Laxed (Siren Beat) / Savage Love"});
 MATCH (t:Trend {id: "laxed-siren-beat"}), (m:Motif {id: "format:tiktok-choreography"}) CREATE (t)-[:USES_MOTIF]->(m);
 CREATE (:Motif {id: "sound:siren-beat"});
 MATCH (t:Trend {id: "laxed-siren-beat"}), (m:Motif {id: "sound:siren-beat"}) CREATE (t)-[:USES_MOTIF]->(m);
@@ -347,7 +347,7 @@ CREATE (:Claim {uid: "laxed-siren-beat:k1", id: "k1", certainty: "documented", t
 MATCH (k:Claim {uid: "laxed-siren-beat:k1"}), (t:Trend {id: "laxed-siren-beat"}) CREATE (k)-[:ABOUT]->(t);
 MATCH (k:Claim {uid: "laxed-siren-beat:k1"}), (cr:Creator {uid: "ref:creator:jason-derulo"}) CREATE (k)-[:MADE_BY {local_id: "p2"}]->(cr);
 MATCH (k:Claim {uid: "laxed-siren-beat:k1"}), (c:Content {uid: "laxed-siren-beat:c1"}) CREATE (k)-[:CONTRADICTED_BY]->(c);
-CREATE (:Trend {id: "mannequin-challenge", kind: "challenge", name_default: "Mannequin Challenge"});
+CREATE (:Trend {id: "mannequin-challenge", kind: "challenge", name_original: "Mannequin Challenge"});
 MATCH (t:Trend {id: "mannequin-challenge"}), (m:Motif {id: "format:group-synchronization"}) CREATE (t)-[:USES_MOTIF]->(m);
 CREATE (:Motif {id: "format:freeze-frame"});
 MATCH (t:Trend {id: "mannequin-challenge"}), (m:Motif {id: "format:freeze-frame"}) CREATE (t)-[:USES_MOTIF]->(m);
@@ -377,7 +377,7 @@ MATCH (a:Account {uid: "youtube:@latelateshow"}), (cr:Creator {uid: "ref:creator
 MATCH (c:Content {uid: "mannequin-challenge:c3"}), (co:Country {code: "GB"}) CREATE (c)-[:DOCUMENTED_IN {meaning: "documented_in"}]->(co);
 MATCH (child:Content {uid: "mannequin-challenge:c3"}), (parent:Content {uid: "mannequin-challenge:c1"}) CREATE (child)-[:DERIVES_FROM {type: "remix"}]->(parent);
 MATCH (child:Content {uid: "mannequin-challenge:c3"}), (parent:Content {uid: "mannequin-challenge:c2"}) CREATE (child)-[:DERIVES_FROM {type: "copy"}]->(parent);
-CREATE (:Trend {id: "renegade-dance", kind: "dance", name_default: "Renegade Dance"});
+CREATE (:Trend {id: "renegade-dance", kind: "dance", name_original: "Renegade Dance"});
 MATCH (t:Trend {id: "renegade-dance"}), (m:Motif {id: "format:tiktok-choreography"}) CREATE (t)-[:USES_MOTIF]->(m);
 MATCH (t:Trend {id: "renegade-dance"}), (m:Motif {id: "motif:uncredited-choreography"}) CREATE (t)-[:USES_MOTIF]->(m);
 MATCH (t:Trend {id: "renegade-dance"}), (m:Motif {id: "format:instagram-dance-challenge"}) CREATE (t)-[:USES_MOTIF]->(m);
@@ -420,7 +420,7 @@ CREATE (:Claim {uid: "renegade-dance:k1", id: "k1", certainty: "to_confirm", tex
 MATCH (k:Claim {uid: "renegade-dance:k1"}), (t:Trend {id: "renegade-dance"}) CREATE (k)-[:ABOUT]->(t);
 MATCH (k:Claim {uid: "renegade-dance:k1"}), (cr:Creator {uid: "ref:creator:charli-damelio"}) CREATE (k)-[:MADE_BY {local_id: "p3"}]->(cr);
 MATCH (k:Claim {uid: "renegade-dance:k1"}), (c:Content {uid: "renegade-dance:c1"}) CREATE (k)-[:CONTRADICTED_BY]->(c);
-CREATE (:Trend {id: "savage-remix-challenge", kind: "dance", name_default: "Savage Challenge"});
+CREATE (:Trend {id: "savage-remix-challenge", kind: "dance", name_original: "Savage Challenge"});
 MATCH (t:Trend {id: "savage-remix-challenge"}), (m:Motif {id: "format:tiktok-choreography"}) CREATE (t)-[:USES_MOTIF]->(m);
 MATCH (t:Trend {id: "savage-remix-challenge"}), (m:Motif {id: "motif:uncredited-choreography"}) CREATE (t)-[:USES_MOTIF]->(m);
 MATCH (t:Trend {id: "savage-remix-challenge"}), (m:Motif {id: "motif:pandemic-era-viral"}) CREATE (t)-[:USES_MOTIF]->(m);
@@ -459,7 +459,7 @@ CREATE (:Claim {uid: "savage-remix-challenge:k1", id: "k1", certainty: "document
 MATCH (k:Claim {uid: "savage-remix-challenge:k1"}), (t:Trend {id: "savage-remix-challenge"}) CREATE (k)-[:ABOUT]->(t);
 MATCH (k:Claim {uid: "savage-remix-challenge:k1"}), (cr:Creator {uid: "ref:creator:charli-damelio"}) CREATE (k)-[:MADE_BY {local_id: "p3"}]->(cr);
 MATCH (k:Claim {uid: "savage-remix-challenge:k1"}), (c:Content {uid: "savage-remix-challenge:c2"}) CREATE (k)-[:CONTRADICTED_BY]->(c);
-CREATE (:Trend {id: "say-so-dance", kind: "dance", name_default: "Say So Dance"});
+CREATE (:Trend {id: "say-so-dance", kind: "dance", name_original: "Say So Dance"});
 MATCH (t:Trend {id: "say-so-dance"}), (m:Motif {id: "format:tiktok-choreography"}) CREATE (t)-[:USES_MOTIF]->(m);
 MATCH (t:Trend {id: "say-so-dance"}), (m:Motif {id: "motif:pandemic-era-viral"}) CREATE (t)-[:USES_MOTIF]->(m);
 CREATE (:Creator {uid: "ref:creator:doja-cat", id: "p1", display: "Doja Cat", global_ref: "creator:doja-cat"});
@@ -492,7 +492,7 @@ MATCH (child:Content {uid: "say-so-dance:c2"}), (parent:Content {uid: "say-so-da
 MATCH (child:Content {uid: "say-so-dance:c3"}), (parent:Content {uid: "say-so-dance:c2"}) CREATE (child)-[:DERIVES_FROM {type: "copy"}]->(parent);
 MATCH (child:Content {uid: "say-so-dance:c4"}), (parent:Content {uid: "say-so-dance:c2"}) CREATE (child)-[:DERIVES_FROM {type: "inspiration"}]->(parent);
 MATCH (child:Content {uid: "say-so-dance:c4"}), (parent:Content {uid: "say-so-dance:c3"}) CREATE (child)-[:DERIVES_FROM {type: "reply"}]->(parent);
-CREATE (:Trend {id: "silhouette-challenge", kind: "challenge", name_default: "Silhouette Challenge"});
+CREATE (:Trend {id: "silhouette-challenge", kind: "challenge", name_original: "Silhouette Challenge"});
 MATCH (t:Trend {id: "silhouette-challenge"}), (m:Motif {id: "format:tiktok-transition"}) CREATE (t)-[:USES_MOTIF]->(m);
 MATCH (t:Trend {id: "silhouette-challenge"}), (m:Motif {id: "sound:sampled-hook"}) CREATE (t)-[:USES_MOTIF]->(m);
 MATCH (t:Trend {id: "silhouette-challenge"}), (m:Motif {id: "motif:pandemic-era-viral"}) CREATE (t)-[:USES_MOTIF]->(m);

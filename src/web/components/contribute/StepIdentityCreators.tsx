@@ -22,6 +22,7 @@ interface StepIdentityCreatorsProps {
   trendId: string;
   kind: string;
   names: Record<string, string>;
+  nameOriginLocale: string;
   aliasesRaw: string;
   motifsRaw: string;
   summaries: Record<string, string>;
@@ -29,6 +30,7 @@ interface StepIdentityCreatorsProps {
   onChangeTrendId: (v: string) => void;
   onChangeKind: (v: string) => void;
   onChangeNames: (v: Record<string, string>) => void;
+  onChangeNameOriginLocale: (v: string) => void;
   onChangeAliases: (v: string) => void;
   onChangeMotifs: (v: string) => void;
   onChangeSummaries: (v: Record<string, string>) => void;
@@ -48,6 +50,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
   trendId,
   kind,
   names,
+  nameOriginLocale,
   aliasesRaw,
   motifsRaw,
   summaries,
@@ -55,6 +58,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
   onChangeTrendId,
   onChangeKind,
   onChangeNames,
+  onChangeNameOriginLocale,
   onChangeAliases,
   onChangeMotifs,
   onChangeSummaries,
@@ -64,9 +68,17 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
 }) => {
   const [showAllLocales, setShowAllLocales] = useState(false);
 
+  const availableLocales = Array.from(
+    new Set([
+      ...orderedLocales,
+      ...Object.keys(names),
+      ...Object.keys(summaries),
+      nameOriginLocale,
+    ])
+  );
   const visibleLocales = showAllLocales
-    ? orderedLocales
-    : orderedLocales.filter(
+    ? availableLocales
+    : availableLocales.filter(
         (code) =>
           code === config.default_locale ||
           code === lang ||
@@ -148,6 +160,21 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
             </label>
           ))}
         </div>
+
+        <label className="block max-w-sm text-xs font-medium text-ink">
+          {t(strings, "contribute.name_origin_locale")}
+          <select
+            value={nameOriginLocale}
+            onChange={(e) => onChangeNameOriginLocale(e.target.value)}
+            className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
+          >
+            {visibleLocales.map((code) => (
+              <option key={code} value={code}>
+                {getLanguageName(code, lang)}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <div className={`grid gap-4 ${showTechnical ? "sm:grid-cols-2" : ""}`}>
           <label className="block text-xs font-medium text-ink">

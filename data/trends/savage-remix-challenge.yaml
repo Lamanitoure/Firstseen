@@ -3,6 +3,7 @@ kind: dance
 names:
   en: "Savage Challenge"
   fr: "Défi Savage"
+name_origin_locale: en
 aliases:
   - "#SavageChallenge"
   - "Savage Dance"

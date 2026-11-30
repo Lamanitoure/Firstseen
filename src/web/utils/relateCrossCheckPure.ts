@@ -76,7 +76,7 @@ export function buildDraftCrossCheckQueries(): DraftCrossCheckQuerySet {
     urlsCypher: [
       "MATCH (c:Content)-[:PART_OF]->(t:Trend)",
       "WHERE c.url <> \"\"",
-      "RETURN c.url AS url, c.id AS step_id, t.id AS trend_id, t.name_default AS trend_name",
+      "RETURN c.url AS url, c.id AS step_id, t.id AS trend_id, t.name_original AS trend_name",
     ].join("\n"),
     creatorsCypher: [
       "MATCH (cr:Creator)<-[:BELONGS_TO]-(a:Account)<-[:POSTED_BY]-(:Content)-[:PART_OF]->(t:Trend)",

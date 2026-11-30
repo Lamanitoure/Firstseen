@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import type { IndexEntry } from "../../../core/export";
-import { getCountryName, pickLocalizedText } from "../../../core/iso";
+import { getCountryName, pickLocalizedText, pickOriginalText } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig, RouteState } from "../../types";
 import {
@@ -33,7 +33,7 @@ export const TrendCard: React.FC<TrendCardProps> = ({
   const currentSlide = slides[safeSlideIdx];
   const activeSlideCountry = currentSlide?.country?.toUpperCase() ?? null;
 
-  const title = pickLocalizedText(trend.names, lang, config.default_locale);
+  const title = pickOriginalText(trend.names, trend.name_origin_locale);
   const summary = pickLocalizedText(trend.summary, lang, config.default_locale);
   const slideCountryName = currentSlide?.country
     ? getCountryName(currentSlide.country, lang)

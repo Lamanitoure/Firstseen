@@ -52,5 +52,5 @@ export {
   getLocaleDirection,
   negotiateLocale,
   pickLocalizedText,
+  pickOriginalText,
 } from "./iso";
-

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { pickOriginalText } from "../core/iso";
 import { normalizeUrl } from "../core/normalize";
 import type { AppConfig, PlatformConfig } from "../schema/config.schema";
 import type { RemoteSignalGateway, SignalRepository } from "./repositories";
@@ -118,10 +119,9 @@ export class SignalService {
     let derivedTitle = input.trendTitle?.trim() ?? "";
     if (!derivedTitle && targetTrendId) {
       const target = trends.find((t) => t.id === targetTrendId);
-      derivedTitle =
-        target?.names[locale] ||
-        target?.names[this.config.default_locale] ||
-        targetTrendId;
+      derivedTitle = target
+        ? pickOriginalText(target.names, target.name_origin_locale)
+        : targetTrendId;
     }
     if (!derivedTitle) {
       derivedTitle = new URL(input.evidenceUrl).hostname.replace(/^www\./, "");

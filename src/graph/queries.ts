@@ -113,7 +113,7 @@ export function loadRuleManifest(config: AppConfig): RuleManifestPayload {
         cypher: [
           "MATCH (t:Trend)<-[:PART_OF]-(c:Content)-[:POSTED_ON]->(p:Platform)",
           "OPTIONAL MATCH (c)-[:DOCUMENTED_IN]->(co:Country)",
-          "RETURN t.id AS trend_id, t.name_default AS trend, p.name AS platform, collect(DISTINCT co.code) AS countries, count(DISTINCT c) AS steps",
+          "RETURN t.id AS trend_id, t.name_original AS trend, p.name AS platform, collect(DISTINCT co.code) AS countries, count(DISTINCT c) AS steps",
           "ORDER BY steps DESC, trend_id ASC",
         ].join("\n"),
       },

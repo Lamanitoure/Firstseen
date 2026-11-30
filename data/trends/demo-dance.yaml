@@ -4,6 +4,7 @@ kind: dance
 names:
   en: "Demo Dance"
   fr: "Danse démo"
+name_origin_locale: en
 aliases:
   - "Demo Step"
   - "Danse Demo CI"

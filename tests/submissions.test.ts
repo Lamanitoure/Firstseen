@@ -39,6 +39,7 @@ function makeSampleTrend(overrides?: Partial<Trend>): Trend {
     id: "sample-origin-dance",
     kind: "dance",
     names: { en: "Sample Origin Dance", fr: "Danse Exemple" },
+    name_origin_locale: "en",
     aliases: ["Sample Dance"],
     motifs: ["hand-wave"],
     summary: { en: "Sample archival dossier used in tests." },

@@ -3,6 +3,7 @@ kind: challenge
 names:
   en: "Jerusalema Dance Challenge"
   fr: "Défi de danse Jerusalema"
+name_origin_locale: en
 aliases:
   - "#JerusalemaDanceChallenge"
   - "#JerusalemaChallenge"

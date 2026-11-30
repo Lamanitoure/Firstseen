@@ -3,6 +3,7 @@ kind: dance
 names:
   en: "Renegade Dance"
   fr: "Danse Renegade"
+name_origin_locale: en
 aliases:
   - "Renegade"
   - "Lottery Dance"

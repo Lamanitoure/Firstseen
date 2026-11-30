@@ -3,6 +3,7 @@ kind: dance
 names:
   en: "In My Feelings / Kiki Challenge"
   fr: "In My Feelings / Défi Kiki"
+name_origin_locale: en
 aliases:
   - "Kiki Challenge"
   - "#DoTheShiggy"

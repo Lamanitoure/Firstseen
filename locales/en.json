@@ -181,6 +181,7 @@
   "contribute.trend_id": "Trend ID (kebab-case)",
   "contribute.kind": "Kind",
   "contribute.trend_name": "Trend name",
+  "contribute.name_origin_locale": "Original name language",
   "contribute.aliases": "Aliases (comma-separated)",
   "contribute.motifs": "Shared motifs (comma-separated)",
   "contribute.motifs_suggestions": "Existing archive motifs",

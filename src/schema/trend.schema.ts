@@ -82,18 +82,29 @@ export const ClaimSchema = z.object({
   certainty: z.string().min(1),
 });
 
-export const TrendSchema = z.object({
-  fixture: z.boolean().optional(),
-  id: z.string().regex(ID_REGEX, "Trend id must be lowercase kebab-case"),
-  kind: z.string().min(1),
-  names: LocalizedTextSchema,
-  aliases: z.array(z.string()).default([]),
-  motifs: z.array(z.string()).default([]),
-  summary: LocalizedTextSchema,
-  creators: z.array(CreatorSchema).min(1),
-  contents: z.array(ContentSchema).min(1),
-  claims: z.array(ClaimSchema).default([]),
-});
+export const TrendSchema = z
+  .object({
+    fixture: z.boolean().optional(),
+    id: z.string().regex(ID_REGEX, "Trend id must be lowercase kebab-case"),
+    kind: z.string().min(1),
+    names: LocalizedTextSchema,
+    name_origin_locale: z.string().trim().min(1),
+    aliases: z.array(z.string()).default([]),
+    motifs: z.array(z.string()).default([]),
+    summary: LocalizedTextSchema,
+    creators: z.array(CreatorSchema).min(1),
+    contents: z.array(ContentSchema).min(1),
+    claims: z.array(ClaimSchema).default([]),
+  })
+  .superRefine((trend, context) => {
+    if (!trend.names[trend.name_origin_locale]?.trim()) {
+      context.addIssue({
+        code: "custom",
+        path: ["name_origin_locale"],
+        message: "name_origin_locale must reference a non-empty names entry",
+      });
+    }
+  });
 
 export type Source = z.infer<typeof SourceSchema>;
 export type Media = z.infer<typeof MediaSchema>;

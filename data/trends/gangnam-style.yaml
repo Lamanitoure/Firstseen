@@ -3,6 +3,7 @@ kind: dance
 names:
   en: "Gangnam Style"
   fr: "Gangnam Style"
+name_origin_locale: en
 aliases:
   - "Oppa Gangnam Style"
   - "Horse Riding Dance"

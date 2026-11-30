@@ -6,7 +6,7 @@ import {
   pathBetween,
   relatedTrendsAnswer,
 } from "../core/answers";
-import { pickLocalizedText } from "../core/iso";
+import { pickLocalizedText, pickOriginalText } from "../core/iso";
 import { runServerCrossCheck } from "../submissions/crossCheck";
 import { ArchiveProposalCommandSchema } from "../submissions/proposal";
 import { SubmissionServiceError } from "../submissions/service";
@@ -294,7 +294,7 @@ export function registerFirstSeenTools(
         return {
           id: trend.id,
           kind: trend.kind,
-          name: pickLocalizedText(trend.names, activeLang, ctx.config.default_locale),
+          name: pickOriginalText(trend.names, trend.name_origin_locale),
           summary: pickLocalizedText(
             trend.summary,
             activeLang,

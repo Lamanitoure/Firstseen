@@ -3,6 +3,7 @@ kind: meme
 names:
   en: "Harlem Shake"
   fr: "Harlem Shake"
+name_origin_locale: en
 aliases:
   - "Harlem Shake Meme"
 motifs:

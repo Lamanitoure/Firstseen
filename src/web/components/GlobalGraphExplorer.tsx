@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { getCountryName, pickLocalizedText } from "../../core/iso";
+import { getCountryName, pickOriginalText } from "../../core/iso";
 import { formatMotifLabel } from "../../core/motifs";
 import { t } from "../i18n";
 import type {
@@ -103,11 +103,11 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
       if (entry.fixture) continue;
       map.set(
         entry.id,
-        pickLocalizedText(entry.names, lang, config.default_locale)
+        pickOriginalText(entry.names, entry.name_origin_locale)
       );
     }
     return map;
-  }, [indexData.trends, lang, config.default_locale]);
+  }, [indexData.trends]);
 
   const executeQuery = useCallback(
     async (cypher: string) => {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { pickLocalizedText } from "../../../core/iso";
+import { pickOriginalText } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig, ExportedTrendPayload } from "../../types";
 import type { StoryPresetKey } from "../CypherExplorer";
@@ -65,7 +65,7 @@ export function useStoryDossier(
 
   useEffect(() => {
     if (!trend) return;
-    const title = pickLocalizedText(trend.names, lang, config.default_locale);
+    const title = pickOriginalText(trend.names, trend.name_origin_locale);
     const appName = t(strings, "app.name");
     const interpretation = t(
       strings,

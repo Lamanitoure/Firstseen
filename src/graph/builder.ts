@@ -1,6 +1,6 @@
 import type { AppConfig } from "../schema/config.schema";
 import type { Trend } from "../schema/trend.schema";
-import { pickLocalizedText } from "../core/iso";
+import { pickLocalizedText, pickOriginalText } from "../core/iso";
 import { getCertaintyRankMap } from "../core/reference";
 import { executeStatements, type CypherStatement, type RelateDb } from "./relate";
 
@@ -30,13 +30,13 @@ export function buildSeedStatements(
   }
 
   for (const trend of trends) {
-    const trendNameDefault = pickLocalizedText(trend.names, defaultLocale, defaultLocale);
+    const trendName = pickOriginalText(trend.names, trend.name_origin_locale);
     statements.push({
-      query: "CREATE (:Trend {id: $id, kind: $kind, name_default: $name_default})",
+      query: "CREATE (:Trend {id: $id, kind: $kind, name_original: $name_original})",
       params: {
         id: trend.id,
         kind: trend.kind,
-        name_default: trendNameDefault,
+        name_original: trendName,
       },
     });
 

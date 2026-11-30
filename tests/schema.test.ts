@@ -12,6 +12,7 @@ function makeBaseTrend() {
     id: "sample-trend",
     kind: "dance",
     names: { en: "Sample Trend" },
+    name_origin_locale: "en",
     aliases: ["Sample Step"],
     motifs: ["sound:test-loop"],
     summary: { en: "A sample documented trend." },
@@ -61,6 +62,20 @@ test("JSON Schema exports derive directly from Zod", () => {
   assert.equal(typeof configSchema, "object");
   assert.ok("properties" in trendSchema);
   assert.ok("properties" in configSchema);
+});
+
+test("a trend declares the locale of its original name", () => {
+  const missingOrigin = makeBaseTrend();
+  delete (missingOrigin as Record<string, unknown>).name_origin_locale;
+  assert.equal(validateTrendObject(missingOrigin, config).valid, false);
+
+  const unresolvedOrigin = makeBaseTrend();
+  unresolvedOrigin.name_origin_locale = "fr";
+  const result = validateTrendObject(unresolvedOrigin, config);
+  assert.equal(result.valid, false);
+  assert.ok(
+    result.issues.some((issue) => issue.path === "name_origin_locale")
+  );
 });
 
 test("V08 rejects invalid ISO 3166-1 country codes and missing country_meaning", () => {

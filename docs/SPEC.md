@@ -114,7 +114,7 @@ Central declarative registry replacing hardcoded constants:
 - **Languages:** Discovered dynamically by scanning `locales/*.json`. Localized fields (`Record<string, string>`) require a non-empty entry for `default_locale` and fall back to `default_locale` for any missing translation.
 
 #### 3.3 Trend Schema (`data/trends/<trend-id>.yaml`)
-- Top-level: `id` (kebab-case), `fixture?` (boolean), `kind` (from config), `names` (`Record<lang, string>`), `aliases?` (`string[]`), `summary` (`Record<lang, string>`), `motifs?` (`string[]`, shared cross-trend motifs like `sound:amapiano-log-drum`), `creators[]`, `contents[]`, `claims[]`.
+- Top-level: `id` (kebab-case), `fixture?` (boolean), `kind` (from config), `names` (`Record<lang, string>`), `name_origin_locale` (a required key in `names`; its value is the stable archival challenge name), `aliases?` (`string[]`), `summary` (`Record<lang, string>`), `motifs?` (`string[]`, shared cross-trend motifs like `sound:amapiano-log-drum`), `creators[]`, `contents[]`, `claims[]`.
 - `creators[]`: `{ id, ref?, display, identity_source? }` (if a creator owns >1 distinct account across contents, `identity_source` HTTPS URL is mandatory).
 - `contents[]`:
   - `id`, `title` (localized), `description?` (localized)
@@ -153,7 +153,7 @@ Derived from the Zod schema + graph/editorial invariants:
 ### S4 — Graph Model & Relate Cypher Rules
 
 **Nodes:**
-- `Trend` (`id`, `kind`, `name_default`)
+- `Trend` (`id`, `kind`, `name_original`)
 - `Content` (`uid`, `id`, `title_default`, `published`, `date_precision`, `certainty`, `certainty_rank`, `availability`, `url`, `archive_url`)
 - `Creator` (`uid`, `id`, `display`, `global_ref`) — merged across trends when `ref` matches
 - `Account` (`uid` = `<platform>:<handle>`, `platform`, `handle`)
@@ -189,7 +189,7 @@ Every Cypher rule has an exact TypeScript twin in `src/core/reference.ts`; parit
   Driven by `data/config.yaml` platform rules: trims whitespace, rejects spaces/missing TLD, normalizes scheme (`https://`), lowercases host, strips `www.`/`m.`, maps alias domains (e.g. `youtu.be/<id>` → `youtube.com/watch?v=<id>`, `twitter.com` → `x.com`), drops tracking query params while preserving significant params declared per platform, strips hash fragments and trailing slashes.
 - **Static & AI-ready artifacts (`site/`):**
   - `/data/<trend-id>.json`: full language-neutral trend payload (including `first_seen`, `journey`, `contents`, `claims`, `confidence_summary`, `bridges`, `meta`).
-  - `/data/index.json`: `schema_version`, `locales`, `trends[]` (with `names`, `aliases`, `kind`, `first_country`, `countries_count`, `has_conflict`, `thumbnail_url`), `urls` (`canonical_url -> trend_id`).
+  - `/data/index.json`: `schema_version`, `locales`, `trends[]` (with `names`, `name_origin_locale`, `aliases`, `kind`, `first_country`, `countries_count`, `has_conflict`, `thumbnail_url`), `urls` (`canonical_url -> trend_id`).
   - `/llms.txt`: concise machine-readable index for AI agents pointing to `/data/index.json`, per-trend JSON endpoints, and `ClaimReview` semantics.
   - `/<lang>/index.html`, `/<lang>/trend/<id>/index.html`, `/index.html`, `sitemap.xml`, `robots.txt`.
 - **Server API routes (Express on port 3000):**

@@ -1,6 +1,6 @@
 import type { AppConfig } from "../schema/config.schema";
 import type { Trend } from "../schema/trend.schema";
-import { pickLocalizedText } from "./iso";
+import { pickLocalizedText, pickOriginalText } from "./iso";
 import { normalizeUrl } from "./normalize";
 import type {
   ConflictingClaimResult,
@@ -16,6 +16,7 @@ export interface ExportedTrendPayload {
   fixture?: boolean;
   kind: string;
   names: Record<string, string>;
+  name_origin_locale: string;
   aliases: string[];
   motifs: string[];
   summary: Record<string, string>;
@@ -79,6 +80,7 @@ export interface IndexEntry {
   fixture?: boolean;
   kind: string;
   names: Record<string, string>;
+  name_origin_locale: string;
   aliases: string[];
   motifs: string[];
   summary: Record<string, string>;
@@ -162,6 +164,7 @@ export function buildTrendJson(
     id: trend.id,
     kind: trend.kind,
     names: trend.names,
+    name_origin_locale: trend.name_origin_locale,
     aliases: trend.aliases,
     motifs: trend.motifs,
     summary: trend.summary,
@@ -272,6 +275,7 @@ export function buildIndex(
       id: trend.id,
       kind: trend.kind,
       names: trend.names,
+      name_origin_locale: trend.name_origin_locale,
       aliases: trend.aliases,
       motifs: trend.motifs,
       summary: trend.summary,
@@ -321,7 +325,7 @@ export function buildClaimReviewJsonLd(
 ): Record<string, unknown> {
   const base = siteUrl.replace(/\/+$/, "");
   const pageUrl = `${base}/${lang}/trend/${trend.id}/`;
-  const name = pickLocalizedText(trend.names, lang, config.default_locale);
+  const name = pickOriginalText(trend.names, trend.name_origin_locale);
   const description = pickLocalizedText(trend.summary, lang, config.default_locale);
   const appName = options?.appName ?? "First Seen";
   const interpretation = options?.interpretation ?? config.interpretation;
@@ -412,7 +416,7 @@ export function buildLlmsTxt(
   ];
 
   for (const trend of [...trends].sort((a, b) => a.id.localeCompare(b.id))) {
-    const title = pickLocalizedText(trend.names, config.default_locale, config.default_locale);
+    const title = pickOriginalText(trend.names, trend.name_origin_locale);
     const summary = pickLocalizedText(trend.summary, config.default_locale, config.default_locale);
     lines.push(`- [${title}](${base}/data/${trend.id}.json): ${summary}`);
   }

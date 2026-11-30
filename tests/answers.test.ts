@@ -38,6 +38,24 @@ test("answers service handles documented, alias, canonical URL, and honest unkno
     assert.equal(byUrl.status, "documented");
     assert.equal(byUrl.trend?.id, "demo-dance");
 
+    const trendsWithFrenchOriginalName = trends.map((trend) =>
+      trend.id === "demo-dance"
+        ? {
+            ...trend,
+            names: { en: "Demo Dance (translated)", fr: "Danse démo originale" },
+            name_origin_locale: "fr",
+          }
+        : trend
+    );
+    const originalName = findOrigin(
+      "Demo Dance (translated)",
+      trendsWithFrenchOriginalName,
+      backend,
+      config,
+      { lang: "en" }
+    );
+    assert.equal(originalName.trend?.name, "Danse démo originale");
+
     // Unknown trend returns explicit not_documented
     const unknown = findOrigin("never-seen-trend-xyz", trends, backend, config);
     assert.equal(unknown.status, "not_documented");

@@ -13,7 +13,6 @@ import {
   readStoredLocale,
   writeStoredLocale,
 } from "./utils/localePreference";
-import { registerWebMcpTools } from "./webmcp";
 import { AppFooter } from "./components/AppFooter";
 import { HomeExplorer } from "./components/HomeExplorer";
 import { StoryView } from "./components/StoryView";
@@ -146,12 +145,25 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (!config || !indexData) return;
-    return registerWebMcpTools(
-      indexData,
-      config,
-      route.lang,
-      t(strings, "policy.interpretation", config.interpretation)
-    );
+    if (!("modelContext" in navigator)) return;
+
+    let active = true;
+    let unregister: (() => void) | undefined;
+
+    void import("./webmcp").then(({ registerWebMcpTools }) => {
+      if (!active) return;
+      unregister = registerWebMcpTools(
+        indexData,
+        config,
+        route.lang,
+        t(strings, "policy.interpretation", config.interpretation)
+      );
+    });
+
+    return () => {
+      active = false;
+      unregister?.();
+    };
   }, [config, indexData, route.lang, strings]);
 
   const navigate = useCallback((next: RouteState) => {

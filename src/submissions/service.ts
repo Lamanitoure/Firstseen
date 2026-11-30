@@ -266,6 +266,7 @@ export class SubmissionService {
         trendId: candidate.id,
         yaml,
         summary,
+        proposal: atomicProposal.data,
       });
 
       const record: StoredSubmission = {

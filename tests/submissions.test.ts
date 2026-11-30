@@ -15,6 +15,7 @@ import {
   ArchiveProposalSchema,
   compileTrendProposal,
 } from "../src/submissions/proposal";
+import { parseGitHubSubmissionManifest } from "../src/submissions/githubAdapter";
 import { verifyHumanSubmission } from "../src/submissions/turnstile";
 import {
   isBlockedIpAddress,
@@ -392,6 +393,26 @@ test("ArchiveProposalSchema rejects empty and mixed creation proposals", () => {
     }).success,
     false
   );
+});
+
+test("GitHub PR manifests restore an atomic proposal without trusting prose", () => {
+  const proposal = {
+    targetTrendId: "sample-origin-dance",
+    baseTrendRevision: null,
+    operations: [{ type: "create_trend" as const, trend: makeSampleTrend() }],
+  };
+  const body = [
+    "A human-readable summary can change.",
+    "<!-- firstseen-proposal",
+    JSON.stringify({ version: 1, mode: "new", proposal }),
+    "-->",
+  ].join("\n");
+  assert.deepEqual(parseGitHubSubmissionManifest(body), {
+    version: 1,
+    mode: "new",
+    proposal,
+  });
+  assert.equal(parseGitHubSubmissionManifest("<!-- firstseen-proposal\n{}\n-->"), null);
 });
 
 test("SubmissionService composes independent atomic corrections on the latest archive revision", async () => {

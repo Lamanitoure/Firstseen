@@ -5,6 +5,7 @@ import type {
   SubmissionDiffSummary,
   SubmissionStatus,
 } from "./types";
+import type { ArchiveProposal } from "./proposal";
 
 export interface SubmissionRepository {
   list(): StoredSubmission[];
@@ -38,6 +39,7 @@ export interface RemoteSubmissionGateway {
     trendId: string;
     yaml: string;
     summary: SubmissionDiffSummary;
+    proposal: ArchiveProposal;
   }): Promise<{ prNumber: number; prUrl: string; branchName: string }>;
   listOpenSubmissionPrs(): Promise<StoredSubmission[]>;
   mergePullRequest(prNumber: number): Promise<void>;

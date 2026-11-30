@@ -1,6 +1,13 @@
 import { ID_REGEX } from "../schema/trend.schema";
+import { z } from "zod";
+import { ArchiveProposalSchema, type ArchiveProposal } from "./proposal";
 import type { RemoteSignalGateway, RemoteSubmissionGateway } from "./repositories";
-import type { SignalRecord, StoredSubmission, SubmissionDiffSummary } from "./types";
+import type {
+  ContributionMode,
+  SignalRecord,
+  StoredSubmission,
+  SubmissionDiffSummary,
+} from "./types";
 
 export interface GitHubRepoConfig {
   token: string;
@@ -47,10 +54,38 @@ export function resolveGitHubConfig(options: {
   return null;
 }
 
-function buildPrBodyMarkdown(
-  trackingId: string,
-  summary: SubmissionDiffSummary
-): string {
+const GitHubSubmissionManifestSchema = z.object({
+  version: z.literal(1),
+  mode: z.enum(["new", "correction", "earlier_trace"]),
+  proposal: ArchiveProposalSchema,
+});
+
+type GitHubSubmissionManifest = z.infer<typeof GitHubSubmissionManifestSchema>;
+
+function submissionManifestComment(manifest: GitHubSubmissionManifest): string {
+  return `<!-- firstseen-proposal\n${JSON.stringify(manifest)}\n-->`;
+}
+
+/** Reads only the machine manifest that First Seen embeds in its own PRs. */
+export function parseGitHubSubmissionManifest(
+  body: string | null | undefined
+): GitHubSubmissionManifest | null {
+  const match = (body ?? "").match(/<!--\s*firstseen-proposal\s*\n([\s\S]*?)\n\s*-->/i);
+  if (!match) return null;
+  try {
+    const parsed = GitHubSubmissionManifestSchema.safeParse(JSON.parse(match[1]));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+function buildPrBodyMarkdown(input: {
+  trackingId: string;
+  summary: SubmissionDiffSummary;
+  proposal: ArchiveProposal;
+}): string {
+  const { trackingId, summary, proposal } = input;
   const lines: string[] = [
     `### ${summary.trendTitle} (\`${summary.trendId}\`)`,
     "",
@@ -79,6 +114,14 @@ function buildPrBodyMarkdown(
   if (summary.contributorNote) {
     lines.push("", "#### Contributor note", summary.contributorNote);
   }
+  lines.push(
+    "",
+    submissionManifestComment({
+      version: 1,
+      mode: summary.mode,
+      proposal,
+    })
+  );
   return lines.join("\n");
 }
 
@@ -158,6 +201,7 @@ export class GitHubSubmissionAdapter
     trendId: string;
     yaml: string;
     summary: SubmissionDiffSummary;
+    proposal: ArchiveProposal;
   }): Promise<{ prNumber: number; prUrl: string; branchName: string }> {
     if (!ID_REGEX.test(input.trendId)) {
       throw new Error("Invalid trend ID");
@@ -218,7 +262,7 @@ export class GitHubSubmissionAdapter
           title: prTitle,
           head: branchName,
           base: baseBranch,
-          body: buildPrBodyMarkdown(input.trackingId, input.summary),
+          body: buildPrBodyMarkdown(input),
         }),
       }
     );
@@ -250,35 +294,47 @@ export class GitHubSubmissionAdapter
       const match = pr.head.ref.match(/^submission\/(fs-[^/]+)-([a-z0-9-]+)$/i);
       const trackingId = match ? match[1].toUpperCase() : `PR-${pr.number}`;
       const trendId = match ? match[2] : `pr-${pr.number}`;
-      return {
-        id: `gh-${pr.number}`,
-        mode: pr.title.includes("Earlier trace")
+      const manifest = parseGitHubSubmissionManifest(pr.body);
+      const mode: ContributionMode = manifest?.mode ??
+        (pr.title.includes("Earlier trace")
           ? "earlier_trace"
           : pr.title.includes("Correction")
             ? "correction"
-            : "new",
-        targetTrendId: trendId,
+            : "new");
+      return {
+        id: `gh-${pr.number}`,
+        mode,
+        targetTrendId: manifest?.proposal.targetTrendId ?? trendId,
         trendTitle: pr.title.replace(/^\[[^\]]+\]\s*/, "").replace(/\s*\(FS-[^)]+\)$/, ""),
         summary: {
-          mode: pr.title.includes("Earlier trace")
-            ? "earlier_trace"
-            : pr.title.includes("Correction")
-              ? "correction"
-              : "new",
-          trendId,
+          mode,
+          trendId: manifest?.proposal.targetTrendId ?? trendId,
           trendTitle: pr.title,
           addedSteps: [],
           modifiedSteps: [],
           removedSteps: [],
           earliestBefore: null,
           earliestAfter: null,
-          isEarlierTrace: pr.title.includes("Earlier trace"),
+          isEarlierTrace: mode === "earlier_trace",
           changedFields: ["github_pr"],
           contributorNote: pr.body ?? undefined,
         },
         urlChecks: [],
         status: "pending",
         provider: "github",
+        ...(manifest
+          ? {
+              proposal: manifest.proposal,
+              audit: [
+                {
+                  type: "submitted" as const,
+                  at: pr.created_at,
+                  actor: "contributor" as const,
+                  proposal: manifest.proposal,
+                },
+              ],
+            }
+          : {}),
         prNumber: pr.number,
         prUrl: pr.html_url,
         branchName: pr.head.ref,

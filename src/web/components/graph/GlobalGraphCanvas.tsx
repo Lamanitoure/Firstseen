@@ -4,6 +4,7 @@ import type {
   GlobalGraphSnapshot,
   GlobalNodeKind,
 } from "../../utils/relateRuntime";
+import { useTheme } from "../../utils/themeContext";
 import { getThemeTokens } from "../../utils/themeTokens";
 import { computeGlobalGraphLayout } from "./globalGraphUtils";
 
@@ -26,7 +27,8 @@ export const GlobalGraphCanvas: React.FC<GlobalGraphCanvasProps> = ({
   formatNodeLabel,
   onSelectNode,
 }) => {
-  const tokens = useMemo(() => getThemeTokens(), []);
+  const { theme } = useTheme();
+  const tokens = useMemo(() => getThemeTokens(), [theme]);
   const layout = useMemo(
     () => computeGlobalGraphLayout(graph.nodes),
     [graph.nodes]

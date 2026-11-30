@@ -160,7 +160,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
       <div className="max-w-3xl">
-        <p className="font-mono-tabular text-xs font-medium text-lapis">
+        <p className="font-mono-tabular text-xs font-medium text-lapis-ink">
           t₀ · V{config.schema_version}
         </p>
         <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink">
@@ -280,7 +280,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                 onClick={() =>
                   setActiveStep((s) => (s < 3 ? ((s + 1) as WizardStep) : s))
                 }
-                className="inline-flex cursor-pointer items-center gap-1.5 bg-stage px-4 py-2 text-xs font-semibold text-stage-ink transition-colors hover:bg-lapis"
+                className="inline-flex cursor-pointer items-center gap-1.5 bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:bg-lapis hover:text-white"
               >
                 <span>{t(strings, "contribute.wizard_next")}</span>
                 <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />

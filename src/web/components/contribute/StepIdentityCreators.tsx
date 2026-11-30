@@ -78,7 +78,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
             <button
               type="button"
               onClick={() => setShowAllLocales((v) => !v)}
-              className="cursor-pointer font-mono-tabular text-xs text-lapis hover:underline"
+              className="cursor-pointer font-mono-tabular text-xs text-lapis-ink hover:underline"
             >
               {showAllLocales
                 ? t(strings, "contribute.hide_extra_locales")
@@ -192,7 +192,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
               className="space-y-3 border border-hairline bg-paper p-4"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-tabular text-xs font-semibold text-lapis">
+                <span className="font-mono-tabular text-xs font-semibold text-lapis-ink">
                   {creator.id || `p${idx + 1}`}
                 </span>
                 {creators.length > 1 && (
@@ -200,7 +200,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
                     type="button"
                     onClick={() => onRemoveCreator(idx)}
                     aria-label={`${t(strings, "contribute.remove")} ${creator.id}`}
-                    className="inline-flex cursor-pointer items-center gap-1 text-xs text-ochre hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs text-ochre-ink hover:underline"
                   >
                     <Trash2 className="h-3 w-3" aria-hidden="true" />
                     <span>{t(strings, "contribute.remove")}</span>

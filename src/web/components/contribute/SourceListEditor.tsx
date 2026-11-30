@@ -107,7 +107,7 @@ export const SourceListEditor: React.FC<SourceListEditorProps> = ({
                 type="button"
                 onClick={() => onChange(sources.filter((_, i) => i !== srcIdx))}
                 aria-label={`${t(strings, "contribute.remove")} ${idPrefix} source ${srcIdx + 1}`}
-                className="cursor-pointer text-xs text-ochre hover:underline"
+                className="cursor-pointer text-xs text-ochre-ink hover:underline"
               >
                 {t(strings, "contribute.remove")}
               </button>

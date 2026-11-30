@@ -28,12 +28,12 @@ export const ConflictComparator: React.FC<ConflictComparatorProps> = ({
   return (
     <section
       aria-labelledby="conflict-heading"
-      className="border border-ochre/40 bg-surface p-5 sm:p-6"
+      className="border border-ochre-ink/40 bg-surface p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-4">
         <h2
           id="conflict-heading"
-          className="font-mono-tabular text-xs font-semibold text-ochre"
+          className="font-mono-tabular text-xs font-semibold text-ochre-ink"
         >
           t₀ · {t(strings, "conflict.title")}
         </h2>
@@ -44,8 +44,8 @@ export const ConflictComparator: React.FC<ConflictComparatorProps> = ({
 
       <div className="mt-5 grid gap-5 md:grid-cols-2">
         {/* Left Column: Earliest Documented Trace (t0) */}
-        <div className="border border-lapis/30 bg-paper p-4">
-          <p className="font-mono-tabular text-xs font-semibold text-lapis">
+        <div className="border border-lapis-ink/35 bg-paper p-4">
+          <p className="font-mono-tabular text-xs font-semibold text-lapis-ink">
             t₀ · {t(strings, "conflict.earliest_label")}
           </p>
           {earliest ? (
@@ -60,7 +60,7 @@ export const ConflictComparator: React.FC<ConflictComparatorProps> = ({
                   : ""}
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <span className="font-mono-tabular text-xs font-medium text-forest">
+                <span className="font-mono-tabular text-xs font-medium text-forest-ink">
                   {t(strings, `certainty.${earliest.certainty}`, earliest.certainty)}
                 </span>
                 {earliest.sources.slice(0, 2).map((src) => (
@@ -69,7 +69,7 @@ export const ConflictComparator: React.FC<ConflictComparatorProps> = ({
                     href={src.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-lapis underline underline-offset-4"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-lapis-ink underline underline-offset-4"
                   >
                     <span>{src.publisher || t(strings, "story.source")}</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -93,9 +93,9 @@ export const ConflictComparator: React.FC<ConflictComparatorProps> = ({
             );
 
             return (
-              <div key={claim.id} className="border border-ochre/30 bg-paper p-4">
+              <div key={claim.id} className="border border-ochre-ink/30 bg-paper p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-mono-tabular text-xs font-semibold text-ochre">
+                  <p className="font-mono-tabular text-xs font-semibold text-ochre-ink">
                     {t(strings, "conflict.claim_by")}: {creatorName}
                   </p>
                   {conflictMeta?.structural_conflict && (
@@ -121,7 +121,7 @@ export const ConflictComparator: React.FC<ConflictComparatorProps> = ({
                       href={src.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-lapis underline underline-offset-4"
+                      className="inline-flex items-center gap-1 font-medium text-lapis-ink underline underline-offset-4"
                     >
                       <span>{src.publisher || t(strings, "story.source")}</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />

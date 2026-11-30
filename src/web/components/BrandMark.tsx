@@ -21,7 +21,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ label }) => {
           strokeOpacity="0.35"
           strokeWidth="1.5"
         />
-        <circle cx="5" cy="8" r="3.5" className="fill-lapis" />
+        <circle cx="5" cy="8" r="3.5" className="fill-lapis-ink" />
         <circle cx="15" cy="8" r="2.2" fill="currentColor" />
         <circle cx="23" cy="8" r="2.2" fill="currentColor" fillOpacity="0.55" />
       </svg>

@@ -13,10 +13,13 @@ export interface ThemeTokens {
   stageMuted: string;
   lapis: string;
   lapisBright: string;
+  lapisInk: string;
   forest: string;
   forestBright: string;
+  forestInk: string;
   ochre: string;
   ochreBright: string;
+  ochreInk: string;
   fontDisplay: string;
   fontSans: string;
   fontMono: string;
@@ -37,10 +40,13 @@ const DEFAULT_TOKENS: ThemeTokens = {
   stageMuted: "#a1a1aa",
   lapis: "#1d4ed8",
   lapisBright: "#3b82f6",
+  lapisInk: "#1d4ed8",
   forest: "#15803d",
   forestBright: "#22c55e",
+  forestInk: "#15803d",
   ochre: "#c2410c",
   ochreBright: "#f97316",
+  ochreInk: "#c2410c",
   fontDisplay: '"Fraunces", Georgia, serif',
   fontSans: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
   fontMono: '"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace',
@@ -72,10 +78,13 @@ export function getThemeTokens(): ThemeTokens {
     stageMuted: readVar("--color-stage-muted", DEFAULT_TOKENS.stageMuted),
     lapis: readVar("--color-lapis", DEFAULT_TOKENS.lapis),
     lapisBright: readVar("--color-lapis-bright", DEFAULT_TOKENS.lapisBright),
+    lapisInk: readVar("--color-lapis-ink", DEFAULT_TOKENS.lapisInk),
     forest: readVar("--color-forest", DEFAULT_TOKENS.forest),
     forestBright: readVar("--color-forest-bright", DEFAULT_TOKENS.forestBright),
+    forestInk: readVar("--color-forest-ink", DEFAULT_TOKENS.forestInk),
     ochre: readVar("--color-ochre", DEFAULT_TOKENS.ochre),
     ochreBright: readVar("--color-ochre-bright", DEFAULT_TOKENS.ochreBright),
+    ochreInk: readVar("--color-ochre-ink", DEFAULT_TOKENS.ochreInk),
     fontDisplay: readVar("--font-display", DEFAULT_TOKENS.fontDisplay),
     fontSans: readVar("--font-sans", DEFAULT_TOKENS.fontSans),
     fontMono: readVar("--font-mono", DEFAULT_TOKENS.fontMono),

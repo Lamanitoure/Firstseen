@@ -24,11 +24,11 @@ export const ExportValidationAside: React.FC<ExportValidationAsideProps> = ({
     <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
       <div className="border border-hairline bg-surface p-5">
         {validation.valid ? (
-          <p className="font-mono-tabular text-xs font-semibold text-forest">
+          <p className="font-mono-tabular text-xs font-semibold text-forest-ink">
             {t(strings, "contribute.validation_ok")}
           </p>
         ) : (
-          <ul className="space-y-1.5 font-mono-tabular text-xs text-ochre">
+          <ul className="space-y-1.5 font-mono-tabular text-xs text-ochre-ink">
             {validation.issues.map((issue, idx) => (
               <li key={`${issue.code}-${idx}`}>
                 [{issue.code}] {issue.path || t(strings, "contribute.root_label")}:{" "}

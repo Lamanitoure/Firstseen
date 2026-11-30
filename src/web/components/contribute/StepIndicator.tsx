@@ -39,7 +39,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
             onClick={() => onSelectStep(step)}
             className={`flex cursor-pointer items-center justify-between gap-2 border px-4 py-3 text-start text-xs transition-colors ${
               isCurrent
-                ? "border-stage bg-stage font-semibold text-stage-ink"
+                ? "border-ink bg-ink font-semibold text-paper"
                 : "border-hairline bg-surface text-ink hover:border-ink/40"
             }`}
           >
@@ -50,7 +50,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
             {count > 0 && (
               <span
                 className={`shrink-0 font-mono-tabular text-[11px] ${
-                  isCurrent ? "text-ochre-bright" : "text-ochre"
+                  isCurrent ? "text-ochre-bright dark:text-ochre" : "text-ochre-ink"
                 }`}
               >
                 {count}

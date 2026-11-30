@@ -33,13 +33,19 @@ export function renderShareCardDataUrl(
   // Obsidian Darkroom origin trace band at bottom
   ctx.fillStyle = tokens.stage;
   ctx.fillRect(32, 376, width - 64, height - 408);
+  ctx.strokeStyle = tokens.stageBorder;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(32, 376);
+  ctx.lineTo(width - 32, 376);
+  ctx.stroke();
 
   // Header brand + t0 trace signature
-  ctx.fillStyle = tokens.lapis;
+  ctx.fillStyle = tokens.lapisInk;
   ctx.beginPath();
   ctx.arc(82, 92, 6, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = tokens.lapis;
+  ctx.strokeStyle = tokens.lapisInk;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(88, 92);

@@ -51,7 +51,7 @@ export const ArchiveFilterBar: React.FC<ArchiveFilterBarProps> = ({
           aria-pressed={kindFilter === "all"}
           className={`cursor-pointer whitespace-nowrap px-2.5 py-1 transition-colors ${
             kindFilter === "all"
-              ? "bg-stage font-semibold text-stage-ink"
+              ? "bg-ink font-semibold text-paper"
               : "text-ink-muted hover:text-ink"
           }`}
         >
@@ -65,7 +65,7 @@ export const ArchiveFilterBar: React.FC<ArchiveFilterBarProps> = ({
             aria-pressed={kindFilter === k.id}
             className={`cursor-pointer whitespace-nowrap px-2.5 py-1 transition-colors ${
               kindFilter === k.id
-                ? "bg-stage font-semibold text-stage-ink"
+                ? "bg-ink font-semibold text-paper"
                 : "text-ink-muted hover:text-ink"
             }`}
           >

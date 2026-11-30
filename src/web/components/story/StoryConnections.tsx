@@ -41,7 +41,7 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
             <button
               type="button"
               onClick={() => onSelectRule("platform_bridges")}
-              className="cursor-pointer font-mono-tabular text-xs text-lapis underline-offset-4 hover:underline"
+              className="cursor-pointer font-mono-tabular text-xs text-lapis-ink underline-offset-4 hover:underline"
             >
               openCypher
             </button>
@@ -57,7 +57,7 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
                   <div className="flex items-center gap-1.5 font-mono-tabular font-semibold text-ink">
                     <span>{b.from_country ?? b.from_id.toUpperCase()}</span>
                     <ArrowRight
-                      className="h-3 w-3 text-lapis rtl:rotate-180"
+                      className="h-3 w-3 text-lapis-ink rtl:rotate-180"
                       aria-hidden="true"
                     />
                     <span>{b.to_country ?? b.to_id.toUpperCase()}</span>
@@ -90,7 +90,7 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
             <button
               type="button"
               onClick={() => onSelectRule("related_trends")}
-              className="cursor-pointer font-mono-tabular text-xs text-lapis underline-offset-4 hover:underline"
+              className="cursor-pointer font-mono-tabular text-xs text-lapis-ink underline-offset-4 hover:underline"
             >
               openCypher
             </button>

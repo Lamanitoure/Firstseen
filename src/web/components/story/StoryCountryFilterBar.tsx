@@ -37,7 +37,7 @@ export const StoryCountryFilterBar: React.FC<StoryCountryFilterBarProps> = ({
           aria-pressed={activeCountry === null}
           className={`cursor-pointer whitespace-nowrap border px-2.5 py-1 transition-colors ${
             activeCountry === null
-              ? "border-stage bg-stage font-semibold text-stage-ink"
+              ? "border-ink bg-ink font-semibold text-paper"
               : "border-hairline bg-paper text-ink-muted hover:text-ink"
           }`}
         >
@@ -70,7 +70,7 @@ export const StoryCountryFilterBar: React.FC<StoryCountryFilterBarProps> = ({
           <button
             type="button"
             onClick={() => onSelectRule("lineage_confidence")}
-            className="cursor-pointer font-semibold text-lapis underline-offset-4 hover:underline"
+            className="cursor-pointer font-semibold text-lapis-ink underline-offset-4 hover:underline"
           >
             {t(
               strings,

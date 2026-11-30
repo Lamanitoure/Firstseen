@@ -20,7 +20,7 @@ export const UnknownTrendPanel: React.FC<UnknownTrendPanelProps> = ({
 
   return (
     <div className="mt-8 border border-hairline bg-surface p-8 text-start">
-      <p className="font-mono-tabular text-xs font-semibold text-ochre">
+      <p className="font-mono-tabular text-xs font-semibold text-ochre-ink">
         t₀ · 404
       </p>
       <h3 className="mt-2 font-display text-2xl font-semibold text-ink">
@@ -41,7 +41,7 @@ export const UnknownTrendPanel: React.FC<UnknownTrendPanelProps> = ({
           onClick={() =>
             onNavigate({ view: "contribute", lang, prefillUrl })
           }
-          className="mt-5 inline-flex cursor-pointer items-center gap-2 bg-stage px-4 py-2 text-xs font-semibold text-stage-ink transition-colors hover:bg-lapis"
+          className="mt-5 inline-flex cursor-pointer items-center gap-2 bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:bg-lapis hover:text-white"
         >
           <span>{t(strings, "unknown.cta")}</span>
           <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />

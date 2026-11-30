@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { getCountryName, pickLocalizedText } from "../../core/iso";
 import { t } from "../i18n";
 import type { AppConfig, ExportedTrendPayload } from "../types";
+import { useTheme } from "../utils/themeContext";
 import { getThemeTokens } from "../utils/themeTokens";
 import { computeDagLayout } from "./story/storyUtils";
 
@@ -24,7 +25,8 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
   selectedStepId,
   onSelectStep,
 }) => {
-  const tokens = useMemo(() => getThemeTokens(), []);
+  const { theme } = useTheme();
+  const tokens = useMemo(() => getThemeTokens(), [theme]);
   const layout = useMemo(() => computeDagLayout(trend.journey), [trend.journey]);
 
   return (

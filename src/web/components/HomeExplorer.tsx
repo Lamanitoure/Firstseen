@@ -124,7 +124,7 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
       <section className="grid items-stretch gap-8 lg:grid-cols-12">
         <div className="flex flex-col justify-center lg:col-span-7">
           <div>
-            <p className="font-mono-tabular text-xs font-medium text-lapis">
+            <p className="font-mono-tabular text-xs font-medium text-lapis-ink">
               t₀ · {t(strings, "home.kicker")}
             </p>
             <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
@@ -158,7 +158,7 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
                 </div>
                 <button
                   type="submit"
-                  className="cursor-pointer whitespace-nowrap rounded-xl bg-stage px-5 py-2.5 text-sm font-semibold text-stage-ink transition-colors hover:bg-lapis focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                  className="cursor-pointer whitespace-nowrap rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-lapis hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
                 >
                   {t(strings, "home.submit")}
                 </button>

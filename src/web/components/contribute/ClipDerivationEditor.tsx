@@ -99,7 +99,7 @@ export const ClipDerivationEditor: React.FC<ClipDerivationEditorProps> = ({
               type="button"
               onClick={() => onChange(derivesFrom.filter((_, i) => i !== eIdx))}
               aria-label={`${t(strings, "contribute.remove")} ${stepId} -> ${edge.id}`}
-              className="w-full cursor-pointer border border-hairline bg-surface px-2 py-1.5 text-xs text-ochre hover:border-ochre"
+              className="w-full cursor-pointer border border-hairline bg-surface px-2 py-1.5 text-xs text-ochre-ink hover:border-ochre-ink"
             >
               {t(strings, "contribute.remove")}
             </button>

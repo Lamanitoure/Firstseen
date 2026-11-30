@@ -51,7 +51,7 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
             <button
               type="button"
               onClick={() => setShowAllLocales((v) => !v)}
-              className="cursor-pointer font-mono-tabular text-xs text-lapis hover:underline"
+              className="cursor-pointer font-mono-tabular text-xs text-lapis-ink hover:underline"
             >
               {showAllLocales
                 ? t(strings, "contribute.hide_extra_locales")
@@ -87,7 +87,7 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
               className="space-y-4 border border-hairline bg-paper p-4"
             >
               <div className="flex items-center justify-between gap-2 border-b border-hairline pb-2">
-                <span className="font-mono-tabular text-xs font-semibold text-lapis">
+                <span className="font-mono-tabular text-xs font-semibold text-lapis-ink">
                   {sIdx === 0 ? `t₀ · ${step.id || "c1"}` : step.id || `c${sIdx + 1}`}
                 </span>
                 {contents.length > 1 && (
@@ -95,7 +95,7 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                     type="button"
                     onClick={() => onRemoveStep(sIdx)}
                     aria-label={`${t(strings, "contribute.remove")} ${step.id}`}
-                    className="inline-flex cursor-pointer items-center gap-1 text-xs text-ochre hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs text-ochre-ink hover:underline"
                   >
                     <Trash2 className="h-3 w-3" aria-hidden="true" />
                     <span>{t(strings, "contribute.remove")}</span>

@@ -9,6 +9,8 @@
   "nav.document_cta": "Documentar una tendencia",
   "nav.aria_label": "Navegación principal",
   "lang.switch_label": "Idioma",
+  "theme.switch_to_dark": "Cambiar a modo oscuro",
+  "theme.switch_to_light": "Cambiar a modo claro",
   "home.kicker": "Archivo abierto de procedencia",
   "home.title": "¿De dónde viene esta tendencia?",
   "home.subtitle": "Pega un enlace o busca por nombre, alias o creador. Cada registro muestra el primer rastro documentado con fuentes públicas verificables.",

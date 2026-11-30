@@ -3,6 +3,7 @@ import { t } from "../i18n";
 import type { RouteState } from "../types";
 import { BrandMark } from "./BrandMark";
 import { LanguageSelector } from "./LanguageSelector";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface TopBarProps {
   lang: string;
@@ -42,7 +43,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="sticky top-0 z-30 border-b border-hairline bg-surface/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:gap-8 sm:px-8 sm:py-3.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-2.5 py-2.5 sm:gap-8 sm:px-8 sm:py-3.5">
         {/* Zone 1: Single-line Brand Mark */}
         <a
           href={`/${lang}/`}
@@ -50,7 +51,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             e.preventDefault();
             onNavigate({ view: "home", lang });
           }}
-          className="shrink-0 whitespace-nowrap font-display text-base font-semibold tracking-tight text-ink transition-colors hover:text-lapis focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:text-xl"
+          className="shrink-0 whitespace-nowrap font-display text-sm font-semibold tracking-tight text-ink transition-colors hover:text-lapis-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:text-xl"
         >
           <BrandMark label={t(strings, "app.name")} />
         </a>
@@ -58,7 +59,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Zone 2: Single-line Navigation */}
         <nav
           aria-label={t(strings, "nav.aria_label")}
-          className="flex min-w-0 items-center gap-3 text-xs font-medium text-ink-muted sm:gap-7 sm:text-sm"
+          className="flex min-w-0 items-center gap-2 text-[11px] font-medium text-ink-muted sm:gap-7 sm:text-sm"
         >
           <a
             href={`/${lang}/`}
@@ -104,8 +105,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           </a>
         </nav>
 
-        {/* Zone 3: Locale & Primary CTA */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        {/* Zone 3: Theme, Locale & Primary CTA */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <ThemeToggle strings={strings} />
           <LanguageSelector
             lang={lang}
             defaultLocale={defaultLocale}
@@ -119,7 +121,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               e.preventDefault();
               onNavigate({ view: "contribute", lang });
             }}
-            className="hidden shrink-0 whitespace-nowrap bg-stage px-4 py-2 text-xs font-semibold tracking-wide text-stage-ink transition-colors hover:bg-lapis focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:inline-block"
+            className="hidden shrink-0 whitespace-nowrap bg-ink px-4 py-2 text-xs font-semibold tracking-wide text-paper transition-colors hover:bg-lapis hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:inline-block"
           >
             {t(strings, "nav.document_cta")}
           </a>

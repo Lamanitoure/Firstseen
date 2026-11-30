@@ -49,7 +49,7 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
             <button
               type="button"
               onClick={() => setShowAllLocales((v) => !v)}
-              className="cursor-pointer font-mono-tabular text-xs text-lapis hover:underline"
+              className="cursor-pointer font-mono-tabular text-xs text-lapis-ink hover:underline"
             >
               {showAllLocales
                 ? t(strings, "contribute.hide_extra_locales")
@@ -89,14 +89,14 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
                 className="space-y-3 border border-hairline bg-paper p-4"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-tabular text-xs font-semibold text-ochre">
+                  <span className="font-mono-tabular text-xs font-semibold text-ochre-ink">
                     {claim.id || `k${cIdx + 1}`}
                   </span>
                   <button
                     type="button"
                     onClick={() => onRemoveClaim(cIdx)}
                     aria-label={`${t(strings, "contribute.remove")} ${claim.id}`}
-                    className="inline-flex cursor-pointer items-center gap-1 text-xs text-ochre hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs text-ochre-ink hover:underline"
                   >
                     <Trash2 className="h-3 w-3" aria-hidden="true" />
                     <span>{t(strings, "contribute.remove")}</span>

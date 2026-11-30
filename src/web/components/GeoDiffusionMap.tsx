@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { getCountryName } from "../../core/iso";
 import { t } from "../i18n";
 import type { ExportedTrendPayload } from "../types";
+import { useTheme } from "../utils/themeContext";
 import { getThemeTokens } from "../utils/themeTokens";
 import { buildWorldProjection } from "../utils/worldGeo";
 
@@ -25,7 +26,8 @@ export const GeoDiffusionMap: React.FC<GeoDiffusionMapProps> = ({
   focusedCountry = null,
   onSelectCountry,
 }) => {
-  const tokens = useMemo(() => getThemeTokens(), []);
+  const { theme } = useTheme();
+  const tokens = useMemo(() => getThemeTokens(), [theme]);
   const world = useMemo(() => buildWorldProjection(WIDTH, HEIGHT), []);
 
   const { points, arcs, activeCountriesSet } = useMemo(() => {

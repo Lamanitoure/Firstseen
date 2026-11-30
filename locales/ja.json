@@ -9,6 +9,8 @@
   "nav.document_cta": "トレンドを記録",
   "nav.aria_label": "メインナビゲーション",
   "lang.switch_label": "言語",
+  "theme.switch_to_dark": "ダークモードに切り替え",
+  "theme.switch_to_light": "ライトモードに切り替え",
   "home.kicker": "オープン来歴アーカイブ",
   "home.title": "このトレンドはどこから来たのか？",
   "home.subtitle": "リンクを貼り付けるか、名前・別名・クリエイター名で検索できます。すべての記録は検証可能な公開情報に基づく最古の痕跡を示します。",

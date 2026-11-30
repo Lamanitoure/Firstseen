@@ -70,7 +70,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate({ view: "home", lang })}
-          className="mt-6 inline-flex cursor-pointer items-center gap-2 bg-stage px-4 py-2 text-xs font-semibold text-stage-ink"
+          className="mt-6 inline-flex cursor-pointer items-center gap-2 bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:bg-lapis hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
           <span>{t(strings, "story.back")}</span>
@@ -133,7 +133,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
                 aria-pressed={dossier.activeTab === tabKey}
                 className={`cursor-pointer whitespace-nowrap px-3 py-1.5 transition-colors ${
                   dossier.activeTab === tabKey
-                    ? "bg-stage font-semibold text-stage-ink"
+                    ? "bg-ink font-semibold text-paper"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >

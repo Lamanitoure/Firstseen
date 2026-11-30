@@ -112,7 +112,7 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
             aria-pressed={timelineMode === "focus"}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 transition-colors ${
               timelineMode === "focus"
-                ? "bg-stage font-semibold text-stage-ink"
+                ? "bg-ink font-semibold text-paper"
                 : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -126,7 +126,7 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
             aria-pressed={timelineMode === "all"}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 transition-colors ${
               timelineMode === "all"
-                ? "bg-stage font-semibold text-stage-ink"
+                ? "bg-ink font-semibold text-paper"
                 : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -175,7 +175,7 @@ export const StoryChronicleRail: React.FC<StoryChronicleRailProps> = ({
               }`}
             >
               <div className="flex items-center justify-between gap-2 font-mono-tabular text-[11px]">
-                <span className={isOrigin ? "font-semibold text-lapis" : "text-ink-muted"}>
+                <span className={isOrigin ? "font-semibold text-lapis-ink" : "text-ink-muted"}>
                   {isOrigin ? `t₀ · ${step.published}` : step.published}
                 </span>
                 <span className="truncate text-ink-muted">{countryLabel}</span>

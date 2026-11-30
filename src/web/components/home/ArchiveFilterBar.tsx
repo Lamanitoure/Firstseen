@@ -47,14 +47,14 @@ export const ArchiveFilterBar: React.FC<ArchiveFilterBarProps> = ({
   return (
     <div className="flex flex-wrap items-center gap-2.5 text-xs">
       {/* Kind Segmented Filter */}
-      <div className="flex flex-wrap items-center gap-1 border border-hairline bg-stone-warm p-1">
+      <div className="fs-control flex flex-wrap items-center gap-1 bg-stone-warm/70 p-1">
         <button
           type="button"
           onClick={() => onChangeKind("all")}
           aria-pressed={kindFilter === "all"}
           className={`cursor-pointer whitespace-nowrap px-2.5 py-1 transition-colors ${
             kindFilter === "all"
-              ? "bg-ink font-semibold text-paper"
+              ? "rounded-md bg-ink font-semibold text-paper shadow-sm"
               : "text-ink-muted hover:text-ink"
           }`}
         >
@@ -68,7 +68,7 @@ export const ArchiveFilterBar: React.FC<ArchiveFilterBarProps> = ({
             aria-pressed={kindFilter === k.id}
             className={`cursor-pointer whitespace-nowrap px-2.5 py-1 transition-colors ${
               kindFilter === k.id
-                ? "bg-ink font-semibold text-paper"
+                ? "rounded-md bg-ink font-semibold text-paper shadow-sm"
                 : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -79,7 +79,7 @@ export const ArchiveFilterBar: React.FC<ArchiveFilterBarProps> = ({
 
       {/* Platform Select */}
       {availablePlatforms.length > 0 && (
-        <label className="flex items-center gap-2 border border-hairline bg-surface px-2.5 py-1.5 text-ink-muted">
+        <label className="fs-control flex items-center gap-2 px-2.5 py-1.5 text-ink-muted">
           <span className="whitespace-nowrap">{t(strings, "home.filter_platform")}:</span>
           <select
             value={platformFilter}
@@ -98,7 +98,7 @@ export const ArchiveFilterBar: React.FC<ArchiveFilterBarProps> = ({
 
       {/* Country Select */}
       {availableCountries.length > 0 && (
-        <label className="flex items-center gap-2 border border-hairline bg-surface px-2.5 py-1.5 text-ink-muted">
+        <label className="fs-control flex items-center gap-2 px-2.5 py-1.5 text-ink-muted">
           <span className="whitespace-nowrap">{t(strings, "home.filter_country")}:</span>
           <select
             value={countryFilter}
@@ -116,7 +116,7 @@ export const ArchiveFilterBar: React.FC<ArchiveFilterBarProps> = ({
       )}
 
       {/* Certainty Select */}
-      <label className="flex items-center gap-2 border border-hairline bg-surface px-2.5 py-1.5 text-ink-muted">
+      <label className="fs-control flex items-center gap-2 px-2.5 py-1.5 text-ink-muted">
         <span className="whitespace-nowrap">{t(strings, "home.filter_certainty")}:</span>
         <select
           value={certaintyFilter}
@@ -140,7 +140,7 @@ export const ArchiveFilterBar: React.FC<ArchiveFilterBarProps> = ({
         className={`cursor-pointer whitespace-nowrap border px-3 py-1.5 font-medium transition-colors ${
           conflictsOnly
             ? "border-ochre bg-ochre text-white"
-            : "border-hairline bg-surface text-ink-muted hover:text-ink"
+            : "fs-control text-ink-muted hover:text-ink"
         }`}
       >
         {t(strings, "home.filter_conflicts_only")}

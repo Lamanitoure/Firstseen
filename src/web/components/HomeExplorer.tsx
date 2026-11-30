@@ -125,18 +125,18 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
     filteredTrends.length === 0;
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+    <div className="fs-container py-12 sm:py-[4.5rem]">
       {/* Split Editorial Hero + Live Darkroom t0 Origin Stage */}
-      <section className="grid items-stretch gap-8 lg:grid-cols-12">
+      <section className="grid items-stretch gap-9 lg:grid-cols-12 lg:gap-12">
         <div className="flex flex-col justify-center lg:col-span-7">
           <div>
-            <p className="font-mono-tabular text-xs font-medium text-lapis-ink">
+            <p className="fs-eyebrow">
               t₀ · {t(strings, "home.kicker")}
             </p>
-            <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+            <h1 className="mt-4 max-w-3xl font-display text-5xl font-semibold leading-[0.96] tracking-tight text-ink sm:text-6xl lg:text-7xl">
               {t(strings, "home.title")}
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
               {t(strings, "home.subtitle")}
             </p>
 
@@ -144,7 +144,7 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
               <label htmlFor="archive-search-input" className="sr-only">
                 {t(strings, "home.input_label")}
               </label>
-              <div className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-2 sm:flex-row sm:items-center">
+              <div className="fs-surface flex flex-col gap-2 p-2 sm:flex-row sm:items-center">
                 <div className="flex flex-1 items-center gap-3 px-3">
                   <Search
                     className="h-4 w-4 shrink-0 text-ink-muted"
@@ -164,7 +164,7 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
                 </div>
                 <button
                   type="submit"
-                  className="cursor-pointer whitespace-nowrap rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-lapis hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                  className="fs-button-primary cursor-pointer whitespace-nowrap px-5 py-2.5 text-sm"
                 >
                   {t(strings, "home.submit")}
                 </button>
@@ -190,10 +190,10 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
       {/* Archive Filter Bar & Visual Card Grid */}
       <section
         aria-label={t(strings, "home.try")}
-        className="mt-14 border-t border-hairline pt-8"
+        className="mt-[4.5rem] border-t border-hairline/80 pt-8 sm:mt-[5.5rem]"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="font-display text-2xl font-semibold text-ink">
+          <h2 className="font-display text-3xl font-semibold text-ink">
             {t(strings, "home.try")}
             <span className="ms-2 font-mono-tabular text-sm font-normal text-ink-muted">
               ({filteredTrends.length})
@@ -229,7 +229,7 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
             onNavigate={onNavigate}
           />
         ) : filteredTrends.length === 0 ? (
-          <p className="mt-8 border border-hairline bg-surface p-6 text-sm text-ink-muted">
+          <p className="fs-surface mt-8 p-6 text-sm text-ink-muted">
             {t(strings, "home.no_matches")}
           </p>
         ) : (

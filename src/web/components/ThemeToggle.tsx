@@ -21,7 +21,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ strings }) => {
       aria-pressed={isDark}
       aria-label={label}
       title={label}
-      className="inline-flex h-[28px] w-[28px] shrink-0 cursor-pointer items-center justify-center border border-hairline bg-surface text-ink-muted transition-colors hover:border-ink-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:h-[34px] sm:w-[34px]"
+      className="fs-icon-button inline-flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center sm:h-[34px] sm:w-[34px]"
     >
       {isDark ? (
         <Sun className="h-3.5 w-3.5" aria-hidden="true" />

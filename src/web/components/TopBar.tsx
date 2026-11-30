@@ -42,8 +42,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   }, [route.view, route.view === "trend" ? route.trendId : ""]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-hairline bg-surface/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-2.5 py-2.5 sm:gap-8 sm:px-8 sm:py-3.5">
+    <header className="sticky top-0 z-30 border-b border-hairline/80 bg-paper/85 backdrop-blur-xl">
+      <div className="fs-container flex items-center justify-between gap-2 py-2.5 sm:gap-8 sm:py-3">
         {/* Zone 1: Single-line Brand Mark */}
         <a
           href={`/${lang}/`}
@@ -51,7 +51,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             e.preventDefault();
             onNavigate({ view: "home", lang });
           }}
-          className="shrink-0 whitespace-nowrap font-display text-sm font-semibold tracking-tight text-ink transition-colors hover:text-lapis-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:text-xl"
+          className="shrink-0 whitespace-nowrap font-display text-sm font-semibold tracking-tight text-ink transition-colors hover:text-lapis-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:text-lg"
         >
           <BrandMark label={t(strings, "app.name")} />
         </a>
@@ -59,7 +59,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Zone 2: Single-line Navigation */}
         <nav
           aria-label={t(strings, "nav.aria_label")}
-          className="flex min-w-0 items-center gap-2 text-[11px] font-medium text-ink-muted sm:gap-7 sm:text-sm"
+          className="flex min-w-0 items-center gap-2 text-[11px] font-medium text-ink-muted sm:gap-6 sm:text-sm"
         >
           <a
             href={`/${lang}/`}
@@ -69,7 +69,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             }}
             className={`shrink-0 whitespace-nowrap transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis ${
               route.view === "home"
-                ? "font-semibold text-ink underline decoration-lapis decoration-2 underline-offset-8"
+                ? "font-semibold text-ink underline decoration-lapis decoration-2 underline-offset-[10px]"
                 : ""
             }`}
           >
@@ -83,7 +83,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             }}
             className={`shrink-0 whitespace-nowrap transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis ${
               route.view === "graph"
-                ? "font-semibold text-ink underline decoration-lapis decoration-2 underline-offset-8"
+                ? "font-semibold text-ink underline decoration-lapis decoration-2 underline-offset-[10px]"
                 : ""
             }`}
           >
@@ -97,7 +97,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             }}
             className={`shrink-0 whitespace-nowrap transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:hidden ${
               route.view === "contribute"
-                ? "font-semibold text-ink underline decoration-lapis decoration-2 underline-offset-8"
+                ? "font-semibold text-ink underline decoration-lapis decoration-2 underline-offset-[10px]"
                 : ""
             }`}
           >
@@ -121,7 +121,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               e.preventDefault();
               onNavigate({ view: "contribute", lang });
             }}
-            className="hidden shrink-0 whitespace-nowrap bg-ink px-4 py-2 text-xs font-semibold tracking-wide text-paper transition-colors hover:bg-lapis hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:inline-block"
+            className="fs-button-primary hidden shrink-0 whitespace-nowrap px-4 py-2 text-xs tracking-wide sm:inline-block"
           >
             {t(strings, "nav.document_cta")}
           </a>

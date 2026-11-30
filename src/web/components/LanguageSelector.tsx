@@ -26,7 +26,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
   if (orderedLocales.length <= 1) return null;
 
   return (
-    <label className="relative inline-flex h-[28px] shrink-0 items-center border border-hairline bg-surface text-xs text-ink transition-colors focus-within:border-lapis hover:border-ink-muted sm:h-auto">
+    <label className="fs-control relative inline-flex h-[30px] shrink-0 items-center text-xs sm:h-auto">
       <Globe
         className="pointer-events-none ms-2 hidden h-3.5 w-3.5 shrink-0 text-ink-muted sm:block"
         aria-hidden="true"

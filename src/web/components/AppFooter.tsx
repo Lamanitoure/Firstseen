@@ -9,8 +9,8 @@ interface AppFooterProps {
 
 export const AppFooter: React.FC<AppFooterProps> = ({ config, strings }) => {
   return (
-    <footer className="mt-16 border-t border-hairline bg-stone-warm/60">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 text-xs text-ink-muted sm:px-8">
+    <footer className="mt-20 border-t border-hairline/80 bg-surface/45">
+      <div className="fs-container flex flex-wrap items-center justify-between gap-4 py-8 text-xs text-ink-muted">
         <div className="space-y-1">
           <p className="font-medium text-ink">
             {t(strings, "story.disclaimer")}

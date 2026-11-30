@@ -192,7 +192,7 @@ export const App: React.FC = () => {
         : `${route.view}-${route.lang}`;
 
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
+    <div className="fs-app-shell flex min-h-screen flex-col text-ink">
       <TopBar
         lang={route.lang}
         defaultLocale={defaultLocale}

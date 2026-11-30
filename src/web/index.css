@@ -146,3 +146,109 @@
     }
   }
 }
+
+/*
+ * Shared visual contracts. They describe recurring interface roles, rather
+ * than page layouts, so feature components keep ownership of their structure.
+ */
+@layer components {
+  .fs-app-shell {
+    background:
+      radial-gradient(circle at 8% -8%, color-mix(in srgb, var(--color-lapis) 9%, transparent), transparent 28rem),
+      radial-gradient(circle at 92% 4%, color-mix(in srgb, var(--color-forest) 6%, transparent), transparent 24rem),
+      var(--color-paper);
+  }
+
+  .fs-container {
+    width: min(100% - 2.5rem, 76rem);
+    margin-inline: auto;
+  }
+
+  .fs-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-lapis-ink);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .fs-eyebrow::before {
+    width: 1.75rem;
+    height: 1px;
+    background: currentColor;
+    content: "";
+    opacity: 0.6;
+  }
+
+  .fs-surface {
+    border: 1px solid color-mix(in srgb, var(--color-hairline) 88%, transparent);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+    box-shadow: 0 1px 2px rgb(17 19 24 / 0.03), 0 14px 36px -28px rgb(17 19 24 / 0.3);
+  }
+
+  .fs-control {
+    border: 1px solid var(--color-hairline);
+    border-radius: 0.625rem;
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    color: var(--color-ink);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  .fs-control:hover {
+    border-color: color-mix(in srgb, var(--color-ink-muted) 52%, var(--color-hairline));
+  }
+
+  .fs-control:focus-within {
+    border-color: var(--color-lapis);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-lapis) 15%, transparent);
+  }
+
+  .fs-button-primary {
+    border-radius: 0.625rem;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-weight: 700;
+    transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .fs-button-primary:hover {
+    background: var(--color-lapis);
+    box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--color-lapis) 80%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .fs-button-primary:focus-visible {
+    outline: 2px solid var(--color-lapis);
+    outline-offset: 2px;
+  }
+
+  .fs-icon-button {
+    border: 1px solid var(--color-hairline);
+    border-radius: 0.625rem;
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    color: var(--color-ink-muted);
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  }
+
+  .fs-icon-button:hover {
+    border-color: color-mix(in srgb, var(--color-ink-muted) 52%, var(--color-hairline));
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .fs-icon-button:focus-visible {
+    outline: 2px solid var(--color-lapis);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 640px) {
+    .fs-container {
+      width: min(100% - 4rem, 76rem);
+    }
+  }
+}

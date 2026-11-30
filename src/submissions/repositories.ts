@@ -8,6 +8,11 @@ import type {
 import type { ArchiveProposal } from "./proposal";
 import type { Trend } from "../schema/trend.schema";
 
+export interface PullRequestTrendSnapshot {
+  trend: Trend;
+  headSha: string;
+}
+
 export interface SubmissionRepository {
   list(): StoredSubmission[];
   getById(id: string): StoredSubmission | null;
@@ -43,8 +48,11 @@ export interface RemoteSubmissionGateway {
     proposal: ArchiveProposal;
   }): Promise<{ prNumber: number; prUrl: string; branchName: string }>;
   listOpenSubmissionPrs(): Promise<StoredSubmission[]>;
-  readPullRequestTrend(prNumber: number, trendId: string): Promise<Trend>;
-  mergePullRequest(prNumber: number): Promise<void>;
+  readPullRequestTrend(
+    prNumber: number,
+    trendId: string
+  ): Promise<PullRequestTrendSnapshot>;
+  mergePullRequest(prNumber: number, expectedHeadSha?: string): Promise<void>;
   closePullRequest(prNumber: number): Promise<void>;
 }
 

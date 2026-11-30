@@ -474,17 +474,17 @@ export class SubmissionService {
     }
 
     if (item.provider === "github" && item.prNumber && this.github) {
-      const remoteTrend = await this.github.readPullRequestTrend(
+      const remoteSnapshot = await this.github.readPullRequestTrend(
         item.prNumber,
         publishTrend.id
       );
-      if (!isDeepStrictEqual(remoteTrend, publishTrend)) {
+      if (!isDeepStrictEqual(remoteSnapshot.trend, publishTrend)) {
         throw new SubmissionServiceError(
           "The pull request YAML no longer matches its atomic proposal. No changes were published.",
           409
         );
       }
-      await this.github.mergePullRequest(item.prNumber);
+      await this.github.mergePullRequest(item.prNumber, remoteSnapshot.headSha);
       if (remoteOnly) {
         const reviewedAt = new Date().toISOString();
         return appendAudit(

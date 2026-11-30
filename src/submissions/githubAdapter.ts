@@ -2,8 +2,12 @@ import { ID_REGEX } from "../schema/trend.schema";
 import { load as loadYaml } from "js-yaml";
 import { z } from "zod";
 import { ArchiveProposalSchema, type ArchiveProposal } from "./proposal";
-import { TrendSchema, type Trend } from "../schema/trend.schema";
-import type { RemoteSignalGateway, RemoteSubmissionGateway } from "./repositories";
+import { TrendSchema } from "../schema/trend.schema";
+import type {
+  PullRequestTrendSnapshot,
+  RemoteSignalGateway,
+  RemoteSubmissionGateway,
+} from "./repositories";
 import type {
   ContributionMode,
   SignalRecord,
@@ -345,7 +349,10 @@ export class GitHubSubmissionAdapter
     });
   }
 
-  async readPullRequestTrend(prNumber: number, trendId: string): Promise<Trend> {
+  async readPullRequestTrend(
+    prNumber: number,
+    trendId: string
+  ): Promise<PullRequestTrendSnapshot> {
     if (!Number.isSafeInteger(prNumber) || prNumber < 1 || !ID_REGEX.test(trendId)) {
       throw new Error("Invalid pull request or trend identifier");
     }
@@ -377,15 +384,18 @@ export class GitHubSubmissionAdapter
     if (!parsedTrend.success) {
       throw new Error("The pull request trend YAML does not satisfy the archive schema");
     }
-    return parsedTrend.data;
+    return { trend: parsedTrend.data, headSha: pull.head.sha };
   }
 
-  async mergePullRequest(prNumber: number): Promise<void> {
+  async mergePullRequest(prNumber: number, expectedHeadSha?: string): Promise<void> {
     await this.request(
       `/repos/${this.cfg.owner}/${this.cfg.repo}/pulls/${prNumber}/merge`,
       {
         method: "PUT",
-        body: JSON.stringify({ merge_method: "squash" }),
+        body: JSON.stringify({
+          merge_method: "squash",
+          ...(expectedHeadSha ? { sha: expectedHeadSha } : {}),
+        }),
       }
     );
   }

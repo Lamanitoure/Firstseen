@@ -434,11 +434,13 @@ test("SubmissionService refuses a GitHub merge when branch YAML diverges from it
         branchName: "submission/fs-2026-abcd-github-verified-trend",
       }),
       listOpenSubmissionPrs: async () => [],
-      readPullRequestTrend: async () =>
-        makeSampleTrend({
+      readPullRequestTrend: async () => ({
+        headSha: "verified-head-sha",
+        trend: makeSampleTrend({
           id: candidate.id,
           summary: { en: "This branch was modified after the manifest was created." },
         }),
+      }),
       mergePullRequest: async () => {
         merged = true;
       },
@@ -499,6 +501,42 @@ test("GitHubSubmissionAdapter rejects submission PRs that alter files beyond the
     () => adapter.readPullRequestTrend(42, "github-verified-trend"),
     /must change only data\/trends\/github-verified-trend\.yaml/
   );
+});
+
+test("GitHubSubmissionAdapter binds a verified PR snapshot to its merge SHA", async () => {
+  const candidate = makeSampleTrend({ id: "github-verified-trend" });
+  let mergeBody: Record<string, unknown> | null = null;
+  const fetchFn: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/pulls/42")) {
+      return Response.json({ head: { sha: "verified-head-sha" } });
+    }
+    if (url.endsWith("/pulls/42/files?per_page=100")) {
+      return Response.json([
+        { filename: "data/trends/github-verified-trend.yaml", status: "modified" },
+      ]);
+    }
+    if (url.includes("/contents/data/trends/github-verified-trend.yaml?ref=verified-head-sha")) {
+      return Response.json({
+        encoding: "base64",
+        content: Buffer.from(JSON.stringify(candidate), "utf-8").toString("base64"),
+      });
+    }
+    if (url.endsWith("/pulls/42/merge")) {
+      mergeBody = JSON.parse(String(init?.body));
+      return Response.json({ merged: true });
+    }
+    return new Response("unexpected request", { status: 500 });
+  };
+  const adapter = new GitHubSubmissionAdapter(
+    { token: "test-token", owner: "firstseen", repo: "archive" },
+    fetchFn
+  );
+  const snapshot = await adapter.readPullRequestTrend(42, candidate.id);
+  assert.equal(snapshot.headSha, "verified-head-sha");
+  assert.deepEqual(snapshot.trend, candidate);
+  await adapter.mergePullRequest(42, snapshot.headSha);
+  assert.deepEqual(mergeBody, { merge_method: "squash", sha: "verified-head-sha" });
 });
 
 test("SubmissionService composes independent atomic corrections on the latest archive revision", async () => {

@@ -37,7 +37,7 @@ First Seen embeds **Relate (`@relate/relate-wasm` v1.3.0)** in two complementary
   - Includes a live SSRF-safe link reachability check (`POST /api/check-url`), Relate archive cross-check, sliding-window rate limiting, honeypot protection, and optional Cloudflare Turnstile.
 - **Protected Moderation Workspace (`/<lang>/moderation/`)**:
   - Direct-URL curator workspace (hidden from public footer navigation) secured with scrypt-hashed passcodes and HMAC-SHA256 Bearer tokens.
-  - Works out of the box in **Local Queue mode** (`.firstseen-data/`, approving writes `data/trends/<id>.yaml` and hot-reloads the Relate graph) and seamlessly switches to **GitHub Pull Request mode** when `GITHUB_TOKEN` + `GITHUB_REPO` are configured.
+  - Works out of the box in **Local Queue mode** (`.firstseen-data/`, approving writes `data/trends/<id>.yaml` and hot-reloads the Relate graph) and switches to **GitHub Pull Request mode** when `GITHUB_TOKEN` + `GITHUB_REPO` are configured. GitHub PRs carry a validated atomic-operation manifest; before merge, the server verifies both the proposed YAML and its one-file scope against that manifest.
 - **Multi-View Archival Exploration**:
   - Synchronized **Timeline**, **Derivation DAG**, and **`d3-geo` Diffusion Map**, side-by-side **"Two versions exist"** conflict comparator, fuzzy search + canonical URL lookup (`MiniSearch`), and privacy-facade media embeds.
 - **Multilingual & AI-Readable**:
@@ -108,7 +108,7 @@ Copy `.env.example` to `.env` (or configure environment variables in your host s
 - `npm test` — Run all unit and integration tests (`node:test` via `tsx`).
 - `npm run check:data` — Validate all trend YAML records against rules `V01`–`V18`.
 - `npm run check:links -- --include-fixtures` — Non-destructive link availability check across archive sources.
-- `npm run mcp` — Start the local stdio MCP server (`find_origin`, `path_between`, `related_trends`).
+- `npm run mcp` — Start the local stdio MCP server: provenance lookup, archive search, schema/status, bounded read-only Relate Cypher, cross-checks, signals, and atomic moderation proposals. See [docs/mcp.md](docs/mcp.md).
 
 ---
 

@@ -1,6 +1,6 @@
 # First Seen MCP Server & WebMCP
 
-First Seen exposes identical provenance tools over local `stdio` MCP (`src/mcp/server.ts`) and browser WebMCP (`navigator.modelContext` in `src/web/webmcp.ts`).
+First Seen exposes a full moderation-safe archive interface over local `stdio` MCP (`src/mcp/server.ts`). Browser WebMCP (`navigator.modelContext` in `src/web/webmcp.ts`) deliberately exposes only the three public provenance lookup tools; it never exposes moderation or submission capabilities from a visitor’s browser.
 
 ## Running the Local MCP Server
 
@@ -10,7 +10,7 @@ npm run mcp
 
 Include demo fixture trends when testing without curated trend YAML files (`FIRSTSEEN_FIXTURES=1 npm run mcp`; defaults to curated non-fixture trends when unset).
 
-## Exposed Tools
+## Local stdio MCP tools
 
 1. `find_origin({ query, lang? })`
    - Looks up by trend ID, localized name, alias, creator, or canonical social URL.
@@ -20,3 +20,18 @@ Include demo fixture trends when testing without curated trend YAML files (`FIRS
    - Returns `chain[]`, `lineage_confidence` (weakest certainty rank + available/archived proof ratio), or `status: "not_documented_in_country"`.
 3. `related_trends({ trend, lang? })`
    - Returns trends linked via shared `Motif`, `Creator` (`ref`), or `Account` inside the Relate graph.
+4. `archive_status()` and `get_graph_schema()`
+   - Describe the active archive, supported locales, record counts, Relate projection labels, properties, and relationships before an agent queries it.
+5. `query_graph({ query })`
+   - Runs one actual Relate Cypher query against the active graph.
+   - Only a single `MATCH` / `OPTIONAL MATCH` query ending in `LIMIT 1..100` is accepted; mutation clauses and procedures are rejected.
+6. `graph_hubs({ lang? })`, `get_trend({ query, lang? })`, and `search_trends({...})`
+   - Browse graph bridges, retrieve a full documented record, or filter the archive by text, kind, motif, country, or platform.
+7. `check_url({ url })` and `cross_check_candidate({...})`
+   - Check public evidence reachability with SSRF protection and compare a draft’s URLs, creators, motifs, and dates with the active archive.
+8. `submit_signal({...})` and `propose_record({ mode, proposal, ... })`
+   - Create moderation queue entries only. `propose_record` accepts an atomic `{ targetTrendId, operations }` command, never a complete record snapshot, and never writes directly to the published archive.
+
+## Browser WebMCP tools
+
+Browser WebMCP exposes `find_origin`, `path_between`, and `related_trends` against the in-browser Relate WASM projection. This intentionally smaller, read-only surface keeps visitor-side agents from submitting or moderating archive data.

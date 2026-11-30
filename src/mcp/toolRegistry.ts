@@ -119,7 +119,7 @@ export function registerFirstSeenTools(
     },
     async ({ lang }) => {
       const activeLang = ctx.resolveLang(lang);
-      const hubs = ctx.getBackend().crossTrendHubs();
+      const hubs = ctx.getBackend().crossTrendHubs?.() ?? [];
       return jsonResult({
         interpretation: ctx.resolveInterpretation(activeLang),
         hubs,

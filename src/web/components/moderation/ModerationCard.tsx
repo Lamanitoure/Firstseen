@@ -1,22 +1,34 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
+  Bot,
   Check,
   ChevronDown,
   ChevronUp,
   ExternalLink,
   Loader2,
+  User,
   X,
 } from "lucide-react";
+import type { Trend } from "../../../schema/trend.schema";
 import type { StoredSubmission } from "../../../submissions/types";
 import { t } from "../../i18n";
+import { ModerationPivotEditor } from "./ModerationPivotEditor";
+import {
+  applyPivotTranslations,
+  createInitialPivotEdits,
+  hasCompletePivotEdits,
+  type PivotFieldEdits,
+} from "./moderationPivotUtils";
 
 interface ModerationCardProps {
   item: StoredSubmission;
   strings: Record<string, string>;
   busy: boolean;
-  onApprove: (id: string, note?: string) => void;
+  onApprove: (id: string, note?: string, editedCandidate?: Trend) => void;
   onReject: (id: string, note?: string) => void;
 }
+
+const DEFAULT_PIVOT_LOCALE = "en";
 
 export const ModerationCard: React.FC<ModerationCardProps> = ({
   item,
@@ -25,8 +37,25 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
   onApprove,
   onReject,
 }) => {
+  const missingPivotLocales = item.missingPivotLocales ?? [];
+  const needsPivotTranslation =
+    item.status === "pending" && missingPivotLocales.length > 0;
+
   const [showYaml, setShowYaml] = useState(false);
   const [reviewNote, setReviewNote] = useState("");
+  const [pivotEditorOpen, setPivotEditorOpen] = useState(needsPivotTranslation);
+  const [pivotEdits, setPivotEdits] = useState<PivotFieldEdits>(() =>
+    createInitialPivotEdits(item.candidate, DEFAULT_PIVOT_LOCALE)
+  );
+
+  const canApprovePivot = useMemo(() => {
+    if (!needsPivotTranslation) return true;
+    return hasCompletePivotEdits(
+      item.candidate,
+      pivotEdits,
+      DEFAULT_PIVOT_LOCALE
+    );
+  }, [needsPivotTranslation, item.candidate, pivotEdits]);
 
   const modeLabel =
     item.mode === "earlier_trace"
@@ -42,24 +71,76 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
         ? t(strings, "moderation.status_rejected")
         : t(strings, "moderation.status_pending");
 
+  const provenanceLabel =
+    item.origin === "agent"
+      ? item.agentName
+        ? `${t(strings, "moderation.origin_agent")} (${item.agentName})`
+        : t(strings, "moderation.origin_agent")
+      : t(strings, "moderation.origin_human");
+
   const reachableCount = item.urlChecks.filter((c) => c.ok).length;
+
+  const handleApproveClick = () => {
+    if (!canApprovePivot) {
+      setPivotEditorOpen(true);
+      return;
+    }
+    const editedCandidate = needsPivotTranslation
+      ? applyPivotTranslations(item.candidate, pivotEdits, DEFAULT_PIVOT_LOCALE)
+      : undefined;
+    onApprove(item.id, reviewNote, editedCandidate);
+  };
 
   return (
     <article className="border border-hairline bg-surface p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-hairline pb-4">
         <div>
-          <p className="font-mono-tabular text-xs text-ink-muted">
+          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono-tabular text-xs text-ink-muted">
             <span className="font-semibold text-lapis-ink">{item.id}</span>
-            <span aria-hidden="true"> · </span>
+            <span aria-hidden="true">·</span>
+            <span>{t(strings, "moderation.queue_dossier_label")}</span>
+            <span aria-hidden="true">·</span>
             <span>{modeLabel}</span>
-            <span aria-hidden="true"> · </span>
-            <span>{item.provider === "github" ? "GitHub PR" : t(strings, "moderation.provider_local")}</span>
-            <span aria-hidden="true"> · </span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1 text-ink">
+              {item.origin === "agent" ? (
+                <Bot className="h-3.5 w-3.5 text-lapis-ink" aria-hidden="true" />
+              ) : (
+                <User className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+              )}
+              <span>{provenanceLabel}</span>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {item.provider === "github"
+                ? "GitHub PR"
+                : t(strings, "moderation.provider_local")}
+            </span>
+            <span aria-hidden="true">·</span>
             <span>{item.createdAt.slice(0, 10)}</span>
           </p>
           <h2 className="mt-1.5 font-display text-2xl font-semibold text-ink">
             {item.trendTitle}
           </h2>
+          {(item.sourceSignalId || item.sourceLocale) && (
+            <p className="mt-1 font-mono-tabular text-[11px] text-ink-muted">
+              {item.sourceLocale && (
+                <span>
+                  {t(strings, "moderation.source_locale_label")}:{" "}
+                  {item.sourceLocale.toUpperCase()}
+                </span>
+              )}
+              {item.sourceLocale && item.sourceSignalId && (
+                <span aria-hidden="true"> · </span>
+              )}
+              {item.sourceSignalId && (
+                <span>
+                  {t(strings, "moderation.from_signal_label")}:{" "}
+                  <strong className="text-lapis-ink">{item.sourceSignalId}</strong>
+                </span>
+              )}
+            </p>
+          )}
         </div>
 
         <span
@@ -99,12 +180,15 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
         {item.summary.addedSteps.length > 0 && (
           <div>
             <p className="font-semibold text-ink">
-              {t(strings, "moderation.added_steps")} ({item.summary.addedSteps.length})
+              {t(strings, "moderation.added_steps")} (
+              {item.summary.addedSteps.length})
             </p>
             <ul className="mt-1 space-y-1 text-ink-muted">
               {item.summary.addedSteps.map((step) => (
                 <li key={step.id} className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono-tabular text-ink">{step.published}</span>
+                  <span className="font-mono-tabular text-ink">
+                    {step.published}
+                  </span>
                   <span>— {step.title}</span>
                   <a
                     href={step.url}
@@ -156,6 +240,19 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
         )}
       </div>
 
+      {needsPivotTranslation && (
+        <ModerationPivotEditor
+          candidate={item.candidate}
+          defaultLocale={DEFAULT_PIVOT_LOCALE}
+          sourceLocale={item.sourceLocale}
+          strings={strings}
+          edits={pivotEdits}
+          open={pivotEditorOpen}
+          onToggleOpen={() => setPivotEditorOpen((v) => !v)}
+          onChangeEdits={setPivotEdits}
+        />
+      )}
+
       {item.yaml && (
         <div className="mt-4 border-t border-hairline pt-3">
           <button
@@ -199,9 +296,9 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
             </button>
             <button
               type="button"
-              disabled={busy}
-              onClick={() => onApprove(item.id, reviewNote)}
-              className="inline-flex cursor-pointer items-center gap-1.5 bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:bg-forest disabled:opacity-50"
+              disabled={busy || !canApprovePivot}
+              onClick={handleApproveClick}
+              className="inline-flex cursor-pointer items-center gap-1.5 bg-ink px-4 py-2 text-xs font-semibold text-paper transition-colors hover:bg-forest disabled:cursor-not-allowed disabled:opacity-45"
             >
               {busy ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

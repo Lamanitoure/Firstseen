@@ -8,8 +8,7 @@ import {
   resolvePlatformForUrlInput,
   sortPlatformsForContribution,
 } from "../../utils/platformMeta";
-import { ClipDerivationEditor } from "./ClipDerivationEditor";
-import { ClipMediaFields } from "./ClipMediaFields";
+import { ArchiveDetailsDrawer } from "./ArchiveDetailsDrawer";
 import type { ContentDraft, CreatorDraft } from "./contributeDraft";
 import { SourceListEditor } from "./SourceListEditor";
 import { UrlHealthBadge } from "./UrlHealthBadge";
@@ -69,10 +68,15 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
     return map;
   }, [contents, lang, config.default_locale, strings, showTechnical]);
 
-  const localeTag = (code: string) =>
-    code === config.default_locale
-      ? t(strings, "contribute.required_tag")
-      : t(strings, "contribute.optional_tag");
+  const localeTag = (code: string) => {
+    if (code === lang) {
+      return t(strings, "contribute.active_locale_tag");
+    }
+    if (code === config.default_locale) {
+      return t(strings, "contribute.pivot_locale_tag");
+    }
+    return t(strings, "contribute.optional_tag");
+  };
 
   return (
     <section className="space-y-4 border border-hairline bg-surface p-6">
@@ -276,17 +280,27 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                     strings={strings}
                   />
                 </label>
+
                 <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.archive_url")}
-                  <input
-                    type="url"
-                    value={step.archive_url}
+                  {showTechnical
+                    ? t(strings, "contribute.country")
+                    : t(strings, "contribute.human_country")}
+                  <select
+                    value={step.country}
                     onChange={(e) =>
-                      onUpdateStep(sIdx, { archive_url: e.target.value })
+                      onUpdateStep(sIdx, { country: e.target.value })
                     }
-                    placeholder="https://"
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
-                  />
+                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                  >
+                    <option value="">
+                      {t(strings, "contribute.country_unspecified")}
+                    </option>
+                    {countryOptions.map((item) => (
+                      <option key={item.code} value={item.code}>
+                        {showTechnical ? `${item.name} (${item.code})` : item.name}
+                      </option>
+                    ))}
+                  </select>
                 </label>
               </div>
 
@@ -328,98 +342,14 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                 </label>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.date_precision")}
-                  <select
-                    value={step.date_precision}
-                    onChange={(e) =>
-                      onUpdateStep(sIdx, { date_precision: e.target.value })
-                    }
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
-                  >
-                    {config.taxonomy.date_precision.map((dp) => (
-                      <option key={dp.id} value={dp.id}>
-                        {t(strings, `date_precision.${dp.id}`, dp.id)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="block text-xs font-medium text-ink">
-                  {showTechnical
-                    ? t(strings, "contribute.country")
-                    : t(strings, "contribute.human_country")}
-                  <select
-                    value={step.country}
-                    onChange={(e) =>
-                      onUpdateStep(sIdx, { country: e.target.value })
-                    }
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
-                  >
-                    <option value="">
-                      {t(strings, "contribute.country_unspecified")}
-                    </option>
-                    {countryOptions.map((item) => (
-                      <option key={item.code} value={item.code}>
-                        {showTechnical ? `${item.name} (${item.code})` : item.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.country_meaning")}
-                  <select
-                    value={step.country_meaning}
-                    disabled={!step.country.trim()}
-                    onChange={(e) =>
-                      onUpdateStep(sIdx, { country_meaning: e.target.value })
-                    }
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink disabled:opacity-50"
-                  >
-                    {config.taxonomy.country_meaning.map((cm) => (
-                      <option key={cm.id} value={cm.id}>
-                        {t(strings, `country_meaning.${cm.id}`, cm.id)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.availability")}
-                  <select
-                    value={step.availability}
-                    onChange={(e) =>
-                      onUpdateStep(sIdx, { availability: e.target.value })
-                    }
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
-                  >
-                    {config.taxonomy.availability_statuses.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {t(strings, `availability.${a.id}`, a.id)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-
-              {showTechnical && (
-                <ClipMediaFields
-                  step={step}
-                  strings={strings}
-                  onUpdate={(patch) => onUpdateStep(sIdx, patch)}
-                />
-              )}
-
-              <ClipDerivationEditor
-                stepId={step.id}
-                derivesFrom={step.derives_from}
+              <ArchiveDetailsDrawer
+                step={step}
                 candidateParents={candidateParents}
                 stepLabels={stepLabels}
                 config={config}
                 strings={strings}
-                onChange={(next) => onUpdateStep(sIdx, { derives_from: next })}
+                showTechnical={showTechnical}
+                onUpdateStep={(patch) => onUpdateStep(sIdx, patch)}
               />
 
               <SourceListEditor

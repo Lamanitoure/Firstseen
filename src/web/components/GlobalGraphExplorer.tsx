@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { getCountryName, pickLocalizedText } from "../../core/iso";
+import { formatMotifLabel } from "../../core/motifs";
 import { t } from "../i18n";
 import type {
   AppConfig,
@@ -207,6 +208,9 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
       }
       if (node.kind === "Platform") {
         return getPlatformDisplayName(node.entityId, config.platforms, strings);
+      }
+      if (node.kind === "Motif") {
+        return formatMotifLabel(node.entityId, strings);
       }
       return node.label;
     },

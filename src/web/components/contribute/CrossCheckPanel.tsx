@@ -1,5 +1,6 @@
 import React from "react";
 import { AlertTriangle, CheckCircle2, GitMerge, Link2, RefreshCw } from "lucide-react";
+import { formatMotifLabel } from "../../../core/motifs";
 import { t } from "../../i18n";
 import type { RouteState } from "../../types";
 import type {
@@ -148,7 +149,9 @@ export const CrossCheckPanel: React.FC<CrossCheckPanelProps> = ({
                   </div>
 
                   <p className="mt-1 break-all font-mono-tabular text-[11px] text-ink-muted">
-                    {finding.detail}
+                    {finding.kind === "shared_motif"
+                      ? formatMotifLabel(finding.detail, strings)
+                      : finding.detail}
                   </p>
 
                   {finding.trendIds.length > 0 && (

@@ -1,11 +1,11 @@
 import React from "react";
 import { Check, ChevronDown, ChevronUp, Code2, Copy } from "lucide-react";
-import type { ValidateTrendResult } from "../../../core/validator";
+import type { ValidateDraftResult } from "../../../core/validator";
 import { t, tf } from "../../i18n";
 
 interface ExportValidationAsideProps {
   strings: Record<string, string>;
-  validation: ValidateTrendResult;
+  validation: ValidateDraftResult;
   yamlOutput: string;
   copied: boolean;
   showTechnical: boolean;

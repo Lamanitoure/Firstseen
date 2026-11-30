@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { getLanguageName } from "../../../core/iso";
+import { formatMotifLabel } from "../../../core/motifs";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
 import {
@@ -73,10 +74,15 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
           Boolean((summaries[code] ?? "").trim())
       );
 
-  const localeTag = (code: string) =>
-    code === config.default_locale
-      ? t(strings, "contribute.required_tag")
-      : t(strings, "contribute.optional_tag");
+  const localeTag = (code: string) => {
+    if (code === lang) {
+      return t(strings, "contribute.active_locale_tag");
+    }
+    if (code === config.default_locale) {
+      return t(strings, "contribute.pivot_locale_tag");
+    }
+    return t(strings, "contribute.optional_tag");
+  };
 
   return (
     <div className="space-y-6">
@@ -181,6 +187,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
                     key={item.id}
                     type="button"
                     aria-pressed={active}
+                    title={showTechnical ? item.id : undefined}
                     onClick={() => onChangeMotifs(toggleMotifInCsv(motifsRaw, item.id))}
                     className={`inline-flex max-w-full cursor-pointer items-center gap-1.5 border px-2.5 py-1 text-xs transition-colors ${
                       active
@@ -188,7 +195,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
                         : "border-hairline bg-paper text-ink hover:border-lapis"
                     }`}
                   >
-                    <span className="truncate">{item.id}</span>
+                    <span className="truncate">{formatMotifLabel(item.id, strings)}</span>
                     <span className={active ? "text-white/80" : "text-ink-muted"}>
                       ({item.count})
                     </span>

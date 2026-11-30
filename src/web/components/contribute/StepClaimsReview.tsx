@@ -44,10 +44,15 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
 }) => {
   const [showAllLocales, setShowAllLocales] = useState(false);
 
-  const localeTag = (code: string) =>
-    code === config.default_locale
-      ? t(strings, "contribute.required_tag")
-      : t(strings, "contribute.optional_tag");
+  const localeTag = (code: string) => {
+    if (code === lang) {
+      return t(strings, "contribute.active_locale_tag");
+    }
+    if (code === config.default_locale) {
+      return t(strings, "contribute.pivot_locale_tag");
+    }
+    return t(strings, "contribute.optional_tag");
+  };
 
   return (
     <section className="space-y-4 border border-hairline bg-surface p-6">

@@ -72,6 +72,7 @@ export interface GraphBackend {
   conflictingClaims(trendId: string): ConflictingClaimResult[];
   platformBridges(trendId: string): PlatformBridgeResult[];
   relatedTrends(trendId: string): RelatedTrendResult[];
+  crossTrendHubs?(): CrossTrendHubResult[];
   recurringCreators?(trendId: string): RecurringCreatorResult[];
 }
 

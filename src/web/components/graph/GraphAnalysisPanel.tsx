@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { ArrowRight, GitBranch, Network, Route, X } from "lucide-react";
 import { getCountryName } from "../../../core/iso";
+import { formatMotifLabel } from "../../../core/motifs";
 import { t } from "../../i18n";
 import type {
   CrossTrendHubResult,
@@ -94,6 +95,9 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
     }
     if (hub.entity_kind === "platform") {
       return t(strings, `platform.${hub.entity_id}`, hub.label);
+    }
+    if (hub.entity_kind === "motif") {
+      return formatMotifLabel(hub.entity_id, strings);
     }
     return hub.label;
   };

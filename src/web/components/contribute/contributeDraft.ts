@@ -1,10 +1,49 @@
 import { dump as dumpYaml } from "js-yaml";
 import type { IndexEntry, ExportedTrendPayload } from "../../../core/export";
 import type { ValidationIssue } from "../../../core/validator";
-import type { ContributionMode } from "../../../submissions/types";
+import type { ContributeLane, ContributionMode, SignalRecord } from "../../../submissions/types";
 import { t, tf } from "../../utils/i18nFormat";
 import type { AppConfig } from "../../types";
 import { resolvePlatformForUrlInput } from "../../utils/platformMeta";
+
+export function resolveContributeLane(options: {
+  initialLane?: ContributeLane;
+  mode?: ContributionMode;
+  targetTrendId?: string;
+  signalId?: string;
+  signalPrefill?: SignalRecord;
+}): ContributeLane {
+  if (options.initialLane === "express" || options.initialLane === "dossier") {
+    return options.initialLane;
+  }
+  if (
+    options.signalId ||
+    options.signalPrefill ||
+    options.targetTrendId ||
+    options.mode === "correction" ||
+    options.mode === "earlier_trace"
+  ) {
+    return "dossier";
+  }
+  return "express";
+}
+
+export function parseApproxPublishedDate(raw?: string): {
+  published: string;
+  datePrecision: "day" | "month" | "year";
+} {
+  const trimmed = (raw ?? "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return { published: trimmed, datePrecision: "day" };
+  }
+  if (/^\d{4}-\d{2}$/.test(trimmed)) {
+    return { published: `${trimmed}-01`, datePrecision: "month" };
+  }
+  if (/^\d{4}$/.test(trimmed)) {
+    return { published: `${trimmed}-01-01`, datePrecision: "year" };
+  }
+  return { published: "", datePrecision: "day" };
+}
 
 export type WizardStep = 1 | 2 | 3;
 
@@ -262,15 +301,106 @@ export function hydrateDraftFromTrend(
   };
 }
 
+export interface HydratedSignalDossier {
+  mode: ContributionMode;
+  targetTrendId?: string;
+  sourceSignalId: string;
+  contributorNote: string;
+  draft: HydratedContributeDraft;
+}
+
+export function hydrateDraftFromSignal(
+  signal: SignalRecord,
+  config: AppConfig,
+  existingTrend?: ExportedTrendPayload | null,
+  existingTrendIds?: ReadonlySet<string>
+): HydratedSignalDossier {
+  const { published, datePrecision } = parseApproxPublishedDate(
+    signal.publishedApprox
+  );
+  const locale = signal.locale || config.default_locale;
+  const resolvedPlatform = resolvePlatformForUrlInput(
+    signal.evidenceUrl,
+    signal.platform || config.platforms[0]?.id || "tiktok",
+    config.platforms
+  );
+  const sourceKind =
+    config.taxonomy.source_kinds.find((k) => k.id === "platform_post")?.id ??
+    config.taxonomy.source_kinds[0]?.id ??
+    "press";
+
+  if (signal.mode === "earlier_trace" && existingTrend) {
+    const baseDraft = hydrateDraftFromTrend(existingTrend, "earlier_trace", config);
+    const firstStep = baseDraft.contents[0];
+    if (firstStep) {
+      firstStep.title = {
+        ...firstStep.title,
+        ...(signal.trendTitle ? { [locale]: signal.trendTitle } : {}),
+      };
+      firstStep.platform = resolvedPlatform;
+      firstStep.url = signal.evidenceUrl;
+      firstStep.published = published;
+      firstStep.date_precision = datePrecision;
+      firstStep.country = signal.country ?? "";
+      firstStep.sources = [
+        {
+          url: signal.evidenceUrl,
+          title: signal.trendTitle || "",
+          publisher: "",
+          kind: sourceKind,
+          retrieved: todayIso(),
+        },
+      ];
+    }
+    return {
+      mode: "earlier_trace",
+      targetTrendId: existingTrend.id,
+      sourceSignalId: signal.id,
+      contributorNote: signal.note,
+      draft: baseDraft,
+    };
+  }
+
+  const slug = slugifyTrendName(signal.trendTitle, existingTrendIds);
+  const step = createEmptyStep(1, "p1", config, signal.evidenceUrl);
+  step.platform = resolvedPlatform;
+  step.published = published || todayIso();
+  step.date_precision = published ? datePrecision : "day";
+  step.country = signal.country ?? "";
+  step.title = signal.trendTitle ? { [locale]: signal.trendTitle } : {};
+  step.sources = [
+    {
+      url: signal.evidenceUrl,
+      title: signal.trendTitle || "",
+      publisher: "",
+      kind: sourceKind,
+      retrieved: todayIso(),
+    },
+  ];
+
+  return {
+    mode: "new",
+    sourceSignalId: signal.id,
+    contributorNote: signal.note,
+    draft: {
+      trendId: slug,
+      kind: config.taxonomy.kinds[0]?.id ?? "dance",
+      names: signal.trendTitle ? { [locale]: signal.trendTitle } : {},
+      aliasesRaw: "",
+      motifsRaw: "",
+      summaries: signal.note ? { [locale]: signal.note } : {},
+      creators: [{ id: "p1", display: "", ref: "", identity_source: "" }],
+      contents: [step],
+      claims: [],
+      focusedStepIndex: 0,
+    },
+  };
+}
+
 function buildLocalizedRecord(
-  values: Record<string, string>,
-  defaultLocale: string,
-  includeEmptyDefault: boolean
+  values: Record<string, string>
 ): Record<string, string> {
   const out: Record<string, string> = {};
-  if (includeEmptyDefault) {
-    out[defaultLocale] = (values[defaultLocale] ?? "").trim();
-  }
   for (const [code, raw] of Object.entries(values)) {
     const trimmed = raw.trim();
     if (trimmed) out[code] = trimmed;
@@ -312,10 +442,10 @@ export function buildCandidateTrendObject(input: {
   return {
     id: input.trendId.trim(),
     kind: input.kind,
-    names: buildLocalizedRecord(input.names, input.defaultLocale, true),
+    names: buildLocalizedRecord(input.names),
     aliases: splitList(input.aliasesRaw),
     motifs: splitList(input.motifsRaw),
-    summary: buildLocalizedRecord(input.summaries, input.defaultLocale, true),
+    summary: buildLocalizedRecord(input.summaries),
     creators: input.creators.map((cr) => {
       const out: Record<string, unknown> = {
         id: cr.id.trim(),
@@ -329,14 +459,10 @@ export function buildCandidateTrendObject(input: {
     }),
     contents: input.contents.map((step) => {
       const countryCode = step.country.trim().toUpperCase();
-      const description = buildLocalizedRecord(
-        step.description,
-        input.defaultLocale,
-        false
-      );
+      const description = buildLocalizedRecord(step.description);
       const out: Record<string, unknown> = {
         id: step.id.trim(),
-        title: buildLocalizedRecord(step.title, input.defaultLocale, true),
+        title: buildLocalizedRecord(step.title),
         ...(Object.keys(description).length > 0 ? { description } : {}),
         platform: step.platform,
         account: step.account.trim(),
@@ -370,7 +496,7 @@ export function buildCandidateTrendObject(input: {
     claims: input.claims.map((cl) => ({
       id: cl.id.trim(),
       by: cl.by,
-      text: buildLocalizedRecord(cl.text, input.defaultLocale, true),
+      text: buildLocalizedRecord(cl.text),
       sources: serializeSources(cl.sources),
       contradicted_by: cl.contradicted_by,
       certainty: cl.certainty,

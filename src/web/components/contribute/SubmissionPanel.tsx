@@ -1,32 +1,17 @@
-import React, { useEffect, useRef } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
+import React from "react";
+import { AlertCircle, CheckCircle2, Info, Loader2, Send } from "lucide-react";
 import type { ContributionMode } from "../../../submissions/types";
 import { t } from "../../i18n";
 import type { HumanDiagnostic, WizardStep } from "./contributeDraft";
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (
-        el: HTMLElement,
-        opts: {
-          sitekey: string;
-          callback: (token: string) => void;
-          "expired-callback"?: () => void;
-          "error-callback"?: () => void;
-        }
-      ) => string;
-      reset: (widgetId?: string) => void;
-      remove: (widgetId: string) => void;
-    };
-  }
-}
+import { TurnstileField } from "./TurnstileField";
 
 interface SubmissionPanelProps {
   mode: ContributionMode;
   strings: Record<string, string>;
   diagnostics: HumanDiagnostic[];
   isValid: boolean;
+  missingPivotLocales?: string[];
+  sourceSignalId?: string;
   contributorNote: string;
   honeypot: string;
   turnstileSiteKey: string | null;
@@ -45,6 +30,8 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
   strings,
   diagnostics,
   isValid,
+  missingPivotLocales = [],
+  sourceSignalId,
   contributorNote,
   honeypot,
   turnstileSiteKey,
@@ -57,54 +44,10 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
   onSelectStep,
   onSubmit,
 }) => {
-  const widgetRef = useRef<HTMLDivElement | null>(null);
-  const widgetIdRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!turnstileSiteKey || !widgetRef.current) return;
-    let cancelled = false;
-
-    const mountWidget = () => {
-      if (cancelled || !widgetRef.current || !window.turnstile) return;
-      if (widgetIdRef.current) return;
-      widgetIdRef.current = window.turnstile.render(widgetRef.current, {
-        sitekey: turnstileSiteKey,
-        callback: (token) => onChangeTurnstileToken(token),
-        "expired-callback": () => onChangeTurnstileToken(""),
-        "error-callback": () => onChangeTurnstileToken(""),
-      });
-    };
-
-    if (window.turnstile) {
-      mountWidget();
-    } else {
-      const existingScript = document.querySelector<HTMLScriptElement>(
-        'script[src^="https://challenges.cloudflare.com/turnstile/"]'
-      );
-      if (existingScript) {
-        existingScript.addEventListener("load", mountWidget);
-      } else {
-        const script = document.createElement("script");
-        script.src =
-          "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-        script.async = true;
-        script.defer = true;
-        script.onload = mountWidget;
-        document.head.appendChild(script);
-      }
-    }
-
-    return () => {
-      cancelled = true;
-      if (widgetIdRef.current && window.turnstile) {
-        window.turnstile.remove(widgetIdRef.current);
-        widgetIdRef.current = null;
-      }
-    };
-  }, [turnstileSiteKey, onChangeTurnstileToken]);
-
   const canSubmit =
     isValid && !submitting && (!turnstileSiteKey || turnstileToken.length > 0);
+  const showNoteField =
+    mode === "correction" || mode === "earlier_trace" || Boolean(sourceSignalId);
 
   return (
     <section className="space-y-4 border border-hairline bg-surface p-5">
@@ -118,9 +61,18 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
       </div>
 
       {isValid ? (
-        <div className="flex items-start gap-2 border border-hairline bg-paper p-3 text-xs text-forest-ink">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="font-medium">{t(strings, "contribute.human_ready")}</span>
+        <div className="space-y-2">
+          <div className="flex items-start gap-2 border border-hairline bg-paper p-3 text-xs text-forest-ink">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="font-medium">{t(strings, "contribute.human_ready")}</span>
+          </div>
+
+          {missingPivotLocales.length > 0 && (
+            <div className="flex items-start gap-2 border border-hairline bg-paper p-3 text-xs text-lapis-ink">
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t(strings, "contribute.missing_pivot_notice")}</span>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-2 border border-hairline bg-paper p-3">
@@ -144,7 +96,7 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
         </div>
       )}
 
-      {(mode === "correction" || mode === "earlier_trace") && (
+      {showNoteField && (
         <label className="block text-xs font-medium text-ink">
           {t(strings, "contribute.moderator_note_label")}
           <textarea
@@ -157,21 +109,12 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
         </label>
       )}
 
-      {/* Invisible honeypot field for automated bot filtering when Turnstile is inactive */}
-      <div className="sr-only" aria-hidden="true">
-        <label>
-          Website
-          <input
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypot}
-            onChange={(e) => onChangeHoneypot(e.target.value)}
-          />
-        </label>
-      </div>
-
-      {turnstileSiteKey && <div ref={widgetRef} className="min-h-[65px]" />}
+      <TurnstileField
+        honeypot={honeypot}
+        turnstileSiteKey={turnstileSiteKey}
+        onChangeHoneypot={onChangeHoneypot}
+        onChangeTurnstileToken={onChangeTurnstileToken}
+      />
 
       {submitError && (
         <p

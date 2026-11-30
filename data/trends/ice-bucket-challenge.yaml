@@ -1,0 +1,106 @@
+id: ice-bucket-challenge
+kind: challenge
+names:
+  en: "ALS Ice Bucket Challenge"
+  fr: "Ice Bucket Challenge (SLA)"
+aliases:
+  - "Ice Bucket Challenge"
+  - "#IceBucketChallenge"
+motifs:
+  - "motif:charity-chain"
+  - "format:nomination-chain"
+summary:
+  en: "2014 viral peer-nomination fundraising challenge for ALS research, launched globally after golfer Chris Kennedy nominated his cousin Jeanette Senerchia and Boston College baseball captain Pete Frates mobilized public figures."
+  fr: "Défi viral caritatif de 2014 par nomination en chaîne pour la recherche sur la SLA (maladie de Charcot), lancé après la vidéo de Chris Kennedy et l'impulsion décisive de Pete Frates."
+creators:
+  - id: p1
+    ref: "creator:chris-kennedy"
+    display: "Chris Kennedy"
+  - id: p2
+    ref: "creator:pete-frates"
+    display: "Pete Frates"
+  - id: p3
+    ref: "creator:bill-gates"
+    display: "Bill Gates"
+contents:
+  - id: c1
+    title:
+      en: "Golfer Chris Kennedy connects the cold-water challenge to ALS"
+      fr: "Le golfeur Chris Kennedy relie le défi d'eau glacée à la SLA"
+    description:
+      en: "On July 15, 2014, Florida golfer Chris Kennedy poured ice water over his head and nominated his cousin Jeanette Senerchia, whose husband lived with ALS."
+      fr: "Le 15 juillet 2014, le golfeur Chris Kennedy dédie le défi à son beau-frère atteint de SLA et lance la chaîne."
+    platform: facebook
+    account: "@ChrisKennedyGolf"
+    creator: p1
+    published: "2014-07-15"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://www.facebook.com/alsassociation/videos/10152620403787720/"
+    availability: available
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Ice_Bucket_Challenge"
+        title: "Ice Bucket Challenge — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c2
+    title:
+      en: "Pete Frates and Pat Quinn scale the challenge across Boston and US media"
+      fr: "Pete Frates et Pat Quinn propulsent le défi à l'échelle nationale"
+    description:
+      en: "Former Boston College baseball player Pete Frates, diagnosed with ALS, posted his challenge on July 31, 2014, triggering exponential donations."
+      fr: "Pete Frates, atteint de SLA, publie son appel le 31 juillet 2014 et déclenche un élan médiatique majeur."
+    platform: facebook
+    account: "@PeteFrates3"
+    creator: p2
+    published: "2014-07-31"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://www.nytimes.com/2014/08/18/business/media/ice-bucket-challenge-raises-millions-for-als-association.html"
+    availability: available
+    derives_from:
+      - id: c1
+        type: copy
+    certainty: documented
+    sources:
+      - url: "https://www.nytimes.com/2014/08/18/business/media/ice-bucket-challenge-raises-millions-for-als-association.html"
+        title: "Ice Bucket Challenge Has Raised Millions for ALS Association"
+        publisher: "The New York Times"
+        kind: press
+        retrieved: "2026-11-30"
+  - id: c3
+    title:
+      en: "Bill Gates engineered Ice Bucket Challenge video"
+      fr: "Vidéo de Bill Gates relevant le défi avec un dispositif mécanique"
+    description:
+      en: "In August 2014, Bill Gates answered Mark Zuckerberg's nomination on YouTube, cementing global participation across Europe and Asia."
+      fr: "En août 2014, Bill Gates répond à la nomination de Mark Zuckerberg sur YouTube, amplifiant la portée internationale."
+    platform: youtube
+    account: "@thegatesnotes"
+    creator: p3
+    published: "2014-08-15"
+    date_precision: day
+    country: GB
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=XS6ysDFTbLU"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/XS6ysDFTbLU"
+      thumbnail_url: "https://i.ytimg.com/vi/XS6ysDFTbLU/hqdefault.jpg"
+    derives_from:
+      - id: c2
+        type: reply
+    certainty: documented
+    sources:
+      - url: "https://www.bbc.com/news/technology-28835584"
+        title: "Ice Bucket Challenge: Why did it go viral?"
+        publisher: "BBC News"
+        kind: press
+        retrieved: "2026-11-30"
+claims: []

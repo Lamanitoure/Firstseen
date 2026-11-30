@@ -8,6 +8,13 @@ import type {
   RuleManifestPayload,
 } from "../types";
 import {
+  findEntityPathInRelate,
+  filterHubsByKind,
+  queryCrossTrendHubsInRelate,
+  type CrossTrendHubResult,
+  type EntityPathResult,
+} from "../utils/relateAnalysis";
+import {
   findRuleById,
   getRelateRuntime,
   isReadOnlyCypher,
@@ -20,6 +27,10 @@ import {
 import { GlobalCypherConsole } from "./graph/GlobalCypherConsole";
 import { GlobalGraphCanvas } from "./graph/GlobalGraphCanvas";
 import { GlobalNodeInspector } from "./graph/GlobalNodeInspector";
+import {
+  GraphAnalysisPanel,
+  type GraphAnalysisMode,
+} from "./graph/GraphAnalysisPanel";
 import {
   buildNodeCypherQuery,
   collectNeighborKeys,
@@ -36,6 +47,19 @@ interface GlobalGraphExplorerProps {
   onNavigate: (next: RouteState) => void;
 }
 
+function hubToNodeKey(hub: CrossTrendHubResult): string {
+  switch (hub.entity_kind) {
+    case "creator":
+      return `Creator:${hub.entity_id}`;
+    case "motif":
+      return `Motif:${hub.entity_id}`;
+    case "platform":
+      return `Platform:${hub.entity_id}`;
+    case "country":
+      return `Country:${hub.entity_id}`;
+  }
+}
+
 export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
   lang,
   config,
@@ -48,8 +72,18 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [analysisMode, setAnalysisMode] = useState<GraphAnalysisMode>("explore");
   const [kindFilter, setKindFilter] = useState<"all" | GlobalNodeKind>("all");
   const [selectedNodeKey, setSelectedNodeKey] = useState<string | null>(null);
+
+  const [hubs, setHubs] = useState<CrossTrendHubResult[]>([]);
+  const [hubsLoading, setHubsLoading] = useState(false);
+
+  const [pathSourceKey, setPathSourceKey] = useState("");
+  const [pathTargetKey, setPathTargetKey] = useState("");
+  const [pathResult, setPathResult] = useState<EntityPathResult | null>(null);
+  const [pathLoading, setPathLoading] = useState(false);
+
   const [queryText, setQueryText] = useState("");
   const [columns, setColumns] = useState<string[]>([]);
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
@@ -103,10 +137,16 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
         setManifest(runtime.manifest);
         setSnapshot(snap);
 
-        const firstTrendNode =
-          snap.nodes.find((n) => n.kind === "Trend") ?? snap.nodes[0];
+        const trendNodes = snap.nodes.filter((n) => n.kind === "Trend");
+        const firstTrendNode = trendNodes[0] ?? snap.nodes[0];
+        const secondTrendNode = trendNodes[trendNodes.length - 1] ?? snap.nodes[1];
+
         if (firstTrendNode) {
           setSelectedNodeKey(firstTrendNode.key);
+          setPathSourceKey(firstTrendNode.key);
+        }
+        if (secondTrendNode && secondTrendNode.key !== firstTrendNode?.key) {
+          setPathTargetKey(secondTrendNode.key);
         }
 
         const defaultRule = findRuleById(runtime.manifest, "global_connections");
@@ -132,6 +172,29 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
       active = false;
     };
   }, [executeQuery, fixtureTrendIds]);
+
+  const loadHubs = useCallback(async () => {
+    if (hubs.length > 0 || hubsLoading) return;
+    setHubsLoading(true);
+    try {
+      const { hubs: rawHubs, cypher } = await queryCrossTrendHubsInRelate();
+      setHubs(filterHubsByKind(rawHubs, "all", fixtureTrendIds));
+      setQueryText(cypher);
+      await executeQuery(cypher);
+    } finally {
+      setHubsLoading(false);
+    }
+  }, [hubs.length, hubsLoading, fixtureTrendIds, executeQuery]);
+
+  const handleChangeMode = (nextMode: GraphAnalysisMode) => {
+    setAnalysisMode(nextMode);
+    if (nextMode === "hubs") {
+      void loadHubs();
+    }
+    if (nextMode === "path") {
+      setKindFilter("all");
+    }
+  };
 
   const formatNodeLabel = useCallback(
     (node: GlobalGraphNode): string => {
@@ -161,6 +224,18 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
     [snapshot, selectedNodeKey]
   );
 
+  const highlightedNodeKeys = useMemo(
+    () =>
+      pathResult?.found ? new Set(pathResult.visualNodeKeys) : undefined,
+    [pathResult]
+  );
+
+  const highlightedEdgeKeys = useMemo(
+    () =>
+      pathResult?.found ? new Set(pathResult.visualEdgeKeys) : undefined,
+    [pathResult]
+  );
+
   const handleSelectNode = (node: GlobalGraphNode) => {
     setSelectedNodeKey(node.key);
     const nextCypher = buildNodeCypherQuery(node);
@@ -168,10 +243,50 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
     void executeQuery(nextCypher);
   };
 
+  const handleSelectHubNode = (hub: CrossTrendHubResult) => {
+    const key = hubToNodeKey(hub);
+    const node = snapshot?.nodes.find((n) => n.key === key);
+    if (node) {
+      setKindFilter("all");
+      setPathResult(null);
+      handleSelectNode(node);
+    }
+  };
+
+  const handleRunPathFinder = async () => {
+    if (!snapshot || !pathSourceKey || !pathTargetKey) return;
+    setPathLoading(true);
+    setKindFilter("all");
+    try {
+      const result = await findEntityPathInRelate(
+        pathSourceKey,
+        pathTargetKey,
+        snapshot.edges
+      );
+      setPathResult(result);
+      if (result) {
+        setQueryText(result.cypher);
+        await executeQuery(result.cypher);
+      }
+    } finally {
+      setPathLoading(false);
+    }
+  };
+
   const globalPresets = useMemo(() => {
+    const hubsRule = findRuleById(manifest, "cross_trend_hubs");
     const connRule = findRuleById(manifest, "global_connections");
     const creatorRule = findRuleById(manifest, "global_creators");
     return [
+      ...(hubsRule
+        ? [
+            {
+              id: hubsRule.id,
+              label: t(strings, "global_graph.mode_hubs"),
+              cypher: hubsRule.cypher,
+            },
+          ]
+        : []),
       ...(connRule
         ? [
             {
@@ -208,7 +323,32 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
           </p>
         </header>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-stage-border py-4 text-xs">
+        <GraphAnalysisPanel
+          lang={lang}
+          strings={strings}
+          mode={analysisMode}
+          snapshot={snapshot}
+          hubs={hubs}
+          hubsLoading={hubsLoading}
+          pathSourceKey={pathSourceKey}
+          pathTargetKey={pathTargetKey}
+          pathResult={pathResult}
+          pathLoading={pathLoading}
+          trendTitleById={trendTitleById}
+          formatNodeLabel={formatNodeLabel}
+          onChangeMode={handleChangeMode}
+          onChangePathSource={setPathSourceKey}
+          onChangePathTarget={setPathTargetKey}
+          onRunPathFinder={() => void handleRunPathFinder()}
+          onClearPath={() => setPathResult(null)}
+          onSelectHubNode={handleSelectHubNode}
+          onInspectCypher={(cypher) => {
+            setQueryText(cypher);
+            void executeQuery(cypher);
+          }}
+        />
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-y border-stage-border py-3.5 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="me-1 font-medium text-stage-muted">
               {t(strings, "global_graph.filter_label")}:
@@ -249,19 +389,21 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
         </div>
 
         {loading ? (
-          <div className="mt-8 border border-stage-border bg-stage-elevated p-12 text-center font-mono-tabular text-sm text-stage-muted">
+          <div className="mt-6 border border-stage-border bg-stage-elevated p-12 text-center font-mono-tabular text-sm text-stage-muted">
             {t(strings, "graph.loading")}
           </div>
         ) : error ? (
-          <div className="mt-8 border border-ochre-bright/40 bg-stage-elevated p-6 font-mono-tabular text-xs text-ochre-bright">
+          <div className="mt-6 border border-ochre-bright/40 bg-stage-elevated p-6 font-mono-tabular text-xs text-ochre-bright">
             {error}
           </div>
         ) : (
-          <div className="mt-8 grid gap-6 lg:grid-cols-12">
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
             <GlobalGraphCanvas
               graph={visibleGraph}
               selectedNodeKey={selectedNodeKey}
               neighborKeys={neighborKeys}
+              highlightedNodeKeys={highlightedNodeKeys}
+              highlightedEdgeKeys={highlightedEdgeKeys}
               ariaLabel={t(strings, "global_graph.title")}
               emptyLabel={t(strings, "global_graph.empty")}
               formatNodeLabel={formatNodeLabel}

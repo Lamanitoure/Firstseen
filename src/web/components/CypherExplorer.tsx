@@ -16,7 +16,8 @@ export type StoryPresetKey =
   | "lineage_confidence"
   | "platform_bridges"
   | "conflicting_claims"
-  | "related_trends";
+  | "related_trends"
+  | "recurring_creators";
 
 interface CypherExplorerProps {
   trendId: string;
@@ -33,6 +34,7 @@ const PRESET_LABELS: Record<StoryPresetKey, string> = {
   platform_bridges: "graph.preset_bridges",
   conflicting_claims: "graph.preset_conflicts",
   related_trends: "graph.preset_related",
+  recurring_creators: "graph.preset_recurring",
 };
 
 export const CypherExplorer: React.FC<CypherExplorerProps> = ({
@@ -61,6 +63,7 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
       "platform_bridges",
       "conflicting_claims",
       "related_trends",
+      "recurring_creators",
     ];
     return orderedKeys
       .map((key) => {

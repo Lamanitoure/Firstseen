@@ -50,6 +50,14 @@ export const StoryView: React.FC<StoryViewProps> = ({
     return map;
   }, [indexData.trends, lang, config.default_locale]);
 
+  const trendThumbById = useMemo(() => {
+    const map = new Map<string, string | null>();
+    for (const entry of indexData.trends) {
+      map.set(entry.id, entry.thumbnail_url);
+    }
+    return map;
+  }, [indexData.trends]);
+
   if (dossier.loading) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
@@ -235,6 +243,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
         config={config}
         strings={strings}
         trendTitleById={trendTitleById}
+        trendThumbById={trendThumbById}
         onSelectRule={dossier.setSyncedRule}
         onNavigate={onNavigate}
       />

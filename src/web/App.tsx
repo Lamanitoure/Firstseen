@@ -222,8 +222,10 @@ export const App: React.FC = () => {
               lang={route.lang}
               locales={activeLocales}
               config={config}
+              indexData={indexData}
               strings={strings}
               prefillUrl={route.prefillUrl}
+              onNavigate={navigate}
             />
           )}
         </div>

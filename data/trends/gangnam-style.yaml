@@ -1,0 +1,110 @@
+id: gangnam-style
+kind: dance
+names:
+  en: "Gangnam Style"
+  fr: "Gangnam Style"
+aliases:
+  - "Oppa Gangnam Style"
+  - "Horse Riding Dance"
+motifs:
+  - "format:viral-choreography"
+  - "format:flash-mob-wave"
+summary:
+  en: "2012 K-pop viral music video and horse-riding choreography by South Korean artist PSY, which became the first YouTube video to surpass one billion views and sparked worldwide flash mobs."
+  fr: "Clip K-pop et chorégraphie du cavalier publiés en juillet 2012 par l'artiste sud-coréen PSY, première vidéo YouTube à dépasser le milliard de vues et origine de flash mobs planétaires."
+creators:
+  - id: p1
+    ref: "creator:psy"
+    display: "PSY"
+  - id: p2
+    ref: "creator:hyuna"
+    display: "HyunA"
+  - id: p3
+    ref: "creator:trocadero-flashmob"
+    display: "Paris Trocadéro Flash Mob"
+contents:
+  - id: c1
+    title:
+      en: "PSY — 'Gangnam Style' official music video"
+      fr: "PSY — clip officiel de « Gangnam Style »"
+    description:
+      en: "Released on July 15, 2012 on YouTube, PSY's satirical video introduced the horse-riding dance choreographed with Lee Ju-seon."
+      fr: "Publié le 15 juillet 2012 sur YouTube, le clip satirique de PSY popularise la danse du cavalier."
+    platform: youtube
+    account: "@officialpsy"
+    creator: p1
+    published: "2012-07-15"
+    date_precision: day
+    country: KR
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=9bZkp7q19f0"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/9bZkp7q19f0"
+      thumbnail_url: "https://i.ytimg.com/vi/9bZkp7q19f0/hqdefault.jpg"
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Gangnam_Style"
+        title: "Gangnam Style — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c2
+    title:
+      en: "PSY ft. HyunA — 'Oppa Is Just My Style' spin-off"
+      fr: "PSY feat. HyunA — déclinaison « Oppa Is Just My Style »"
+    description:
+      en: "Official answer-version music video released August 14, 2012 featuring singer HyunA."
+      fr: "Version réponse officielle publiée le 14 août 2012 avec la chanteuse HyunA."
+    platform: youtube
+    account: "@officialpsy"
+    creator: p2
+    published: "2012-08-14"
+    date_precision: day
+    country: KR
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=wcLNteez3c4"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/wcLNteez3c4"
+      thumbnail_url: "https://i.ytimg.com/vi/wcLNteez3c4/hqdefault.jpg"
+    derives_from:
+      - id: c1
+        type: remix
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Gangnam_Style"
+        title: "Gangnam Style — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c3
+    title:
+      en: "20,000-person flash mob in Paris at Trocadéro"
+      fr: "Flash mob géant de 20 000 personnes au Trocadéro (Paris)"
+    description:
+      en: "On November 5, 2012, PSY joined an estimated 20,000 fans dancing in front of the Eiffel Tower in Paris."
+      fr: "Le 5 novembre 2012, PSY rejoint près de 20 000 participants pour un flash mob au Trocadéro à Paris."
+    platform: youtube
+    account: "@NRJHitMusicOnly"
+    creator: p3
+    published: "2012-11-05"
+    date_precision: day
+    country: FR
+    country_meaning: documented_in
+    url: "https://www.bbc.com/news/entertainment-arts-20213301"
+    availability: available
+    derives_from:
+      - id: c1
+        type: copy
+    certainty: documented
+    sources:
+      - url: "https://www.bbc.com/news/entertainment-arts-20213301"
+        title: "Psy brings Gangnam Style to 20,000 fans in Paris"
+        publisher: "BBC News"
+        kind: press
+        retrieved: "2026-11-30"
+claims: []

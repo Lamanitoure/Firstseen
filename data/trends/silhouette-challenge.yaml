@@ -1,0 +1,106 @@
+id: silhouette-challenge
+kind: challenge
+names:
+  en: "Silhouette Challenge"
+  fr: "Défi Silhouette"
+aliases:
+  - "#SilhouetteChallenge"
+motifs:
+  - "format:tiktok-transition"
+  - "sound:sampled-hook"
+  - "motif:pandemic-era-viral"
+summary:
+  en: "Backlit crimson doorway transition challenge combining Paul Anka's 1959 ballad 'Put Your Head on My Shoulder' with Doja Cat's 'Streets', popularized on TikTok in January 2021."
+  fr: "Défi de transition visuelle à contre-jour rouge sur un montage mêlant « Put Your Head on My Shoulder » de Paul Anka et « Streets » de Doja Cat, devenu viral sur TikTok en janvier 2021."
+creators:
+  - id: p1
+    ref: "creator:paul-anka"
+    display: "Paul Anka"
+  - id: p2
+    ref: "creator:doja-cat"
+    display: "Doja Cat"
+  - id: p3
+    ref: "creator:giavanni"
+    display: "Giavanni (@giavannia_)"
+contents:
+  - id: c1
+    title:
+      en: "Paul Anka — 'Put Your Head on My Shoulder' original recording"
+      fr: "Paul Anka — titre original « Put Your Head on My Shoulder »"
+    description:
+      en: "Paul Anka's 1959 ballad provided the opening vocal cue before the beat drop transition."
+      fr: "La ballade de 1959 de Paul Anka sert d'introduction avant la bascule visuelle."
+    platform: youtube
+    account: "@PaulAnkaOfficial"
+    creator: p1
+    published: "1959-08-17"
+    date_precision: year
+    country: CA
+    country_meaning: creator_based
+    url: "https://en.wikipedia.org/wiki/Put_Your_Head_on_My_Shoulder"
+    availability: available
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Put_Your_Head_on_My_Shoulder"
+        title: "Put Your Head on My Shoulder — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c2
+    title:
+      en: "Doja Cat — 'Streets' album track on Hot Pink"
+      fr: "Doja Cat — titre « Streets » (album Hot Pink)"
+    description:
+      en: "Doja Cat's 2019 R&B track 'Streets' was remixed with Anka's opening line for the Silhouette transition sound."
+      fr: "Le morceau « Streets » de Doja Cat est fusionné à l'extrait de Paul Anka pour créer la bande-son du défi."
+    platform: youtube
+    account: "@DojaCatVEVO"
+    creator: p2
+    published: "2019-11-08"
+    date_precision: month
+    country: US
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=jJPMnTXl63E"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/jJPMnTXl63E"
+      thumbnail_url: "https://i.ytimg.com/vi/jJPMnTXl63E/hqdefault.jpg"
+    derives_from:
+      - id: c1
+        type: inspiration
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Streets_(song)"
+        title: "Streets (song) — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c3
+    title:
+      en: "TikTok crimson doorway Silhouette transition wave"
+      fr: "Vague TikTok des transitions en silhouette rouge"
+    description:
+      en: "In late January 2021, creator @giavannia_ and TikTok participants popularized the red-filter doorway pose transition set to the mashup."
+      fr: "Fin janvier 2021, le format à filtre rouge sur TikTok devient viral à l'international."
+    platform: tiktok
+    account: "@giavannia_"
+    creator: p3
+    published: "2021-01-25"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://www.tiktok.com/tag/silhouettechallenge"
+    availability: available
+    derives_from:
+      - id: c2
+        type: remix
+    certainty: probable
+    sources:
+      - url: "https://www.nbcnews.com/pop-culture/pop-culture-news/silhouette-challenge-taking-over-tiktok-twitter-here-s-what-know-n1256674"
+        title: "The 'Silhouette Challenge' is taking over TikTok and Twitter"
+        publisher: "NBC News"
+        kind: press
+        retrieved: "2026-11-30"
+claims: []

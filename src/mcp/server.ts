@@ -113,6 +113,36 @@ async function main(): Promise<void> {
     }
   );
 
+  server.registerTool(
+    "graph_hubs",
+    {
+      description:
+        "Rank recurring creators, motifs, platforms, and countries that bridge multiple documented trends inside the Relate openCypher graph.",
+      inputSchema: {
+        lang: z.string().optional().describe("Locale code (e.g. en, fr)"),
+      },
+    },
+    async ({ lang }) => {
+      const activeLang = resolveLang(lang);
+      const hubs = backend.crossTrendHubs();
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                interpretation: resolveInterpretation(activeLang),
+                hubs,
+              },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    }
+  );
+
   const transport = new StdioServerTransport();
   await server.connect(transport);
 }

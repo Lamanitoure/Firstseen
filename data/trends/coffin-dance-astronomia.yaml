@@ -1,0 +1,140 @@
+id: coffin-dance-astronomia
+kind: meme
+names:
+  en: "Coffin Dance (Astronomia)"
+  fr: "Coffin Dance (Astronomia)"
+aliases:
+  - "Dancing Pallbearers"
+  - "Astronomia Meme"
+motifs:
+  - "motif:pandemic-era-viral"
+  - "sound:edm-meme-loop"
+  - "format:reaction-montage"
+summary:
+  en: "2020 global video meme pairing fail-clip montages with Ghana's dancing pallbearers (Nana Otafrija Pallbearing Services, profiled by BBC Africa in 2017) set to Vicetone and Tony Igy's 'Astronomia'."
+  fr: "Mème vidéo mondial de 2020 associant des séquences d'accidents imminents aux porteurs de cercueil ghanéens filmés par la BBC en 2017, sur le titre « Astronomia » de Vicetone et Tony Igy."
+creators:
+  - id: p1
+    ref: "creator:tony-igy"
+    display: "Tony Igy"
+  - id: p2
+    ref: "creator:vicetone"
+    display: "Vicetone"
+  - id: p3
+    ref: "creator:benjamin-aidoo"
+    display: "Benjamin Aidoo (Nana Otafrija)"
+  - id: p4
+    ref: "creator:coffin-meme-editors"
+    display: "TikTok & YouTube Meme Editors"
+contents:
+  - id: c1
+    title:
+      en: "Tony Igy — Original 'Astronomia' electronic track"
+      fr: "Tony Igy — morceau électronique original « Astronomia »"
+    description:
+      en: "Russian electronic producer Anton Igumnov (Tony Igy) released the original track 'Astronomia' in 2010."
+      fr: "Le producteur russe Tony Igy publie la version originale d'« Astronomia » en 2010."
+    platform: youtube
+    account: "@TonyIgyOfficial"
+    creator: p1
+    published: "2010-03-01"
+    date_precision: year
+    country: RU
+    country_meaning: creator_based
+    url: "https://en.wikipedia.org/wiki/Astronomia_(song)"
+    availability: available
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Dancing_Pallbearers"
+        title: "Dancing Pallbearers — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c2
+    title:
+      en: "Vicetone & Tony Igy — 2014 'Astronomia' EDM remix"
+      fr: "Vicetone & Tony Igy — remix EDM « Astronomia » (2014)"
+    description:
+      en: "Dutch duo Vicetone released the 2014 remix whose synth drop became the meme's signature audio cue."
+      fr: "Le duo néerlandais Vicetone publie en 2014 le remix dont le drop devient l'extrait emblématique du mème."
+    platform: youtube
+    account: "@SpinninRecords"
+    creator: p2
+    published: "2014-07-09"
+    date_precision: day
+    country: NL
+    country_meaning: creator_based
+    url: "https://www.youtube.com/watch?v=iLBBRuVDOo4"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/iLBBRuVDOo4"
+      thumbnail_url: "https://i.ytimg.com/vi/iLBBRuVDOo4/hqdefault.jpg"
+    derives_from:
+      - id: c1
+        type: remix
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Dancing_Pallbearers"
+        title: "Dancing Pallbearers — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c3
+    title:
+      en: "BBC Africa feature on Ghana's dancing pallbearers"
+      fr: "Reportage BBC Africa sur les porteurs danseurs au Ghana"
+    description:
+      en: "BBC News Africa profiled Benjamin Aidoo's Ghanaian pallbearing troupe on July 26, 2017, providing the primary video footage used three years later."
+      fr: "BBC News Africa consacre le 26 juillet 2017 un reportage à la troupe de Benjamin Aidoo au Ghana, source des images reprises en 2020."
+    platform: youtube
+    account: "@BBCNewsAfrica"
+    creator: p3
+    published: "2017-07-26"
+    date_precision: day
+    country: GH
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=j9V78UbdzWI"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/j9V78UbdzWI"
+      thumbnail_url: "https://i.ytimg.com/vi/j9V78UbdzWI/hqdefault.jpg"
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://www.bbc.com/news/world-africa-40717056"
+        title: "Ghana's dancing pallbearers bring funeral joy"
+        publisher: "BBC News"
+        kind: press
+        retrieved: "2026-11-30"
+  - id: c4
+    title:
+      en: "TikTok & YouTube fail-cut Coffin Dance montage wave"
+      fr: "Vague mondiale des montages Coffin Dance sur TikTok et YouTube"
+    description:
+      en: "Starting in February–March 2020, editors spliced fail videos with the 2017 BBC Ghana footage and Vicetone's drop."
+      fr: "En février-mars 2020, des créateurs combinent des vidéos d'accidents avec les images ghanéennes de 2017 et le drop de Vicetone."
+    platform: tiktok
+    account: "@coffindancememe"
+    creator: p4
+    published: "2020-03-30"
+    date_precision: month
+    country: US
+    country_meaning: documented_in
+    url: "https://www.tiktok.com/tag/coffindance"
+    availability: available
+    derives_from:
+      - id: c2
+        type: remix
+      - id: c3
+        type: remix
+    certainty: documented
+    sources:
+      - url: "https://www.bbc.com/news/world-africa-52527786"
+        title: "Ghana's dancing pallbearers: How funeral choreographers became a global meme"
+        publisher: "BBC News"
+        kind: press
+        retrieved: "2026-11-30"
+claims: []

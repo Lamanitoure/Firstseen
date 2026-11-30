@@ -1,0 +1,157 @@
+id: savage-remix-challenge
+kind: dance
+names:
+  en: "Savage Challenge"
+  fr: "Défi Savage"
+aliases:
+  - "#SavageChallenge"
+  - "Savage Dance"
+motifs:
+  - "format:tiktok-choreography"
+  - "motif:uncredited-choreography"
+  - "motif:pandemic-era-viral"
+summary:
+  en: "Viral choreography created by Ohio choreographer Keara Wilson in March 2020 to Megan Thee Stallion's 'Savage', sparking widespread TikTok participation, a Beyoncé remix, and public discussions around crediting Black choreographers."
+  fr: "Chorégraphie virale créée en mars 2020 par Keara Wilson sur le titre « Savage » de Megan Thee Stallion, devenue phénomène mondial sur TikTok avant un remix avec Beyoncé et un débat sur le crédit des chorégraphes."
+creators:
+  - id: p1
+    ref: "creator:megan-thee-stallion"
+    display: "Megan Thee Stallion"
+  - id: p2
+    ref: "creator:keara-wilson"
+    display: "Keara Wilson"
+  - id: p3
+    ref: "creator:charli-damelio"
+    display: "Charli D'Amelio"
+  - id: p4
+    ref: "creator:beyonce"
+    display: "Beyoncé"
+contents:
+  - id: c1
+    title:
+      en: "Megan Thee Stallion — 'Savage' release on Suga EP"
+      fr: "Megan Thee Stallion — sortie officielle de « Savage » (EP Suga)"
+    description:
+      en: "Megan Thee Stallion released 'Savage' on her EP Suga on March 6, 2020."
+      fr: "Megan Thee Stallion publie le titre « Savage » sur l'EP Suga le 6 mars 2020."
+    platform: youtube
+    account: "@MeganTheeStallion"
+    creator: p1
+    published: "2020-03-06"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=eJEKHdvntPI"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/eJEKHdvntPI"
+      thumbnail_url: "https://i.ytimg.com/vi/eJEKHdvntPI/hqdefault.jpg"
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Savage_(Megan_Thee_Stallion_song)"
+        title: "Savage (Megan Thee Stallion song) — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c2
+    title:
+      en: "Original #SavageChallenge choreography by Keara Wilson"
+      fr: "Chorégraphie originale du #SavageChallenge par Keara Wilson"
+    description:
+      en: "19-year-old Columbus, Ohio dancer Keara Wilson (@keke.janajah) choreographed and uploaded the signature TikTok routine on March 10, 2020."
+      fr: "La danseuse Keara Wilson (@keke.janajah) publie le 10 mars 2020 la chorégraphie originale qui lance le défi sur TikTok."
+    platform: tiktok
+    account: "@keke.janajah"
+    creator: p2
+    published: "2020-03-10"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://www.tiktok.com/@keke.janajah"
+    availability: available
+    derives_from:
+      - id: c1
+        type: remix
+        note:
+          en: "Set the viral hand-and-hip sequence to Megan Thee Stallion's chorus."
+          fr: "Pose la séquence chorégraphique sur le refrain de Megan Thee Stallion."
+    certainty: documented
+    sources:
+      - url: "https://www.teenvogue.com/story/keara-wilson-savage-dance-challenge-creator-interview"
+        title: "Meet Keara Wilson, the 19-Year-Old Behind the Viral 'Savage' Dance Challenge"
+        publisher: "Teen Vogue"
+        kind: interview
+        retrieved: "2026-11-30"
+  - id: c3
+    title:
+      en: "Mainstream TikTok wave amplified by major creators"
+      fr: "Vague virale amplifiée sur TikTok par les grands comptes"
+    description:
+      en: "Top TikTok accounts including @charlidamelio amplified the challenge across millions of views in late March 2020, often omitting creator tags until Wilson advocated for credit."
+      fr: "De grands comptes TikTok dont @charlidamelio propulsent le défi à fin mars 2020, souvent sans crédit explicite avant la mobilisation autour de Keara Wilson."
+    platform: tiktok
+    account: "@charlidamelio"
+    creator: p3
+    published: "2020-03-20"
+    date_precision: month
+    country: US
+    country_meaning: documented_in
+    url: "https://www.tiktok.com/@charlidamelio/video/6806145674910878981"
+    availability: available
+    derives_from:
+      - id: c2
+        type: copy
+    certainty: probable
+    sources:
+      - url: "https://www.rollingstone.com/culture/culture-features/tiktok-savage-dance-keara-wilson-black-creators-977815/"
+        title: "How Keara Wilson's 'Savage' Dance Became a TikTok Hit"
+        publisher: "Rolling Stone"
+        kind: press
+        retrieved: "2026-11-30"
+  - id: c4
+    title:
+      en: "'Savage Remix' featuring Beyoncé reaching #1"
+      fr: "Sortie de « Savage Remix » avec Beyoncé (n°1)"
+    description:
+      en: "Megan Thee Stallion and Beyoncé released the charity remix on April 29, 2020, acknowledging the viral dance wave and propelling the track to #1 on the Billboard Hot 100."
+      fr: "Megan Thee Stallion et Beyoncé publient le 29 avril 2020 le remix caritatif qui référence la vague virale et atteint la première place du Billboard Hot 100."
+    platform: youtube
+    account: "@MeganTheeStallion"
+    creator: p4
+    published: "2020-04-29"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=lEIqjoO0-Bs"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/lEIqjoO0-Bs"
+      thumbnail_url: "https://i.ytimg.com/vi/lEIqjoO0-Bs/hqdefault.jpg"
+    derives_from:
+      - id: c3
+        type: inspiration
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Savage_(Megan_Thee_Stallion_song)"
+        title: "Savage Remix — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+claims:
+  - id: k1
+    by: p3
+    text:
+      en: "Early mainstream TikTok coverage frequently associated the 'Savage' dance with top platform stars rather than originator Keara Wilson before press profiles credited her."
+      fr: "Au début de la vague virale sur TikTok, la danse « Savage » était souvent associée aux plus gros comptes plutôt qu'à sa créatrice Keara Wilson."
+    sources:
+      - url: "https://www.rollingstone.com/culture/culture-features/tiktok-savage-dance-keara-wilson-black-creators-977815/"
+        title: "How Keara Wilson's 'Savage' Dance Became a TikTok Hit"
+        publisher: "Rolling Stone"
+        kind: press
+        retrieved: "2026-11-30"
+    contradicted_by:
+      - c2
+    certainty: documented

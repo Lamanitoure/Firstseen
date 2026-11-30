@@ -1,8 +1,14 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { pickLocalizedText } from "../../core/iso";
 import { validateTrendObject } from "../../core/validator";
 import { t } from "../i18n";
-import type { AppConfig } from "../types";
+import type { AppConfig, ArchiveIndexPayload, RouteState } from "../types";
+import {
+  runDraftCrossCheckInRelate,
+  type DraftCrossCheckReport,
+} from "../utils/relateCrossCheck";
+import { CrossCheckPanel } from "./contribute/CrossCheckPanel";
 import {
   buildCandidateTrendObject,
   buildContributionIssueHref,
@@ -25,16 +31,20 @@ interface ContributeBuilderProps {
   lang: string;
   locales: string[];
   config: AppConfig;
+  indexData?: ArchiveIndexPayload | null;
   strings: Record<string, string>;
   prefillUrl?: string;
+  onNavigate?: (next: RouteState) => void;
 }
 
 export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
   lang,
   locales,
   config,
+  indexData,
   strings,
   prefillUrl,
+  onNavigate,
 }) => {
   const orderedLocales = useMemo(() => {
     const rest = locales.filter((code) => code !== config.default_locale);
@@ -57,6 +67,38 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
   ]);
   const [claims, setClaims] = useState<ClaimDraft[]>([]);
   const [copied, setCopied] = useState(false);
+
+  const [crossCheckEnabled, setCrossCheckEnabled] = useState(false);
+  const [crossCheckLoading, setCrossCheckLoading] = useState(false);
+  const [crossCheckError, setCrossCheckError] = useState<string | null>(null);
+  const [crossCheckReport, setCrossCheckReport] =
+    useState<DraftCrossCheckReport | null>(null);
+
+  const fixtureTrendIds = useMemo(
+    () =>
+      new Set(
+        (indexData?.trends ?? []).filter((e) => e.fixture).map((e) => e.id)
+      ),
+    [indexData?.trends]
+  );
+
+  const publicTrendCount = useMemo(
+    () =>
+      (indexData?.trends ?? []).filter((e) => !e.fixture).length,
+    [indexData?.trends]
+  );
+
+  const trendTitleById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const entry of indexData?.trends ?? []) {
+      if (entry.fixture) continue;
+      map.set(
+        entry.id,
+        pickLocalizedText(entry.names, lang, config.default_locale)
+      );
+    }
+    return map;
+  }, [indexData?.trends, lang, config.default_locale]);
 
   const candidateObject = useMemo(
     () =>
@@ -85,6 +127,56 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
       config.default_locale,
     ]
   );
+
+  const crossCheckDraft = useMemo(
+    () => ({
+      trendId,
+      motifs: motifsRaw
+        .split(",")
+        .map((m) => m.trim())
+        .filter(Boolean),
+      creators: creators.map((c) => ({
+        id: c.id,
+        display: c.display,
+        ...(c.ref.trim() ? { ref: c.ref.trim() } : {}),
+      })),
+      contents: contents.map((c) => ({
+        id: c.id,
+        platform: c.platform,
+        account: c.account,
+        published: c.published,
+        url: c.url,
+      })),
+    }),
+    [trendId, motifsRaw, creators, contents]
+  );
+
+  const executeCrossCheck = useCallback(async () => {
+    setCrossCheckLoading(true);
+    setCrossCheckError(null);
+    try {
+      const report = await runDraftCrossCheckInRelate(
+        crossCheckDraft,
+        config.platforms,
+        fixtureTrendIds
+      );
+      setCrossCheckReport(report);
+    } catch (err) {
+      setCrossCheckError(
+        err instanceof Error ? err.message : "Relate cross-check failed"
+      );
+    } finally {
+      setCrossCheckLoading(false);
+    }
+  }, [crossCheckDraft, config.platforms, fixtureTrendIds]);
+
+  useEffect(() => {
+    if (!crossCheckEnabled) return;
+    const timer = window.setTimeout(() => {
+      void executeCrossCheck();
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [crossCheckEnabled, executeCrossCheck]);
 
   const validation = useMemo(
     () => validateTrendObject(candidateObject, config),
@@ -153,6 +245,12 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
         sources: [createEmptySource(config)],
       },
     ]);
+  };
+
+  const handleApplyCreatorRef = (creatorLocalId: string, ref: string) => {
+    setCreators((prev) =>
+      prev.map((c) => (c.id === creatorLocalId ? { ...c, ref } : c))
+    );
   };
 
   const stepIds = contents.map((c) => c.id).filter(Boolean);
@@ -296,6 +394,25 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
           copied={copied}
           issueHref={issueHref}
           onCopy={() => void handleCopy()}
+          topSlot={
+            <CrossCheckPanel
+              lang={lang}
+              strings={strings}
+              enabled={crossCheckEnabled}
+              loading={crossCheckLoading}
+              error={crossCheckError}
+              report={crossCheckReport}
+              trendCount={publicTrendCount}
+              trendTitleById={trendTitleById}
+              onEnableAndRun={() => {
+                setCrossCheckEnabled(true);
+                void executeCrossCheck();
+              }}
+              onRefresh={() => void executeCrossCheck()}
+              onApplyCreatorRef={handleApplyCreatorRef}
+              onNavigate={(next) => onNavigate?.(next)}
+            />
+          }
         />
       </div>
     </div>

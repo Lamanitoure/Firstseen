@@ -1,0 +1,106 @@
+id: buss-it-challenge
+kind: challenge
+names:
+  en: "Buss It Challenge"
+  fr: "Défi Buss It"
+aliases:
+  - "#BussItChallenge"
+motifs:
+  - "format:tiktok-transition"
+  - "sound:sampled-hook"
+  - "motif:pandemic-era-viral"
+summary:
+  en: "Before-and-after outfit transformation trend set to Dallas rapper Erica Banks's 'Buss It', which samples Nelly's 2002 hit 'Hot in Herre', exploding across TikTok and Instagram in January 2021."
+  fr: "Défi de transformation visuelle sur le morceau « Buss It » d'Erica Banks (samplant « Hot in Herre » de Nelly), devenu viral sur TikTok et Instagram en janvier 2021."
+creators:
+  - id: p1
+    ref: "creator:nelly"
+    display: "Nelly"
+  - id: p2
+    ref: "creator:erica-banks"
+    display: "Erica Banks"
+  - id: p3
+    ref: "creator:erika-bussit-wave"
+    display: "TikTok & Instagram Creators"
+contents:
+  - id: c1
+    title:
+      en: "Nelly — 'Hot in Herre' sampled foundation track"
+      fr: "Nelly — « Hot in Herre » (morceau samplé)"
+    description:
+      en: "Nelly's 2002 single 'Hot in Herre' supplied the recognizable intro beat sampled by Erica Banks."
+      fr: "Le tube de 2002 de Nelly fournit la boucle d'introduction samplée dans « Buss It »."
+    platform: youtube
+    account: "@NellyVEVO"
+    creator: p1
+    published: "2002-04-16"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=GeZZr_p6vB8"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/GeZZr_p6vB8"
+      thumbnail_url: "https://i.ytimg.com/vi/GeZZr_p6vB8/hqdefault.jpg"
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Buss_It"
+        title: "Buss It — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c2
+    title:
+      en: "Erica Banks — 'Buss It' official audio release"
+      fr: "Erica Banks — sortie officielle de « Buss It »"
+    description:
+      en: "Texas rapper Erica Banks released 'Buss It' on May 15, 2020 before its January 2021 TikTok surge."
+      fr: "La rappeuse texane Erica Banks publie « Buss It » le 15 mai 2020 avant son essor sur TikTok."
+    platform: youtube
+    account: "@EricaBanks"
+    creator: p2
+    published: "2020-05-15"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://en.wikipedia.org/wiki/Buss_It"
+    availability: available
+    derives_from:
+      - id: c1
+        type: remix
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Buss_It"
+        title: "Buss It — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c3
+    title:
+      en: "January 2021 #BussItChallenge transition wave"
+      fr: "Vague virale de transitions #BussItChallenge (janvier 2021)"
+    description:
+      en: "Creators on TikTok and Instagram adopted the cut-on-the-drop transition format in January 2021, pushing the song onto the Billboard Hot 100."
+      fr: "Les créateurs sur TikTok et Instagram popularisent le montage au moment du drop en janvier 2021."
+    platform: tiktok
+    account: "@bussitchallenge"
+    creator: p3
+    published: "2021-01-12"
+    date_precision: month
+    country: GB
+    country_meaning: documented_in
+    url: "https://www.tiktok.com/tag/bussitchallenge"
+    availability: available
+    derives_from:
+      - id: c2
+        type: copy
+    certainty: probable
+    sources:
+      - url: "https://www.complex.com/music/a/backwoodsaltar/erica-banks-buss-it-challenge-explained"
+        title: "Erica Banks' 'Buss It' TikTok Challenge Explained"
+        publisher: "Complex"
+        kind: press
+        retrieved: "2026-11-30"
+claims: []

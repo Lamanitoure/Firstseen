@@ -7,6 +7,7 @@ import type {
   GraphBackend,
   LineageConfidenceResult,
   PlatformBridgeResult,
+  RecurringCreatorResult,
   RelatedTrendResult,
 } from "./reference";
 
@@ -55,6 +56,7 @@ export interface ExportedTrendPayload {
   bridges: PlatformBridgeResult[];
   confidence_by_country: Record<string, LineageConfidenceResult>;
   related: RelatedTrendResult[];
+  recurring_creators?: RecurringCreatorResult[];
   meta: {
     schema_version: string;
     license: string;
@@ -202,6 +204,9 @@ export function buildTrendJson(
     bridges: backend.platformBridges(trend.id),
     confidence_by_country: confidenceByCountry,
     related: backend.relatedTrends(trend.id),
+    recurring_creators: backend.recurringCreators
+      ? backend.recurringCreators(trend.id)
+      : [],
     meta: {
       schema_version: config.schema_version,
       license: config.license,

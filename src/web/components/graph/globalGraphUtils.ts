@@ -129,16 +129,16 @@ export function computeGlobalGraphLayout(nodes: GlobalGraphNode[]): {
     4
   );
   const width = 940;
-  const height = Math.max(420, 72 + maxRows * 48);
+  const height = Math.max(440, 64 + maxRows * 38);
 
   const distributeY = (items: GlobalGraphNode[], x: number) => {
     const map = new Map<string, { x: number; y: number }>();
-    const usableHeight = height - 80;
+    const usableHeight = height - 72;
     items.forEach((node, idx) => {
       const y =
         items.length === 1
           ? height / 2
-          : 40 + (idx * usableHeight) / Math.max(items.length - 1, 1);
+          : 36 + (idx * usableHeight) / Math.max(items.length - 1, 1);
       map.set(node.key, { x, y });
     });
     return map;

@@ -107,6 +107,14 @@ async function startServer(): Promise<void> {
     );
   });
 
+  app.get("/api/hubs", (req, res) => {
+    const lang = resolveLang(req.query.lang);
+    res.json({
+      interpretation: resolveInterpretation(lang),
+      hubs: backend.crossTrendHubs(),
+    });
+  });
+
   // Machine-readable & static AI endpoints in both dev and prod
   app.use("/data", express.static(path.join(SITE_DIR, "data")));
   app.get("/llms.txt", (_req, res) => {

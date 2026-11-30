@@ -1,0 +1,108 @@
+id: in-my-feelings-challenge
+kind: dance
+names:
+  en: "In My Feelings / Kiki Challenge"
+  fr: "In My Feelings / Défi Kiki"
+aliases:
+  - "Kiki Challenge"
+  - "#DoTheShiggy"
+  - "#InMyFeelingsChallenge"
+motifs:
+  - "format:instagram-dance-challenge"
+  - "format:viral-choreography"
+  - "motif:uncredited-choreography"
+summary:
+  en: "2018 global dance challenge launched when comedian Shiggy (@theshiggster) posted a street routine on Instagram to Drake's 'In My Feelings' on June 30, 2018, prompting millions of uploads and an official video appearance."
+  fr: "Défi de danse mondial de 2018 né le 30 juin 2018 lorsque l'humoriste Shiggy (@theshiggster) publie sur Instagram une chorégraphie sur « In My Feelings » de Drake."
+creators:
+  - id: p1
+    ref: "creator:drake"
+    display: "Drake"
+  - id: p2
+    ref: "creator:shiggy"
+    display: "Shiggy (Shaquille Mitchell)"
+  - id: p3
+    ref: "creator:will-smith"
+    display: "Will Smith"
+contents:
+  - id: c1
+    title:
+      en: "Drake — 'In My Feelings' release on Scorpion"
+      fr: "Drake — sortie de « In My Feelings » (album Scorpion)"
+    description:
+      en: "Canadian artist Drake released 'In My Feelings' on his album Scorpion on June 29, 2018."
+      fr: "L'artiste canadien Drake publie « In My Feelings » sur l'album Scorpion le 29 juin 2018."
+    platform: youtube
+    account: "@DrakeOfficial"
+    creator: p1
+    published: "2018-06-29"
+    date_precision: day
+    country: CA
+    country_meaning: creator_based
+    url: "https://www.youtube.com/watch?v=DRS_PpOrUZ4"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/DRS_PpOrUZ4"
+      thumbnail_url: "https://i.ytimg.com/vi/DRS_PpOrUZ4/hqdefault.jpg"
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/In_My_Feelings"
+        title: "In My Feelings — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c2
+    title:
+      en: "Shiggy (@theshiggster) launches #DoTheShiggy on Instagram"
+      fr: "Shiggy (@theshiggster) lance le #DoTheShiggy sur Instagram"
+    description:
+      en: "New York comedian Shiggy posted his energetic street choreography on June 30, 2018, catalyzing the viral dance wave before car-door variations emerged."
+      fr: "L'humoriste new-yorkais Shiggy publie le 30 juin 2018 sa danse de rue sur Instagram, déclenchant l'onde virale."
+    platform: instagram
+    account: "@theshiggster"
+    creator: p2
+    published: "2018-06-30"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://www.instagram.com/p/Bkp-3rKlb2Q/"
+    availability: available
+    derives_from:
+      - id: c1
+        type: remix
+    certainty: documented
+    sources:
+      - url: "https://www.billboard.com/music/rb-hip-hop/shiggy-drake-in-my-feelings-challenge-interview-8464702/"
+        title: "Meet Shiggy, the Comedian Behind Drake's Viral 'In My Feelings' Challenge"
+        publisher: "Billboard"
+        kind: interview
+        retrieved: "2026-11-30"
+  - id: c3
+    title:
+      en: "Will Smith bridge climb challenge in Budapest"
+      fr: "Reprise de Will Smith au sommet du pont des Chaînes à Budapest"
+    description:
+      en: "Actor Will Smith filmed his high-profile 'In My Feelings' challenge atop the Széchenyi Chain Bridge in Budapest in July 2018, later credited alongside Shiggy in Drake's official music video."
+      fr: "L'acteur Will Smith filme sa reprise sur le pont des Chaînes à Budapest en juillet 2018 avant d'apparaître avec Shiggy dans le clip officiel."
+    platform: instagram
+    account: "@willsmith"
+    creator: p3
+    published: "2018-07-12"
+    date_precision: day
+    country: HU
+    country_meaning: documented_in
+    url: "https://www.instagram.com/p/BlI8q_PnN4e/"
+    availability: available
+    derives_from:
+      - id: c2
+        type: copy
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/In_My_Feelings"
+        title: "In My Feelings — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+claims: []

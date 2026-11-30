@@ -1,0 +1,106 @@
+id: blinding-lights-challenge
+kind: challenge
+names:
+  en: "Blinding Lights Challenge"
+  fr: "Défi Blinding Lights"
+aliases:
+  - "#BlindingLightsChallenge"
+motifs:
+  - "format:tiktok-choreography"
+  - "format:group-synchronization"
+  - "motif:pandemic-era-viral"
+summary:
+  en: "Synchronized lockdown group dance challenge set to The Weeknd's 'Blinding Lights', initiated in March 2020 by TikTok creators @macdaddyz and widely adopted by families and frontline workers."
+  fr: "Défi de danse synchronisée en groupe né pendant le confinement de mars 2020 sur « Blinding Lights » de The Weeknd, lancé par le compte TikTok @macdaddyz."
+creators:
+  - id: p1
+    ref: "creator:the-weeknd"
+    display: "The Weeknd"
+  - id: p2
+    ref: "creator:macdaddyz"
+    display: "Greg & Maddy (@macdaddyz)"
+  - id: p3
+    ref: "creator:nhs-frontline-dancers"
+    display: "UK Frontline Care & Hospital Teams"
+contents:
+  - id: c1
+    title:
+      en: "The Weeknd — 'Blinding Lights' audio release"
+      fr: "The Weeknd — sortie du titre « Blinding Lights »"
+    description:
+      en: "Canadian artist The Weeknd released 'Blinding Lights' on November 29, 2019."
+      fr: "L'artiste canadien The Weeknd publie « Blinding Lights » le 29 novembre 2019."
+    platform: youtube
+    account: "@TheWeekndVEVO"
+    creator: p1
+    published: "2019-11-29"
+    date_precision: day
+    country: CA
+    country_meaning: creator_based
+    url: "https://www.youtube.com/watch?v=fHI8X4OXluQ"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/fHI8X4OXluQ"
+      thumbnail_url: "https://i.ytimg.com/vi/fHI8X4OXluQ/hqdefault.jpg"
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Blinding_Lights"
+        title: "Blinding Lights — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c2
+    title:
+      en: "@macdaddyz launches synchronized kick-step routine on TikTok"
+      fr: "@macdaddyz lance la chorégraphie synchronisée sur TikTok"
+    description:
+      en: "Greg and Maddy (@macdaddyz) posted the upbeat single-file kick-and-spin choreography in March 2020, sparking the global lockdown challenge."
+      fr: "Le duo @macdaddyz publie en mars 2020 sur TikTok le pas synchronisé en file indienne qui déclenche le défi."
+    platform: tiktok
+    account: "@macdaddyz"
+    creator: p2
+    published: "2020-03-08"
+    date_precision: month
+    country: US
+    country_meaning: documented_in
+    url: "https://www.tiktok.com/@macdaddyz"
+    availability: available
+    derives_from:
+      - id: c1
+        type: remix
+    certainty: documented
+    sources:
+      - url: "https://www.billboard.com/music/music-news/the-weeknd-blinding-lights-tiktok-challenge-9347093/"
+        title: "The Weeknd's 'Blinding Lights' Gets a Catchy TikTok Dance Challenge"
+        publisher: "Billboard"
+        kind: press
+        retrieved: "2026-11-30"
+  - id: c3
+    title:
+      en: "Lockdown group adaptations across the United Kingdom"
+      fr: "Reprises collectives au Royaume-Uni pendant le confinement"
+    description:
+      en: "Families and UK healthcare staff adapted the routine across Instagram and YouTube throughout spring 2020."
+      fr: "Familles et équipes soignantes britanniques reprennent la chorégraphie sur Instagram et YouTube au printemps 2020."
+    platform: instagram
+    account: "@blindinglightschallenge_uk"
+    creator: p3
+    published: "2020-04-12"
+    date_precision: month
+    country: GB
+    country_meaning: documented_in
+    url: "https://www.instagram.com/explore/tags/blindinglightschallenge/"
+    availability: available
+    derives_from:
+      - id: c2
+        type: copy
+    certainty: probable
+    sources:
+      - url: "https://www.bbc.com/news/entertainment-arts-52215622"
+        title: "Lockdown dance challenges sweep social media"
+        publisher: "BBC News"
+        kind: press
+        retrieved: "2026-11-30"
+claims: []

@@ -47,6 +47,24 @@ export interface RelatedTrendResult {
   }>;
 }
 
+export interface CrossTrendHubResult {
+  entity_kind: "creator" | "motif" | "platform" | "country";
+  entity_id: string;
+  label: string;
+  global_ref: string;
+  trend_ids: string[];
+  trend_count: number;
+  clip_count: number;
+}
+
+export interface RecurringCreatorResult {
+  creator_uid: string;
+  display: string;
+  global_ref: string;
+  trend_accounts: string[];
+  other_trends: string[];
+}
+
 export interface GraphBackend {
   firstSeen(trendId: string): FirstSeenResult | null;
   pathToCountry(trendId: string, country: string): PathToCountryResult | null;
@@ -54,6 +72,7 @@ export interface GraphBackend {
   conflictingClaims(trendId: string): ConflictingClaimResult[];
   platformBridges(trendId: string): PlatformBridgeResult[];
   relatedTrends(trendId: string): RelatedTrendResult[];
+  recurringCreators?(trendId: string): RecurringCreatorResult[];
 }
 
 export function getCertaintyRankMap(config: AppConfig): Map<string, number> {

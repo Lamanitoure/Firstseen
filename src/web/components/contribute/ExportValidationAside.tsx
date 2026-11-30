@@ -9,6 +9,7 @@ interface ExportValidationAsideProps {
   yamlOutput: string;
   copied: boolean;
   issueHref: string | null;
+  topSlot?: React.ReactNode;
   onCopy: () => void;
 }
 
@@ -18,10 +19,12 @@ export const ExportValidationAside: React.FC<ExportValidationAsideProps> = ({
   yamlOutput,
   copied,
   issueHref,
+  topSlot,
   onCopy,
 }) => {
   return (
     <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
+      {topSlot}
       <div className="border border-hairline bg-surface p-5">
         {validation.valid ? (
           <p className="font-mono-tabular text-xs font-semibold text-forest-ink">

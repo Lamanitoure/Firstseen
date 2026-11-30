@@ -3,11 +3,13 @@ import type { Trend } from "../schema/trend.schema";
 import {
   getCertaintyByRank,
   type ConflictingClaimResult,
+  type CrossTrendHubResult,
   type FirstSeenResult,
   type GraphBackend,
   type LineageConfidenceResult,
   type PathToCountryResult,
   type PlatformBridgeResult,
+  type RecurringCreatorResult,
   type RelatedTrendResult,
 } from "../core/reference";
 import { populateRelateDb } from "./builder";
@@ -21,6 +23,8 @@ export type RuleMap = {
   conflicting_claims: string;
   platform_bridges: string;
   related_trends: string;
+  cross_trend_hubs: string;
+  recurring_creators: string;
 };
 
 export interface RuleManifestEntry {
@@ -43,6 +47,8 @@ export function loadDefaultRules(): RuleMap {
     conflicting_claims: loadCypherRule("conflicting_claims"),
     platform_bridges: loadCypherRule("platform_bridges"),
     related_trends: loadCypherRule("related_trends"),
+    cross_trend_hubs: loadCypherRule("cross_trend_hubs"),
+    recurring_creators: loadCypherRule("recurring_creators"),
   };
 }
 
@@ -86,6 +92,18 @@ export function loadRuleManifest(config: AppConfig): RuleManifestPayload {
         scope: "trend",
         source_file: "rules/related_trends.cypher",
         cypher: rules.related_trends,
+      },
+      {
+        id: "recurring_creators",
+        scope: "trend",
+        source_file: "rules/recurring_creators.cypher",
+        cypher: rules.recurring_creators,
+      },
+      {
+        id: "cross_trend_hubs",
+        scope: "global",
+        source_file: "rules/cross_trend_hubs.cypher",
+        cypher: rules.cross_trend_hubs,
       },
       {
         id: "global_connections",
@@ -275,5 +293,60 @@ export class RelateBackend implements GraphBackend {
         ),
       }))
       .sort((a, b) => a.trend_id.localeCompare(b.trend_id));
+  }
+
+  crossTrendHubs(): CrossTrendHubResult[] {
+    const res = executeCypher<{
+      entity_kind: "creator" | "motif" | "platform" | "country";
+      entity_id: string;
+      label: string;
+      global_ref: string;
+      trend_ids: string[];
+      trend_count: number;
+      clip_count: number;
+    }>(this.db, this.rules.cross_trend_hubs);
+
+    return res.rows
+      .map((row) => ({
+        entity_kind: row.entity_kind,
+        entity_id: String(row.entity_id),
+        label: String(row.label),
+        global_ref: String(row.global_ref ?? ""),
+        trend_ids: Array.isArray(row.trend_ids)
+          ? row.trend_ids.map(String).sort()
+          : [],
+        trend_count: Number(row.trend_count),
+        clip_count: Number(row.clip_count),
+      }))
+      .sort((a, b) => {
+        if (b.trend_count !== a.trend_count) return b.trend_count - a.trend_count;
+        if (b.clip_count !== a.clip_count) return b.clip_count - a.clip_count;
+        if (a.entity_kind !== b.entity_kind) {
+          return a.entity_kind.localeCompare(b.entity_kind);
+        }
+        return a.entity_id.localeCompare(b.entity_id);
+      });
+  }
+
+  recurringCreators(trendId: string): RecurringCreatorResult[] {
+    const res = executeCypher<{
+      creator_uid: string;
+      display: string;
+      global_ref: string;
+      trend_accounts: string[];
+      other_trends: string[];
+    }>(this.db, this.rules.recurring_creators, { trend: trendId });
+
+    return res.rows.map((row) => ({
+      creator_uid: String(row.creator_uid),
+      display: String(row.display),
+      global_ref: String(row.global_ref ?? ""),
+      trend_accounts: Array.isArray(row.trend_accounts)
+        ? row.trend_accounts.map(String).sort()
+        : [],
+      other_trends: Array.isArray(row.other_trends)
+        ? row.other_trends.map(String).sort()
+        : [],
+    }));
   }
 }

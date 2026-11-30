@@ -1,0 +1,109 @@
+id: mannequin-challenge
+kind: challenge
+names:
+  en: "Mannequin Challenge"
+  fr: "Mannequin Challenge"
+aliases:
+  - "#MannequinChallenge"
+motifs:
+  - "format:group-synchronization"
+  - "format:freeze-frame"
+summary:
+  en: "2016 viral freeze-frame video trend originated by high school students in Jacksonville, Florida on X (Twitter), typically scored to Rae Sremmurd's 'Black Beatles' as a camera weaves through motionless participants."
+  fr: "Défi vidéo de novembre 2016 né dans un lycée de Jacksonville (Floride) sur X (Twitter), où un groupe reste figé comme des mannequins pendant qu'une caméra circule sur le titre « Black Beatles » de Rae Sremmurd."
+creators:
+  - id: p1
+    ref: "creator:rae-sremmurd"
+    display: "Rae Sremmurd"
+  - id: p2
+    ref: "creator:edward-white-hs"
+    display: "Edward H. White High School Students"
+  - id: p3
+    ref: "creator:james-corden"
+    display: "The Late Late Show (James Corden)"
+contents:
+  - id: c1
+    title:
+      en: "Rae Sremmurd ft. Gucci Mane — 'Black Beatles' release"
+      fr: "Rae Sremmurd feat. Gucci Mane — clip « Black Beatles »"
+    description:
+      en: "Hip-hop duo Rae Sremmurd released 'Black Beatles' in September 2016, which became the standard soundtrack for Mannequin Challenge clips."
+      fr: "Le duo Rae Sremmurd publie « Black Beatles » en septembre 2016, bande-son quasi systématique du défi."
+    platform: youtube
+    account: "@RaeSremmurdVEVO"
+    creator: p1
+    published: "2016-09-22"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=b8m9zhNAgKs"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/b8m9zhNAgKs"
+      thumbnail_url: "https://i.ytimg.com/vi/b8m9zhNAgKs/hqdefault.jpg"
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Mannequin_Challenge"
+        title: "Mannequin Challenge — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+  - id: c2
+    title:
+      en: "Jacksonville high school students post original #mannequinchallenge on X"
+      fr: "Des lycéens de Jacksonville publient la première vidéo #mannequinchallenge sur X"
+    description:
+      en: "Student Emili (@pvrity___) posted the 45-second frozen classroom video on October 26, 2016, coining the hashtag."
+      fr: "La lycéenne Emili (@pvrity___) publie le 26 octobre 2016 la vidéo figée en classe avec le mot-clé #mannequinchallenge."
+    platform: x
+    account: "@pvrity___"
+    creator: p2
+    published: "2016-10-26"
+    date_precision: day
+    country: US
+    country_meaning: documented_in
+    url: "https://x.com/pvrity___/status/791445175971516416"
+    availability: available
+    derives_from: []
+    certainty: documented
+    sources:
+      - url: "https://www.nytimes.com/2016/11/08/style/mannequin-challenge-videos.html"
+        title: "Mannequin Challenge Is the Latest Viral Video Craze"
+        publisher: "The New York Times"
+        kind: press
+        retrieved: "2026-11-30"
+  - id: c3
+    title:
+      en: "Late-night studio Mannequin Challenge broadcast"
+      fr: "Reprise en plateau télévisé dans The Late Late Show"
+    description:
+      en: "James Corden's Late Late Show filmed an elaborate studio-wide Mannequin Challenge in November 2016 as UK and European sports teams joined the trend."
+      fr: "L'émission de James Corden tourne un Mannequin Challenge géant en novembre 2016 tandis que le format se diffuse en Europe."
+    platform: youtube
+    account: "@latelateshow"
+    creator: p3
+    published: "2016-11-08"
+    date_precision: day
+    country: GB
+    country_meaning: documented_in
+    url: "https://www.youtube.com/watch?v=rR4n-0KYeKQ"
+    availability: available
+    media:
+      type: embed
+      embed_url: "https://www.youtube-nocookie.com/embed/rR4n-0KYeKQ"
+      thumbnail_url: "https://i.ytimg.com/vi/rR4n-0KYeKQ/hqdefault.jpg"
+    derives_from:
+      - id: c1
+        type: remix
+      - id: c2
+        type: copy
+    certainty: documented
+    sources:
+      - url: "https://en.wikipedia.org/wiki/Mannequin_Challenge"
+        title: "Mannequin Challenge — Wikipedia"
+        publisher: "Wikipedia"
+        kind: research
+        retrieved: "2026-11-30"
+claims: []

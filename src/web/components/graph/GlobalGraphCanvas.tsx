@@ -12,6 +12,8 @@ interface GlobalGraphCanvasProps {
   graph: GlobalGraphSnapshot;
   selectedNodeKey: string | null;
   neighborKeys: Set<string>;
+  highlightedNodeKeys?: Set<string>;
+  highlightedEdgeKeys?: Set<string>;
   ariaLabel: string;
   emptyLabel: string;
   formatNodeLabel: (node: GlobalGraphNode) => string;
@@ -22,6 +24,8 @@ export const GlobalGraphCanvas: React.FC<GlobalGraphCanvasProps> = ({
   graph,
   selectedNodeKey,
   neighborKeys,
+  highlightedNodeKeys,
+  highlightedEdgeKeys,
   ariaLabel,
   emptyLabel,
   formatNodeLabel,
@@ -32,6 +36,10 @@ export const GlobalGraphCanvas: React.FC<GlobalGraphCanvasProps> = ({
   const layout = useMemo(
     () => computeGlobalGraphLayout(graph.nodes),
     [graph.nodes]
+  );
+
+  const hasActivePath = Boolean(
+    highlightedNodeKeys && highlightedNodeKeys.size > 0
   );
 
   const nodeColor = (kind: GlobalNodeKind): string => {
@@ -60,7 +68,7 @@ export const GlobalGraphCanvas: React.FC<GlobalGraphCanvasProps> = ({
 
   return (
     <div className="min-w-0 border border-stage-border bg-stage p-4 lg:col-span-8">
-      <div className="w-full min-w-0 overflow-x-auto">
+      <div className="max-h-[680px] w-full min-w-0 overflow-auto">
         <svg
           viewBox={`0 0 ${layout.width} ${layout.height}`}
           className="h-auto w-full min-w-[540px]"
@@ -83,17 +91,37 @@ export const GlobalGraphCanvas: React.FC<GlobalGraphCanvasProps> = ({
             const p1 = layout.positions.get(edge.from);
             const p2 = layout.positions.get(edge.to);
             if (!p1 || !p2) return null;
+            const isPathEdge = Boolean(highlightedEdgeKeys?.has(edge.key));
             const isIncident =
               selectedNodeKey === edge.from || selectedNodeKey === edge.to;
             const cx = (p1.x + p2.x) / 2;
+
+            let stroke = tokens.stageBorder;
+            let strokeWidth = 1.15;
+            let opacity = selectedNodeKey && !isIncident ? 0.3 : 0.9;
+
+            if (hasActivePath) {
+              if (isPathEdge) {
+                stroke = tokens.ochreBright;
+                strokeWidth = 2.6;
+                opacity = 1;
+              } else {
+                opacity = 0.16;
+              }
+            } else if (isIncident) {
+              stroke = tokens.lapisBright;
+              strokeWidth = 2.1;
+              opacity = 1;
+            }
+
             return (
               <path
                 key={edge.key}
                 d={`M ${p1.x} ${p1.y} C ${cx} ${p1.y}, ${cx} ${p2.y}, ${p2.x} ${p2.y}`}
                 fill="none"
-                stroke={isIncident ? tokens.lapisBright : tokens.stageBorder}
-                strokeWidth={isIncident ? 2.1 : 1.15}
-                opacity={selectedNodeKey && !isIncident ? 0.35 : 0.95}
+                stroke={stroke}
+                strokeWidth={strokeWidth}
+                opacity={opacity}
               />
             );
           })}
@@ -103,8 +131,10 @@ export const GlobalGraphCanvas: React.FC<GlobalGraphCanvasProps> = ({
             if (!pos) return null;
             const isSelected = selectedNodeKey === node.key;
             const isNeighbor = neighborKeys.has(node.key);
-            const dimmed =
-              Boolean(selectedNodeKey) && !isSelected && !isNeighbor;
+            const isPathNode = Boolean(highlightedNodeKeys?.has(node.key));
+            const dimmed = hasActivePath
+              ? !isPathNode
+              : Boolean(selectedNodeKey) && !isSelected && !isNeighbor;
             const label = formatNodeLabel(node);
             const clippedLabel =
               label.length > 24 ? `${label.slice(0, 23)}…` : label;
@@ -128,23 +158,25 @@ export const GlobalGraphCanvas: React.FC<GlobalGraphCanvasProps> = ({
                 tabIndex={0}
                 aria-label={`${node.kind}: ${label}`}
                 className="cursor-pointer"
-                opacity={dimmed ? 0.35 : 1}
+                opacity={dimmed ? 0.28 : 1}
               >
                 {node.kind === "Trend" ? (
                   <g>
                     <rect
                       x={-84}
-                      y={-17}
+                      y={-15}
                       width={168}
-                      height={34}
+                      height={30}
                       rx={3}
                       fill={isSelected ? tokens.lapis : tokens.stageElevated}
                       stroke={
-                        isSelected || isNeighbor
-                          ? tokens.lapisBright
-                          : tokens.stageMuted
+                        isPathNode
+                          ? tokens.ochreBright
+                          : isSelected || isNeighbor
+                            ? tokens.lapisBright
+                            : tokens.stageMuted
                       }
-                      strokeWidth={isSelected ? 2 : 1.2}
+                      strokeWidth={isPathNode || isSelected ? 2 : 1.2}
                     />
                     <text
                       x={0}
@@ -159,8 +191,14 @@ export const GlobalGraphCanvas: React.FC<GlobalGraphCanvasProps> = ({
                 ) : (
                   <g>
                     <circle
-                      r={isSelected ? 8 : 6}
-                      fill={isSelected ? tokens.lapisBright : fill}
+                      r={isPathNode || isSelected ? 8 : 6}
+                      fill={
+                        isPathNode
+                          ? tokens.ochreBright
+                          : isSelected
+                            ? tokens.lapisBright
+                            : fill
+                      }
                       stroke={tokens.stage}
                       strokeWidth={2}
                     />
@@ -170,7 +208,13 @@ export const GlobalGraphCanvas: React.FC<GlobalGraphCanvasProps> = ({
                       textAnchor={
                         isLeft ? "end" : isRight ? "start" : "middle"
                       }
-                      fill={isSelected ? tokens.lapisBright : tokens.stageInk}
+                      fill={
+                        isPathNode
+                          ? tokens.ochreBright
+                          : isSelected
+                            ? tokens.lapisBright
+                            : tokens.stageInk
+                      }
                       className="font-mono-tabular text-[11px] font-medium"
                     >
                       {clippedLabel}

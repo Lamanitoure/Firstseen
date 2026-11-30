@@ -1,0 +1,262 @@
+import React, { useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
+import { getLanguageName } from "../../../core/iso";
+import { t } from "../../i18n";
+import type { AppConfig } from "../../types";
+import type { CreatorDraft } from "./contributeDraft";
+
+interface StepIdentityCreatorsProps {
+  lang: string;
+  orderedLocales: string[];
+  config: AppConfig;
+  strings: Record<string, string>;
+  trendId: string;
+  kind: string;
+  names: Record<string, string>;
+  aliasesRaw: string;
+  motifsRaw: string;
+  summaries: Record<string, string>;
+  creators: CreatorDraft[];
+  onChangeTrendId: (v: string) => void;
+  onChangeKind: (v: string) => void;
+  onChangeNames: (v: Record<string, string>) => void;
+  onChangeAliases: (v: string) => void;
+  onChangeMotifs: (v: string) => void;
+  onChangeSummaries: (v: Record<string, string>) => void;
+  onAddCreator: () => void;
+  onUpdateCreator: (index: number, patch: Partial<CreatorDraft>) => void;
+  onRemoveCreator: (index: number) => void;
+}
+
+export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
+  lang,
+  orderedLocales,
+  config,
+  strings,
+  trendId,
+  kind,
+  names,
+  aliasesRaw,
+  motifsRaw,
+  summaries,
+  creators,
+  onChangeTrendId,
+  onChangeKind,
+  onChangeNames,
+  onChangeAliases,
+  onChangeMotifs,
+  onChangeSummaries,
+  onAddCreator,
+  onUpdateCreator,
+  onRemoveCreator,
+}) => {
+  const [showAllLocales, setShowAllLocales] = useState(false);
+
+  const visibleLocales = showAllLocales
+    ? orderedLocales
+    : orderedLocales.filter(
+        (code) =>
+          code === config.default_locale ||
+          code === lang ||
+          Boolean((names[code] ?? "").trim()) ||
+          Boolean((summaries[code] ?? "").trim())
+      );
+
+  const localeTag = (code: string) =>
+    code === config.default_locale
+      ? t(strings, "contribute.required_tag")
+      : t(strings, "contribute.optional_tag");
+
+  return (
+    <div className="space-y-6">
+      <section className="space-y-5 border border-hairline bg-surface p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
+          <h2 className="font-display text-xl font-semibold text-ink">
+            {t(strings, "contribute.section_trend")}
+          </h2>
+          {orderedLocales.length > visibleLocales.length || showAllLocales ? (
+            <button
+              type="button"
+              onClick={() => setShowAllLocales((v) => !v)}
+              className="cursor-pointer font-mono-tabular text-xs text-lapis hover:underline"
+            >
+              {showAllLocales
+                ? t(strings, "contribute.hide_extra_locales")
+                : `${t(strings, "contribute.show_all_locales")} (${orderedLocales.length})`}
+            </button>
+          ) : null}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-xs font-medium text-ink">
+            {t(strings, "contribute.trend_id")}
+            <input
+              type="text"
+              value={trendId}
+              onChange={(e) => onChangeTrendId(e.target.value)}
+              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
+            />
+          </label>
+
+          <label className="block text-xs font-medium text-ink">
+            {t(strings, "contribute.kind")}
+            <select
+              value={kind}
+              onChange={(e) => onChangeKind(e.target.value)}
+              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+            >
+              {config.taxonomy.kinds.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {t(strings, `kind.${k.id}`, k.id)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {visibleLocales.map((code) => (
+            <label key={`name-${code}`} className="block text-xs font-medium text-ink">
+              {t(strings, "contribute.trend_name")} — {getLanguageName(code, lang)} (
+              {localeTag(code)})
+              <input
+                type="text"
+                value={names[code] ?? ""}
+                onChange={(e) => onChangeNames({ ...names, [code]: e.target.value })}
+                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+              />
+            </label>
+          ))}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-xs font-medium text-ink">
+            {t(strings, "contribute.aliases")}
+            <input
+              type="text"
+              value={aliasesRaw}
+              onChange={(e) => onChangeAliases(e.target.value)}
+              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+            />
+          </label>
+
+          <label className="block text-xs font-medium text-ink">
+            {t(strings, "contribute.motifs")}
+            <input
+              type="text"
+              value={motifsRaw}
+              onChange={(e) => onChangeMotifs(e.target.value)}
+              placeholder="sound:motif-id"
+              className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
+            />
+          </label>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {visibleLocales.map((code) => (
+            <label key={`summary-${code}`} className="block text-xs font-medium text-ink">
+              {t(strings, "contribute.summary")} — {getLanguageName(code, lang)} (
+              {localeTag(code)})
+              <textarea
+                rows={2}
+                value={summaries[code] ?? ""}
+                onChange={(e) =>
+                  onChangeSummaries({ ...summaries, [code]: e.target.value })
+                }
+                className="mt-1.5 w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-lapis focus:outline-none"
+              />
+            </label>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4 border border-hairline bg-surface p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
+          <h2 className="font-display text-xl font-semibold text-ink">
+            {t(strings, "contribute.section_creators")}
+          </h2>
+          <button
+            type="button"
+            onClick={onAddCreator}
+            className="inline-flex cursor-pointer items-center gap-1.5 border border-hairline bg-paper px-3 py-1.5 text-xs font-medium text-ink hover:border-ink"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t(strings, "contribute.add_creator")}</span>
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          {creators.map((creator, idx) => (
+            <div
+              key={`creator-row-${idx}`}
+              className="space-y-3 border border-hairline bg-paper p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono-tabular text-xs font-semibold text-lapis">
+                  {creator.id || `p${idx + 1}`}
+                </span>
+                {creators.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => onRemoveCreator(idx)}
+                    aria-label={`${t(strings, "contribute.remove")} ${creator.id}`}
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs text-ochre hover:underline"
+                  >
+                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    <span>{t(strings, "contribute.remove")}</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-xs font-medium text-ink">
+                  {t(strings, "contribute.creator_id")}
+                  <input
+                    type="text"
+                    value={creator.id}
+                    onChange={(e) => onUpdateCreator(idx, { id: e.target.value })}
+                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-ink">
+                  {t(strings, "contribute.creator_name")}
+                  <input
+                    type="text"
+                    value={creator.display}
+                    onChange={(e) => onUpdateCreator(idx, { display: e.target.value })}
+                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                  />
+                </label>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-xs font-medium text-ink">
+                  {t(strings, "contribute.creator_ref")}
+                  <input
+                    type="text"
+                    value={creator.ref}
+                    onChange={(e) => onUpdateCreator(idx, { ref: e.target.value })}
+                    placeholder="creator:handle"
+                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-ink">
+                  {t(strings, "contribute.identity_source")}
+                  <input
+                    type="url"
+                    value={creator.identity_source}
+                    onChange={(e) =>
+                      onUpdateCreator(idx, { identity_source: e.target.value })
+                    }
+                    placeholder="https://"
+                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
+                  />
+                </label>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};

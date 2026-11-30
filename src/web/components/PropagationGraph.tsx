@@ -3,6 +3,7 @@ import { getCountryName, pickLocalizedText } from "../../core/iso";
 import { t } from "../i18n";
 import type { AppConfig, ExportedTrendPayload } from "../types";
 import { getThemeTokens } from "../utils/themeTokens";
+import { computeDagLayout } from "./story/storyUtils";
 
 interface PropagationGraphProps {
   trend: ExportedTrendPayload;
@@ -24,67 +25,13 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
   onSelectStep,
 }) => {
   const tokens = useMemo(() => getThemeTokens(), []);
-
-  const layout = useMemo(() => {
-    const steps = trend.journey;
-    const byId = new Map(steps.map((s) => [s.id, s]));
-    const depthCache = new Map<string, number>();
-
-    const getDepth = (id: string, visiting = new Set<string>()): number => {
-      if (depthCache.has(id)) return depthCache.get(id)!;
-      if (visiting.has(id)) return 0;
-      visiting.add(id);
-      const step = byId.get(id);
-      if (!step || step.derives_from.length === 0) {
-        depthCache.set(id, 0);
-        return 0;
-      }
-      const d =
-        1 +
-        Math.max(
-          ...step.derives_from.map((edge) => getDepth(edge.id, visiting))
-        );
-      depthCache.set(id, d);
-      return d;
-    };
-
-    const columns = new Map<number, typeof steps>();
-    for (const step of steps) {
-      const col = getDepth(step.id);
-      if (!columns.has(col)) columns.set(col, []);
-      columns.get(col)!.push(step);
-    }
-
-    const maxCol = Math.max(0, ...columns.keys());
-    const colWidth = 235;
-    const rowHeight = 118;
-    const padX = 28;
-    const padY = 30;
-    const nodeW = 190;
-    const nodeH = 82;
-
-    const maxRows = Math.max(1, ...Array.from(columns.values()).map((arr) => arr.length));
-    const width = Math.max(680, padX * 2 + (maxCol + 1) * colWidth);
-    const height = Math.max(260, padY * 2 + maxRows * rowHeight);
-
-    const positions = new Map<string, { x: number; y: number }>();
-    for (const [colIdx, colSteps] of columns.entries()) {
-      colSteps.forEach((step, rowIdx) => {
-        positions.set(step.id, {
-          x: padX + colIdx * colWidth,
-          y: padY + rowIdx * rowHeight,
-        });
-      });
-    }
-
-    return { width, height, nodeW, nodeH, positions };
-  }, [trend]);
+  const layout = useMemo(() => computeDagLayout(trend.journey), [trend.journey]);
 
   return (
-    <div className="border border-hairline bg-white p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-        <span className="font-semibold uppercase tracking-wider text-ink">
-          {t(strings, "story.graph_title")}
+    <div className="border border-stage-border bg-stage p-5 text-stage-ink">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-stage-muted">
+        <span className="font-semibold text-stage-ink">
+          t₀ · {t(strings, "story.graph_title")}
         </span>
         <span className="font-mono-tabular">
           {trend.journey.length} {t(strings, "home.steps_count")}
@@ -94,13 +41,13 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
       <div className="overflow-x-auto">
         <svg
           viewBox={`0 0 ${layout.width} ${layout.height}`}
-          className="h-auto min-w-[640px] w-full"
+          className="h-auto w-full min-w-[640px]"
           role="img"
           aria-label={t(strings, "story.graph_title")}
         >
           <defs>
             <marker
-              id="arrow-muted"
+              id="dag-arrow-muted"
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
@@ -108,10 +55,10 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 8 5 L 0 9 z" fill={tokens.inkMuted} />
+              <path d="M 0 1 L 8 5 L 0 9 z" fill={tokens.stageMuted} />
             </marker>
             <marker
-              id="arrow-lapis"
+              id="dag-arrow-lapis"
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
@@ -119,11 +66,10 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 8 5 L 0 9 z" fill={tokens.lapis} />
+              <path d="M 0 1 L 8 5 L 0 9 z" fill={tokens.lapisBright} />
             </marker>
           </defs>
 
-          {/* Derivation Edges (parent -> child flow) */}
           {trend.journey.map((child) =>
             child.derives_from.map((edge, edgeIdx) => {
               const fromPos = layout.positions.get(edge.id);
@@ -136,7 +82,6 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
               const y2 = toPos.y + layout.nodeH / 2;
               const cx = (x1 + x2) / 2;
               const isSkipEdge = x2 - x1 > 100;
-
               const isHighlighted =
                 highlightedChain.has(edge.id) && highlightedChain.has(child.id);
 
@@ -153,16 +98,25 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
                   <path
                     d={pathD}
                     fill="none"
-                    stroke={isHighlighted ? tokens.lapis : tokens.hairline}
-                    strokeWidth={isHighlighted ? 2.4 : 1.5}
+                    stroke={isHighlighted ? tokens.lapisBright : tokens.stageBorder}
+                    strokeWidth={isHighlighted ? 2.4 : 1.6}
                     strokeDasharray={isSkipEdge ? "4 3" : undefined}
-                    markerEnd={isHighlighted ? "url(#arrow-lapis)" : "url(#arrow-muted)"}
+                    className={
+                      isSkipEdge
+                        ? "transition-all duration-200"
+                        : "animate-trace-draw transition-all duration-200"
+                    }
+                    markerEnd={
+                      isHighlighted
+                        ? "url(#dag-arrow-lapis)"
+                        : "url(#dag-arrow-muted)"
+                    }
                   />
                   <text
                     x={cx}
                     y={labelY}
                     textAnchor="middle"
-                    fill={tokens.inkMuted}
+                    fill={tokens.stageMuted}
                     className="font-mono-tabular text-[10px]"
                   >
                     {t(strings, `derive.${edge.type}`, edge.type)}
@@ -172,7 +126,6 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
             })
           )}
 
-          {/* Content Nodes */}
           {trend.journey.map((step) => {
             const pos = layout.positions.get(step.id);
             if (!pos) return null;
@@ -193,7 +146,7 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
                 key={step.id}
                 transform={`translate(${pos.x}, ${pos.y})`}
                 onClick={() => onSelectStep(step.id)}
-                className="cursor-pointer"
+                className="cursor-pointer transition-opacity duration-200"
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
@@ -207,37 +160,39 @@ export const PropagationGraph: React.FC<PropagationGraphProps> = ({
                 <rect
                   width={layout.nodeW}
                   height={layout.nodeH}
-                  rx={2}
-                  fill={isSelected ? tokens.stoneWarm : tokens.paper}
+                  rx={3}
+                  fill={isSelected ? tokens.lapis : tokens.stageElevated}
                   stroke={
-                    isHighlighted || isSelected
-                      ? tokens.lapis
-                      : isOrigin
-                        ? tokens.forest
-                        : tokens.hairline
+                    isSelected
+                      ? tokens.stageInk
+                      : isHighlighted || isOrigin
+                        ? tokens.lapisBright
+                        : tokens.stageBorder
                   }
                   strokeWidth={isHighlighted || isSelected || isOrigin ? 2 : 1}
+                  className="transition-all duration-200"
                 />
                 <text
                   x={10}
                   y={20}
-                  fill={tokens.inkMuted}
+                  fill={isSelected ? tokens.stageInk : tokens.lapisBright}
                   className="font-mono-tabular text-[10px]"
                 >
-                  {step.id.toUpperCase()} · {step.published}
+                  {isOrigin ? `t₀ · ${step.id.toUpperCase()}` : step.id.toUpperCase()}{" "}
+                  · {step.published}
                 </text>
                 <text
                   x={10}
-                  y={40}
-                  fill={tokens.ink}
+                  y={42}
+                  fill={tokens.stageInk}
                   className="font-sans text-[12px] font-semibold"
                 >
-                  {title.length > 24 ? `${title.slice(0, 23)}…` : title}
+                  {title.length > 23 ? `${title.slice(0, 22)}…` : title}
                 </text>
                 <text
                   x={10}
-                  y={62}
-                  fill={tokens.inkMuted}
+                  y={64}
+                  fill={isSelected ? tokens.stageInk : tokens.stageMuted}
                   className="font-mono-tabular text-[10px]"
                 >
                   {step.platform} · {countryLabel || "—"}

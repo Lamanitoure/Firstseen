@@ -1,28 +1,46 @@
 export interface ThemeTokens {
   paper: string;
+  surface: string;
   stoneWarm: string;
   limestone: string;
   ink: string;
   inkMuted: string;
   hairline: string;
+  stage: string;
+  stageElevated: string;
+  stageBorder: string;
+  stageInk: string;
+  stageMuted: string;
   lapis: string;
+  lapisBright: string;
   forest: string;
+  forestBright: string;
   ochre: string;
+  ochreBright: string;
   fontDisplay: string;
   fontSans: string;
   fontMono: string;
 }
 
 const DEFAULT_TOKENS: ThemeTokens = {
-  paper: "#fbf9f5",
-  stoneWarm: "#f4f0e8",
-  limestone: "#ebe6df",
-  ink: "#1c1917",
-  inkMuted: "#57534e",
-  hairline: "#e5e0d5",
-  lapis: "#1e3a8a",
-  forest: "#14532d",
-  ochre: "#92400e",
+  paper: "#fafafa",
+  surface: "#ffffff",
+  stoneWarm: "#f4f4f5",
+  limestone: "#e4e4e7",
+  ink: "#111318",
+  inkMuted: "#52525b",
+  hairline: "#e4e4e7",
+  stage: "#111318",
+  stageElevated: "#181b22",
+  stageBorder: "#27272a",
+  stageInk: "#f4f4f5",
+  stageMuted: "#a1a1aa",
+  lapis: "#1d4ed8",
+  lapisBright: "#3b82f6",
+  forest: "#15803d",
+  forestBright: "#22c55e",
+  ochre: "#c2410c",
+  ochreBright: "#f97316",
   fontDisplay: '"Fraunces", Georgia, serif',
   fontSans: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
   fontMono: '"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace',
@@ -41,14 +59,23 @@ export function getThemeTokens(): ThemeTokens {
 
   return {
     paper: readVar("--color-paper", DEFAULT_TOKENS.paper),
+    surface: readVar("--color-surface", DEFAULT_TOKENS.surface),
     stoneWarm: readVar("--color-stone-warm", DEFAULT_TOKENS.stoneWarm),
     limestone: readVar("--color-limestone", DEFAULT_TOKENS.limestone),
     ink: readVar("--color-ink", DEFAULT_TOKENS.ink),
     inkMuted: readVar("--color-ink-muted", DEFAULT_TOKENS.inkMuted),
     hairline: readVar("--color-hairline", DEFAULT_TOKENS.hairline),
+    stage: readVar("--color-stage", DEFAULT_TOKENS.stage),
+    stageElevated: readVar("--color-stage-elevated", DEFAULT_TOKENS.stageElevated),
+    stageBorder: readVar("--color-stage-border", DEFAULT_TOKENS.stageBorder),
+    stageInk: readVar("--color-stage-ink", DEFAULT_TOKENS.stageInk),
+    stageMuted: readVar("--color-stage-muted", DEFAULT_TOKENS.stageMuted),
     lapis: readVar("--color-lapis", DEFAULT_TOKENS.lapis),
+    lapisBright: readVar("--color-lapis-bright", DEFAULT_TOKENS.lapisBright),
     forest: readVar("--color-forest", DEFAULT_TOKENS.forest),
+    forestBright: readVar("--color-forest-bright", DEFAULT_TOKENS.forestBright),
     ochre: readVar("--color-ochre", DEFAULT_TOKENS.ochre),
+    ochreBright: readVar("--color-ochre-bright", DEFAULT_TOKENS.ochreBright),
     fontDisplay: readVar("--font-display", DEFAULT_TOKENS.fontDisplay),
     fontSans: readVar("--font-sans", DEFAULT_TOKENS.fontSans),
     fontMono: readVar("--font-mono", DEFAULT_TOKENS.fontMono),

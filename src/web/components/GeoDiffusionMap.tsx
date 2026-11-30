@@ -10,6 +10,7 @@ interface GeoDiffusionMapProps {
   lang: string;
   strings: Record<string, string>;
   activeCountry: string | null;
+  focusedCountry?: string | null;
   onSelectCountry: (code: string | null) => void;
 }
 
@@ -21,6 +22,7 @@ export const GeoDiffusionMap: React.FC<GeoDiffusionMapProps> = ({
   lang,
   strings,
   activeCountry,
+  focusedCountry = null,
   onSelectCountry,
 }) => {
   const tokens = useMemo(() => getThemeTokens(), []);
@@ -105,71 +107,105 @@ export const GeoDiffusionMap: React.FC<GeoDiffusionMapProps> = ({
   const firstCountry = trend.first_seen?.country?.toUpperCase() ?? null;
 
   return (
-    <div className="border border-hairline bg-white p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-        <span className="font-semibold uppercase tracking-wider text-ink">
-          {t(strings, "story.map_title")}
+    <div className="border border-stage-border bg-stage p-5 text-stage-ink">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-stage-muted">
+        <span className="font-semibold text-stage-ink">
+          t₀ · {t(strings, "story.map_title")}
         </span>
-        <span className="font-mono-tabular">
-          {points.map((p) => p.code).join(" -> ")}
+        <span className="font-mono-tabular text-lapis-bright">
+          {points.map((p) => p.code).join(" → ")}
         </span>
       </div>
 
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="h-auto w-full border border-hairline"
-        style={{ backgroundColor: tokens.stoneWarm }}
+        className="h-auto w-full border border-stage-border"
+        style={{ backgroundColor: tokens.stageElevated }}
         role="img"
         aria-label={t(strings, "story.map_title")}
       >
-        {/* Standard TopoJSON World Countries (Natural Earth 1 Projection) */}
+        <defs>
+          <marker
+            id="geo-arrow-ochre"
+            viewBox="0 0 10 10"
+            refX="7"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 1 L 8 5 L 0 9 z" fill={tokens.ochreBright} />
+          </marker>
+          <marker
+            id="geo-arrow-lapis"
+            viewBox="0 0 10 10"
+            refX="7"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 1 L 8 5 L 0 9 z" fill={tokens.lapisBright} />
+          </marker>
+        </defs>
+
         <g>
           {world.countries.map((shape) => {
             const isDocumented = shape.alpha2
               ? activeCountriesSet.has(shape.alpha2)
               : false;
-            const isSelected = shape.alpha2 === activeCountry;
+            const isSelected =
+              shape.alpha2 === activeCountry || shape.alpha2 === focusedCountry;
             return (
               <path
                 key={shape.id}
                 d={shape.pathD}
                 fill={
                   isSelected
-                    ? tokens.lapis
+                    ? tokens.lapisBright
                     : isDocumented
-                      ? tokens.hairline
-                      : tokens.limestone
+                      ? tokens.lapis
+                      : tokens.stageBorder
                 }
-                fillOpacity={isSelected ? 0.22 : isDocumented ? 1 : 0.85}
-                stroke={tokens.paper}
-                strokeWidth={0.6}
+                fillOpacity={isSelected ? 0.58 : isDocumented ? 0.32 : 0.72}
+                stroke={tokens.stage}
+                strokeWidth={0.65}
+                className="transition-all duration-200"
               />
             );
           })}
         </g>
 
-        {/* Chronological Cross-Border Arcs */}
         {arcs.map((arc) => {
           const midX = (arc.x1 + arc.x2) / 2;
-          const midY = Math.min(arc.y1, arc.y2) - 30;
+          const midY = Math.min(arc.y1, arc.y2) - 34;
           const isHighlighted =
-            activeCountry === arc.toCode || activeCountry === arc.fromCode;
+            activeCountry === arc.toCode ||
+            activeCountry === arc.fromCode ||
+            focusedCountry === arc.toCode;
           return (
             <path
               key={arc.key}
               d={`M ${arc.x1} ${arc.y1} Q ${midX} ${midY} ${arc.x2} ${arc.y2}`}
               fill="none"
-              stroke={isHighlighted ? tokens.lapis : tokens.ochre}
-              strokeWidth={isHighlighted ? 2.4 : 1.7}
+              stroke={isHighlighted ? tokens.lapisBright : tokens.ochreBright}
+              strokeWidth={isHighlighted ? 2.5 : 1.75}
               strokeDasharray={isHighlighted ? undefined : "4 3"}
+              className={
+                isHighlighted
+                  ? "animate-trace-draw transition-all duration-200"
+                  : "transition-all duration-200"
+              }
+              markerEnd={
+                isHighlighted ? "url(#geo-arrow-lapis)" : "url(#geo-arrow-ochre)"
+              }
             />
           );
         })}
 
-        {/* Documented Country Nodes */}
         {points.map((pt, idx) => {
           const isOrigin = pt.code === firstCountry;
-          const isActive = pt.code === activeCountry;
+          const isActive = pt.code === activeCountry || pt.code === focusedCountry;
           const label = getCountryName(pt.code, lang);
           const hasCloseRightNeighbor = points.some(
             (other, oIdx) =>
@@ -200,26 +236,32 @@ export const GeoDiffusionMap: React.FC<GeoDiffusionMapProps> = ({
               }}
               aria-label={`${label} (${pt.earliestDate})`}
             >
+              {isActive && (
+                <circle
+                  r={11.5}
+                  fill="none"
+                  stroke={tokens.lapisBright}
+                  strokeWidth={1.5}
+                  opacity={0.85}
+                />
+              )}
               <circle
                 r={isActive || isOrigin ? 7.5 : 5.5}
                 fill={
-                  isActive
-                    ? tokens.lapis
-                    : isOrigin
-                      ? tokens.forest
-                      : tokens.ink
+                  isActive || isOrigin ? tokens.lapisBright : tokens.stageInk
                 }
-                stroke={tokens.paper}
+                stroke={tokens.stage}
                 strokeWidth={2}
+                className="transition-all duration-200"
               />
               <text
                 x={labelDx}
                 y={labelDy}
                 textAnchor={anchor}
-                fill={tokens.ink}
+                fill={tokens.stageInk}
                 className="font-mono-tabular text-[11px] font-medium"
               >
-                {pt.code} · {pt.earliestDate}
+                {isOrigin ? `t₀ ${pt.code}` : pt.code} · {pt.earliestDate}
               </text>
             </g>
           );

@@ -14,6 +14,7 @@ import {
   writeStoredLocale,
 } from "./utils/localePreference";
 import { registerWebMcpTools } from "./webmcp";
+import { AppFooter } from "./components/AppFooter";
 import { ContributeBuilder } from "./components/ContributeBuilder";
 import { GlobalGraphExplorer } from "./components/GlobalGraphExplorer";
 import { HomeExplorer } from "./components/HomeExplorer";
@@ -143,7 +144,7 @@ export const App: React.FC = () => {
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper p-6 text-ink">
         <div className="max-w-md border border-hairline bg-surface p-6 text-center">
-          <h1 className="font-serif text-xl font-semibold">
+          <h1 className="font-display text-xl font-semibold">
             {t(strings, "app.name")}
           </h1>
           <p className="mt-2 text-sm text-ink-muted">
@@ -177,67 +178,58 @@ export const App: React.FC = () => {
       />
 
       <main className="flex-1">
-        {route.view === "home" && (
-          <HomeExplorer
-            lang={route.lang}
-            config={config}
-            indexData={indexData}
-            strings={strings}
-            onNavigate={navigate}
-          />
-        )}
+        <div
+          key={
+            route.view === "trend"
+              ? `trend-${route.trendId}-${route.lang}`
+              : `${route.view}-${route.lang}`
+          }
+          className="animate-view-enter"
+        >
+          {route.view === "home" && (
+            <HomeExplorer
+              lang={route.lang}
+              config={config}
+              indexData={indexData}
+              strings={strings}
+              onNavigate={navigate}
+            />
+          )}
 
-        {route.view === "graph" && (
-          <GlobalGraphExplorer
-            lang={route.lang}
-            config={config}
-            indexData={indexData}
-            strings={strings}
-            onNavigate={navigate}
-          />
-        )}
+          {route.view === "graph" && (
+            <GlobalGraphExplorer
+              lang={route.lang}
+              config={config}
+              indexData={indexData}
+              strings={strings}
+              onNavigate={navigate}
+            />
+          )}
 
-        {route.view === "trend" && (
-          <StoryView
-            trendId={route.trendId}
-            lang={route.lang}
-            config={config}
-            indexData={indexData}
-            strings={strings}
-            onNavigate={navigate}
-          />
-        )}
+          {route.view === "trend" && (
+            <StoryView
+              trendId={route.trendId}
+              lang={route.lang}
+              config={config}
+              indexData={indexData}
+              strings={strings}
+              onNavigate={navigate}
+            />
+          )}
 
-        {route.view === "contribute" && (
-          <ContributeBuilder
-            lang={route.lang}
-            locales={activeLocales}
-            config={config}
-            strings={strings}
-          />
-        )}
-      </main>
-
-      <footer className="mt-16 border-t border-hairline bg-stone-warm/40">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 text-xs text-ink-muted sm:px-8">
-          <div className="space-y-1">
-            <p className="font-medium text-ink">
-              {t(strings, "story.disclaimer")}
-            </p>
-            <p className="font-mono-tabular">{t(strings, "footer.license")}</p>
-          </div>
-          {config.repo_url && (
-            <a
-              href={`${config.repo_url.replace(/\/+$/, "")}/issues/new?template=correction-or-removal.yml`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-4 transition-colors hover:text-ink"
-            >
-              {t(strings, "footer.report")}
-            </a>
+          {route.view === "contribute" && (
+            <ContributeBuilder
+              lang={route.lang}
+              locales={activeLocales}
+              config={config}
+              strings={strings}
+              prefillUrl={route.prefillUrl}
+            />
           )}
         </div>
-      </footer>
+      </main>
+
+      <AppFooter config={config} strings={strings} />
     </div>
   );
 };

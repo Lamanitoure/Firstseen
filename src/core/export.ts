@@ -63,6 +63,15 @@ export interface ExportedTrendPayload {
   };
 }
 
+export interface IndexPreviewSlide {
+  step_id: string;
+  published: string;
+  country: string | null;
+  platform: string;
+  title: Record<string, string>;
+  thumbnail_url: string | null;
+}
+
 export interface IndexEntry {
   id: string;
   fixture?: boolean;
@@ -81,6 +90,8 @@ export interface IndexEntry {
   steps_count: number;
   has_conflict: boolean;
   thumbnail_url: string | null;
+  country_path: string[];
+  preview_slides?: IndexPreviewSlide[];
 }
 
 export interface ArchiveIndexPayload {
@@ -217,13 +228,21 @@ export function buildIndex(
       ? trend.contents.find((c) => c.id === first.id)
       : undefined;
 
-    const countries = Array.from(
-      new Set(
-        trend.contents
-          .map((c) => c.country)
-          .filter((c): c is string => Boolean(c))
-      )
-    ).sort();
+    const sortedContents = [...trend.contents].sort((a, b) =>
+      a.published !== b.published
+        ? a.published < b.published
+          ? -1
+          : 1
+        : a.id.localeCompare(b.id)
+    );
+    const countryPath: string[] = [];
+    for (const content of sortedContents) {
+      if (content.country && !countryPath.includes(content.country)) {
+        countryPath.push(content.country);
+      }
+    }
+
+    const countries = [...countryPath].sort();
 
     const platforms = Array.from(
       new Set(trend.contents.map((c) => c.platform))
@@ -265,6 +284,15 @@ export function buildIndex(
       steps_count: trend.contents.length,
       has_conflict: backend.conflictingClaims(trend.id).length > 0 || trend.claims.length > 0,
       thumbnail_url: thumbnailUrl,
+      country_path: countryPath,
+      preview_slides: sortedContents.map((content) => ({
+        step_id: content.id,
+        published: content.published,
+        country: content.country ?? null,
+        platform: content.platform,
+        title: content.title,
+        thumbnail_url: content.media?.thumbnail_url ?? null,
+      })),
     });
   }
 

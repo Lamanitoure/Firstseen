@@ -14,6 +14,7 @@ interface MediaFacadeProps {
   availability: string;
   archiveUrl?: string;
   media?: Media;
+  fallbackCoverUrl?: string;
   strings: Record<string, string>;
 }
 
@@ -26,9 +27,11 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
   availability,
   archiveUrl,
   media,
+  fallbackCoverUrl,
   strings,
 }) => {
   const [loaded, setLoaded] = useState(false);
+  const [thumbFailed, setThumbFailed] = useState(false);
 
   const availabilityLabel = t(
     strings,
@@ -58,21 +61,32 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
         ).padStart(2, "0")}`
       : null;
 
+  const visualSrc =
+    media?.thumbnail_url && !thumbFailed
+      ? media.thumbnail_url
+      : fallbackCoverUrl ?? null;
+
   return (
-    <div className="border border-hairline bg-stone-warm/50 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs text-ink-muted">
+    <div className="overflow-hidden border border-hairline bg-stage text-stage-ink">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stage-border px-4 py-2 font-mono-tabular text-xs text-stage-muted">
         <span>
           {platformName}
           {mediaTypeLabel ? ` · ${mediaTypeLabel}` : ""}
           {durationFormatted ? ` · ${durationFormatted}` : ""}
         </span>
-        <span className={isUnavailable ? "font-medium text-ochre" : "font-medium text-forest"}>
+        <span
+          className={
+            isUnavailable
+              ? "font-medium text-ochre-bright"
+              : "font-medium text-forest-bright"
+          }
+        >
           {availabilityLabel}
         </span>
       </div>
 
       {loaded && resolvedEmbedUrl ? (
-        <div className="mt-3 aspect-video w-full overflow-hidden border border-hairline bg-ink">
+        <div className="aspect-video w-full overflow-hidden bg-stage">
           <iframe
             src={resolvedEmbedUrl}
             title={title}
@@ -83,60 +97,77 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
           />
         </div>
       ) : loaded && media?.video_url ? (
-        <div className="mt-3 aspect-video w-full overflow-hidden border border-hairline bg-ink">
-          <video controls preload="none" className="h-full w-full" src={media.video_url} />
+        <div className="aspect-video w-full overflow-hidden bg-stage">
+          <video
+            controls
+            preload="none"
+            className="h-full w-full"
+            src={media.video_url}
+          />
         </div>
       ) : (
-        <div className="mt-3 flex flex-col justify-between gap-3 border-t border-hairline pt-3 sm:flex-row sm:items-center">
-          <div className="min-w-0">
-            {media?.thumbnail_url && (
-              <img
-                src={media.thumbnail_url}
-                alt={title}
-                loading="lazy"
-                className="mb-3 max-h-40 w-auto border border-hairline object-cover"
-              />
-            )}
-            <p className="text-xs text-ink-muted">
+        <div className="relative aspect-video w-full overflow-hidden bg-stage-elevated">
+          {visualSrc && (
+            <img
+              src={visualSrc}
+              alt={title}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => {
+                if (media?.thumbnail_url && !thumbFailed) {
+                  setThumbFailed(true);
+                }
+              }}
+              className="h-full w-full object-cover"
+            />
+          )}
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-stage/95 via-stage/35 to-transparent"
+          />
+
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {canPlayInline && (
+                <button
+                  type="button"
+                  onClick={() => setLoaded(true)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap bg-lapis px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright"
+                >
+                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t(strings, "story.load_media")}</span>
+                </button>
+              )}
+
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap border border-stage-border bg-stage/90 px-3 py-1.5 text-xs font-medium text-stage-ink transition-colors hover:border-stage-muted"
+              >
+                <span>{t(strings, "story.open_original")}</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+
+              {archiveUrl && (
+                <a
+                  href={archiveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap border border-lapis-bright/40 bg-stage/90 px-3 py-1.5 text-xs font-medium text-lapis-bright transition-colors hover:border-lapis-bright"
+                >
+                  <Archive className="h-3 w-3" aria-hidden="true" />
+                  <span>{t(strings, "story.open_archive")}</span>
+                </a>
+              )}
+            </div>
+
+            <span className="font-mono-tabular text-[11px] text-stage-muted">
               {isUnavailable
                 ? t(strings, "story.media_unavailable")
                 : t(strings, "story.media_privacy")}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {canPlayInline && (
-              <button
-                type="button"
-                onClick={() => setLoaded(true)}
-                className="inline-flex cursor-pointer items-center gap-1.5 border border-ink bg-ink px-3 py-1.5 text-xs font-semibold text-paper transition-colors hover:border-lapis hover:bg-lapis"
-              >
-                <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t(strings, "story.load_media")}</span>
-              </button>
-            )}
-
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-hairline bg-white px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink"
-            >
-              <span>{t(strings, "story.open_original")}</span>
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
-
-            {archiveUrl && (
-              <a
-                href={archiveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 border border-lapis/40 bg-white px-3 py-1.5 text-xs font-medium text-lapis transition-colors hover:border-lapis"
-              >
-                <Archive className="h-3 w-3" aria-hidden="true" />
-                <span>{t(strings, "story.open_archive")}</span>
-              </a>
-            )}
+            </span>
           </div>
         </div>
       )}

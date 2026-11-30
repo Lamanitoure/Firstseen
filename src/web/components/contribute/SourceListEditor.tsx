@@ -1,0 +1,120 @@
+import React from "react";
+import { Plus } from "lucide-react";
+import { t } from "../../i18n";
+import type { AppConfig } from "../../types";
+import { createEmptySource, type SourceDraft } from "./contributeDraft";
+
+interface SourceListEditorProps {
+  idPrefix: string;
+  sources: SourceDraft[];
+  config: AppConfig;
+  strings: Record<string, string>;
+  onChange: (next: SourceDraft[]) => void;
+}
+
+export const SourceListEditor: React.FC<SourceListEditorProps> = ({
+  idPrefix,
+  sources,
+  config,
+  strings,
+  onChange,
+}) => {
+  const updateAt = (index: number, patch: Partial<SourceDraft>) => {
+    onChange(sources.map((s, i) => (i === index ? { ...s, ...patch } : s)));
+  };
+
+  return (
+    <div className="space-y-3 border-t border-hairline pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-ink">
+          {t(strings, "contribute.sources")}
+        </span>
+        <button
+          type="button"
+          onClick={() => onChange([...sources, createEmptySource(config)])}
+          className="inline-flex cursor-pointer items-center gap-1 border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
+        >
+          <Plus className="h-3 w-3" aria-hidden="true" />
+          <span>{t(strings, "contribute.add_source")}</span>
+        </button>
+      </div>
+
+      {sources.map((src, srcIdx) => (
+        <div
+          key={`${idPrefix}-src-${srcIdx}`}
+          className="space-y-2 border border-hairline bg-surface p-3"
+        >
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="block text-xs font-medium text-ink">
+              {t(strings, "contribute.source_url")}
+              <input
+                type="url"
+                value={src.url}
+                onChange={(e) => updateAt(srcIdx, { url: e.target.value })}
+                placeholder="https://"
+                className="mt-1 w-full border border-hairline bg-paper px-2.5 py-1.5 font-mono-tabular text-xs text-ink"
+              />
+            </label>
+            <label className="block text-xs font-medium text-ink">
+              {t(strings, "contribute.source_title")}
+              <input
+                type="text"
+                value={src.title}
+                onChange={(e) => updateAt(srcIdx, { title: e.target.value })}
+                className="mt-1 w-full border border-hairline bg-paper px-2.5 py-1.5 text-xs text-ink"
+              />
+            </label>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-3">
+            <label className="block text-xs font-medium text-ink">
+              {t(strings, "contribute.source_publisher")}
+              <input
+                type="text"
+                value={src.publisher}
+                onChange={(e) => updateAt(srcIdx, { publisher: e.target.value })}
+                className="mt-1 w-full border border-hairline bg-paper px-2.5 py-1.5 text-xs text-ink"
+              />
+            </label>
+            <label className="block text-xs font-medium text-ink">
+              {t(strings, "contribute.source_kind")}
+              <select
+                value={src.kind}
+                onChange={(e) => updateAt(srcIdx, { kind: e.target.value })}
+                className="mt-1 w-full border border-hairline bg-paper px-2.5 py-1.5 text-xs text-ink"
+              >
+                {config.taxonomy.source_kinds.map((sk) => (
+                  <option key={sk.id} value={sk.id}>
+                    {t(strings, `source_kind.${sk.id}`, sk.id)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-xs font-medium text-ink">
+              {t(strings, "contribute.source_retrieved")}
+              <input
+                type="text"
+                value={src.retrieved}
+                onChange={(e) => updateAt(srcIdx, { retrieved: e.target.value })}
+                className="mt-1 w-full border border-hairline bg-paper px-2.5 py-1.5 font-mono-tabular text-xs text-ink"
+              />
+            </label>
+          </div>
+
+          {sources.length > 1 && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => onChange(sources.filter((_, i) => i !== srcIdx))}
+                aria-label={`${t(strings, "contribute.remove")} ${idPrefix} source ${srcIdx + 1}`}
+                className="cursor-pointer text-xs text-ochre hover:underline"
+              >
+                {t(strings, "contribute.remove")}
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};

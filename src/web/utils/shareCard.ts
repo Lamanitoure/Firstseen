@@ -22,34 +22,48 @@ export function renderShareCardDataUrl(
   const appName = t(strings, "app.name").toUpperCase();
   const disclaimer = t(strings, "story.disclaimer", config.interpretation);
 
-  // Warm archival paper
+  // Light archival frame with obsidian bottom trace strip
   ctx.fillStyle = tokens.paper;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle archival frame
   ctx.strokeStyle = tokens.hairline;
   ctx.lineWidth = 2;
-  ctx.strokeRect(36, 36, width - 72, height - 72);
+  ctx.strokeRect(32, 32, width - 64, height - 64);
 
-  // Header brand + metadata
+  // Obsidian Darkroom origin trace band at bottom
+  ctx.fillStyle = tokens.stage;
+  ctx.fillRect(32, 376, width - 64, height - 408);
+
+  // Header brand + t0 trace signature
+  ctx.fillStyle = tokens.lapis;
+  ctx.beginPath();
+  ctx.arc(82, 92, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = tokens.lapis;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(88, 92);
+  ctx.lineTo(116, 92);
+  ctx.stroke();
+
   ctx.fillStyle = tokens.inkMuted;
   ctx.font = `500 18px ${tokens.fontMono}`;
-  const kindLabel = t(strings, `kind.${trend.kind}`, trend.kind).toUpperCase();
-  ctx.fillText(`${appName}  ·  ${kindLabel}`, 76, 98);
+  const kindLabel = t(strings, `kind.${trend.kind}`, trend.kind);
+  ctx.fillText(`t0  ·  ${appName}  ·  ${kindLabel}`, 128, 98);
 
   // Trend Title
   const title = pickLocalizedText(trend.names, lang, config.default_locale);
   ctx.fillStyle = tokens.ink;
-  ctx.font = `600 62px ${tokens.fontDisplay}`;
-  ctx.fillText(title.slice(0, 32), 76, 188);
+  ctx.font = `600 58px ${tokens.fontDisplay}`;
+  ctx.fillText(title.slice(0, 34), 76, 184);
 
   // Summary wrapped
   const summary = pickLocalizedText(trend.summary, lang, config.default_locale);
   ctx.fillStyle = tokens.inkMuted;
-  ctx.font = `400 24px ${tokens.fontSans}`;
+  ctx.font = `400 23px ${tokens.fontSans}`;
   const words = summary.split(/\s+/);
   let line = "";
-  let y = 248;
+  let y = 246;
   let lineCount = 0;
   for (const word of words) {
     const next = line ? `${line} ${word}` : word;
@@ -67,52 +81,44 @@ export function renderShareCardDataUrl(
     ctx.fillText(line, 76, y);
   }
 
-  // Hairline divider
-  ctx.strokeStyle = tokens.hairline;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(76, 360);
-  ctx.lineTo(width - 76, 360);
-  ctx.stroke();
-
-  // First documented trace details
+  // Darkroom t0 provenance readout
   const first = trend.first_seen;
-  ctx.fillStyle = tokens.lapis;
-  ctx.font = `600 18px ${tokens.fontMono}`;
-  ctx.fillText(t(strings, "share.title_line").toUpperCase(), 76, 404);
+  ctx.fillStyle = tokens.lapisBright;
+  ctx.font = `600 17px ${tokens.fontMono}`;
+  ctx.fillText(`t0 · ${t(strings, "share.title_line")}`, 76, 424);
 
   if (first) {
     const countryLabel = first.country ? getCountryName(first.country, lang) : "—";
     const platformName =
       config.platforms.find((p) => p.id === first.platform)?.name || first.platform;
-    ctx.fillStyle = tokens.ink;
-    ctx.font = `600 32px ${tokens.fontMono}`;
+    ctx.fillStyle = tokens.stageInk;
+    ctx.font = `600 30px ${tokens.fontMono}`;
     ctx.fillText(
       `${first.published}  ·  ${countryLabel}  ·  ${platformName}`,
       76,
-      454
+      472
     );
 
     const certaintyLabel = t(strings, `certainty.${first.certainty}`, first.certainty);
-    ctx.fillStyle = tokens.forest;
-    ctx.font = `500 22px ${tokens.fontSans}`;
-    ctx.fillText(`${first.account}  ·  ${certaintyLabel}`, 76, 496);
+    ctx.fillStyle = tokens.forestBright;
+    ctx.font = `500 21px ${tokens.fontSans}`;
+    ctx.fillText(`${first.account}  ·  ${certaintyLabel}`, 76, 512);
   }
 
-  // Footer disclaimer
-  ctx.fillStyle = tokens.inkMuted;
-  ctx.font = `400 18px ${tokens.fontSans}`;
-  ctx.fillText(disclaimer, 76, 562);
+  // Footer inside darkroom strip
+  ctx.fillStyle = tokens.stageMuted;
+  ctx.font = `400 17px ${tokens.fontSans}`;
+  ctx.fillText(disclaimer, 76, 566);
 
   const countries = Array.from(
     new Set(trend.journey.map((s) => s.country).filter(Boolean))
   );
   ctx.textAlign = "right";
-  ctx.font = `500 18px ${tokens.fontMono}`;
+  ctx.font = `500 17px ${tokens.fontMono}`;
   ctx.fillText(
     `${countries.join(" -> ")}  ·  ${config.license}`,
     width - 76,
-    562
+    566
   );
 
   return canvas.toDataURL("image/png");

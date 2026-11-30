@@ -6,7 +6,7 @@
     "build": "vite build && tsx src/cli/build.ts",
     "start": "NODE_ENV=production tsx server.ts",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tests/schema.test.ts tests/normalize.test.ts tests/locales.test.ts tests/parity.test.ts tests/answers.test.ts tests/refactor.test.ts",
+    "test": "tsx --test tests/schema.test.ts tests/normalize.test.ts tests/locales.test.ts tests/parity.test.ts tests/answers.test.ts tests/refactor.test.ts tests/uiModules.test.ts",
     "check:data": "tsx src/cli/check-data.ts",
     "check:links": "tsx src/cli/check-links.ts",
     "mcp": "tsx src/mcp/server.ts"

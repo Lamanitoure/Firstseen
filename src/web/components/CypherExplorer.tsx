@@ -8,6 +8,7 @@ import {
   isReadOnlyCypher,
   runReadOnlyCypher,
 } from "../utils/relateRuntime";
+import { CypherTable } from "./CypherTable";
 
 export type StoryPresetKey =
   | "first_seen"
@@ -41,7 +42,7 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
   syncedRule,
   strings,
 }) => {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [manifest, setManifest] = useState<RuleManifestPayload | null>(null);
   const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -96,7 +97,12 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
     [strings]
   );
 
-  // Boot shared Relate runtime and load rule manifest from /data/rules.json
+  useEffect(() => {
+    if (syncedRule) {
+      setOpen(true);
+    }
+  }, [syncedRule]);
+
   useEffect(() => {
     if (!open || ready) return;
     let active = true;
@@ -123,7 +129,6 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
     };
   }, [open, ready]);
 
-  // Synchronize active preset whenever trend, country, or story interaction changes
   useEffect(() => {
     if (!ready || presets.length === 0) return;
     const preferredKey: StoryPresetKey =
@@ -143,31 +148,31 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full cursor-pointer items-center justify-between border border-hairline bg-stone-warm/60 px-4 py-3 text-left text-sm font-medium text-ink transition-colors hover:border-ink/40"
+        className="flex w-full cursor-pointer items-center justify-between border border-stage-border bg-stage px-4 py-3 text-start text-sm font-medium text-stage-ink transition-colors hover:border-lapis-bright"
       >
         <div className="flex flex-wrap items-center gap-2">
           <span>{t(strings, "graph.inspector_toggle")}</span>
           {activeCountry && (
-            <span className="font-mono-tabular text-xs text-lapis">
+            <span className="font-mono-tabular text-xs text-lapis-bright">
               · {t(strings, "story.cypher_synced")}: {activeCountry}
             </span>
           )}
         </div>
         {open ? (
-          <ChevronDown className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+          <ChevronDown className="h-4 w-4 text-stage-muted" aria-hidden="true" />
         ) : (
-          <ChevronRight className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+          <ChevronRight className="h-4 w-4 text-stage-muted rtl:rotate-180" aria-hidden="true" />
         )}
       </button>
 
       {open && (
-        <div className="border-x border-b border-hairline bg-white p-5">
-          <p className="text-xs text-ink-muted">
+        <div className="border-x border-b border-stage-border bg-stage-elevated p-5 text-stage-ink">
+          <p className="text-xs text-stage-muted">
             {t(strings, "graph.inspector_desc")}
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-ink-muted">
+            <span className="text-xs font-medium text-stage-muted">
               {t(strings, "graph.preset_label")}:
             </span>
             {presets.map((preset) => (
@@ -178,10 +183,10 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
                   setQueryText(preset.query);
                   if (ready) void executeQuery(preset.query);
                 }}
-                className={`cursor-pointer border px-2.5 py-1 text-xs transition-colors ${
+                className={`cursor-pointer whitespace-nowrap border px-2.5 py-1 text-xs transition-colors ${
                   queryText === preset.query
-                    ? "border-lapis bg-lapis/10 font-semibold text-lapis"
-                    : "border-hairline bg-paper text-ink hover:border-lapis hover:text-lapis"
+                    ? "border-lapis-bright bg-lapis/25 font-semibold text-stage-ink"
+                    : "border-stage-border bg-stage text-stage-muted hover:border-lapis-bright hover:text-stage-ink"
                 }`}
               >
                 {preset.label}
@@ -195,10 +200,10 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
               onChange={(e) => setQueryText(e.target.value)}
               rows={5}
               aria-label="openCypher"
-              className="w-full border border-hairline bg-paper p-3 font-mono-tabular text-xs text-ink focus:border-lapis focus:outline-none"
+              className="w-full border border-stage-border bg-stage p-3 font-mono-tabular text-xs text-stage-ink focus:border-lapis-bright focus:outline-none"
             />
             <div className="mt-2 flex items-center justify-between gap-3">
-              <span className="font-mono-tabular text-xs text-ink-muted">
+              <span className="font-mono-tabular text-xs text-stage-muted">
                 {loading
                   ? t(strings, "graph.loading")
                   : ready
@@ -209,7 +214,7 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
                 type="button"
                 disabled={!ready}
                 onClick={() => void executeQuery(queryText)}
-                className="inline-flex cursor-pointer items-center gap-1.5 border border-ink bg-ink px-3 py-1.5 text-xs font-semibold text-paper transition-colors hover:border-lapis hover:bg-lapis disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap bg-lapis px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-lapis-bright disabled:opacity-50"
               >
                 <Play className="h-3 w-3" aria-hidden="true" />
                 <span>{t(strings, "graph.run_query")}</span>
@@ -218,39 +223,12 @@ export const CypherExplorer: React.FC<CypherExplorerProps> = ({
           </div>
 
           {error && (
-            <p className="mt-3 border border-ochre/40 bg-stone-warm p-3 font-mono-tabular text-xs text-ochre">
+            <p className="mt-3 border border-ochre-bright/40 bg-stage p-3 font-mono-tabular text-xs text-ochre-bright">
               {error}
             </p>
           )}
 
-          {columns.length > 0 && (
-            <div className="mt-4 overflow-x-auto border border-hairline">
-              <table className="w-full border-collapse text-left font-mono-tabular text-xs">
-                <thead className="border-b border-hairline bg-stone-warm/70 text-ink">
-                  <tr>
-                    {columns.map((col) => (
-                      <th key={col} className="px-3 py-2 font-semibold">
-                        {col}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row, idx) => (
-                    <tr key={idx} className="border-b border-hairline last:border-b-0">
-                      {columns.map((col) => (
-                        <td key={col} className="px-3 py-2 text-ink">
-                          {typeof row[col] === "object"
-                            ? JSON.stringify(row[col])
-                            : String(row[col] ?? "")}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <CypherTable columns={columns} rows={rows} dark />
         </div>
       )}
     </section>

@@ -28,25 +28,28 @@ export const ConflictComparator: React.FC<ConflictComparatorProps> = ({
   return (
     <section
       aria-labelledby="conflict-heading"
-      className="border border-ochre/40 bg-stone-warm/60 p-6 sm:p-8"
+      className="border border-ochre/40 bg-surface p-5 sm:p-6"
     >
-      <div className="max-w-3xl">
-        <p className="font-mono-tabular text-xs font-semibold uppercase tracking-wider text-ochre">
-          {t(strings, "conflict.title")}
-        </p>
-        <p className="mt-2 text-sm leading-relaxed text-ink">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-4">
+        <h2
+          id="conflict-heading"
+          className="font-mono-tabular text-xs font-semibold text-ochre"
+        >
+          t₀ · {t(strings, "conflict.title")}
+        </h2>
+        <p className="max-w-2xl text-xs text-ink-muted">
           {t(strings, "conflict.text")}
         </p>
       </div>
 
-      <div className="mt-6 grid gap-6 border-t border-hairline pt-6 md:grid-cols-2">
-        {/* Left Column: Earliest Documented Trace */}
-        <div className="border border-hairline bg-paper p-5">
-          <p className="font-mono-tabular text-xs font-semibold uppercase tracking-wider text-forest">
-            {t(strings, "conflict.earliest_label")}
+      <div className="mt-5 grid gap-5 md:grid-cols-2">
+        {/* Left Column: Earliest Documented Trace (t0) */}
+        <div className="border border-lapis/30 bg-paper p-4">
+          <p className="font-mono-tabular text-xs font-semibold text-lapis">
+            t₀ · {t(strings, "conflict.earliest_label")}
           </p>
           {earliest ? (
-            <div className="mt-3 space-y-2 text-sm">
+            <div className="mt-2.5 space-y-2 text-sm">
               <p className="font-display text-lg font-semibold text-ink">
                 {pickLocalizedText(earliest.title, lang, config.default_locale)}
               </p>
@@ -56,19 +59,19 @@ export const ConflictComparator: React.FC<ConflictComparatorProps> = ({
                   ? ` · ${getCountryName(earliest.country, lang)}`
                   : ""}
               </p>
-              <p className="text-xs text-ink-muted">
-                {t(strings, `certainty.${earliest.certainty}`, earliest.certainty)}
-              </p>
-              <div className="pt-2">
-                {earliest.sources.map((src) => (
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <span className="font-mono-tabular text-xs font-medium text-forest">
+                  {t(strings, `certainty.${earliest.certainty}`, earliest.certainty)}
+                </span>
+                {earliest.sources.slice(0, 2).map((src) => (
                   <a
                     key={src.url}
                     href={src.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mr-3 inline-flex items-center gap-1 text-xs font-medium text-lapis underline underline-offset-4"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-lapis underline underline-offset-4"
                   >
-                    <span>{src.title || t(strings, "story.source")}</span>
+                    <span>{src.publisher || t(strings, "story.source")}</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 ))}
@@ -90,36 +93,37 @@ export const ConflictComparator: React.FC<ConflictComparatorProps> = ({
             );
 
             return (
-              <div key={claim.id} className="border border-hairline bg-paper p-5">
-                <p className="font-mono-tabular text-xs font-semibold uppercase tracking-wider text-ochre">
-                  {t(strings, "conflict.claim_by")}: {creatorName}
-                </p>
-                <p className="mt-2.5 text-sm leading-relaxed text-ink">
+              <div key={claim.id} className="border border-ochre/30 bg-paper p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono-tabular text-xs font-semibold text-ochre">
+                    {t(strings, "conflict.claim_by")}: {creatorName}
+                  </p>
+                  {conflictMeta?.structural_conflict && (
+                    <span className="font-mono-tabular text-[11px] text-ink-muted">
+                      {t(strings, "conflict.structural")}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink">
                   {claimText}
                 </p>
 
-                <div className="mt-3 space-y-1 text-xs text-ink-muted">
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
                   {claim.contradicted_by.length > 0 && (
-                    <p className="font-mono-tabular">
+                    <span className="font-mono-tabular text-ink-muted">
                       {t(strings, "conflict.contradicted_by")}:{" "}
-                      {claim.contradicted_by.join(", ")}
-                    </p>
+                      {claim.contradicted_by.map((id) => id.toUpperCase()).join(", ")}
+                    </span>
                   )}
-                  {conflictMeta?.structural_conflict && (
-                    <p>{t(strings, "conflict.structural")}</p>
-                  )}
-                </div>
-
-                <div className="mt-3 flex flex-wrap gap-3">
-                  {claim.sources.map((src) => (
+                  {claim.sources.slice(0, 2).map((src) => (
                     <a
                       key={src.url}
                       href={src.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-lapis underline underline-offset-4"
+                      className="inline-flex items-center gap-1 font-medium text-lapis underline underline-offset-4"
                     >
-                      <span>{src.title || t(strings, "story.source")}</span>
+                      <span>{src.publisher || t(strings, "story.source")}</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   ))}

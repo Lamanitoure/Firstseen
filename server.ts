@@ -2,6 +2,7 @@ import express from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { createServer as createViteServer } from "vite";
+import { createArchiveRuntime } from "./src/archive/runtime";
 import { buildSiteArtifacts, DIST_CLIENT_DIR, SITE_DIR } from "./src/cli/build";
 import { NOOP_VITE_CLIENT_MODULE } from "./src/cli/vite-noop";
 import {
@@ -9,15 +10,8 @@ import {
   pathBetween,
   relatedTrendsAnswer,
 } from "./src/core/answers";
-import {
-  discoverLocales,
-  loadConfig,
-  loadLocale,
-  ROOT,
-} from "./src/core/config";
-import { loadRawTrendFiles, TRENDS_DIR } from "./src/core/loader";
-import { validateTrendsCollection } from "./src/core/validator";
-import { RelateBackend } from "./src/graph/queries";
+import { ROOT } from "./src/core/config";
+import { TRENDS_DIR } from "./src/core/loader";
 import { createMcpHttpRouter } from "./src/mcp/httpTransport";
 import {
   GitHubSubmissionAdapter,
@@ -36,36 +30,6 @@ async function startServer(): Promise<void> {
   const siteUrl = process.env.SITE_URL ?? `http://localhost:${port}/`;
   const includeFixtures = process.env.FIRSTSEEN_FIXTURES === "1";
 
-  const config = loadConfig();
-  const locales = discoverLocales();
-  const rawFiles = loadRawTrendFiles({ includeFixtures });
-  const validated = validateTrendsCollection(
-    rawFiles.map((f) => ({ fileName: f.fileName, data: f.data })),
-    config
-  );
-  if (!validated.valid) {
-    throw new Error(
-      `Archive validation failed:\n${validated.issues
-        .map((i) => `[${i.code}] ${i.path}: ${i.message}`)
-        .join("\n")}`
-    );
-  }
-
-  const archiveState = {
-    trends: validated.trends,
-    backend: RelateBackend.fromTrends(validated.trends, config),
-  };
-
-  const resolveLang = (raw: unknown): string => {
-    const candidate = typeof raw === "string" ? raw.trim() : "";
-    return locales.includes(candidate) ? candidate : config.default_locale;
-  };
-
-  const resolveInterpretation = (lang: string): string => {
-    const strings = loadLocale(lang, config.default_locale);
-    return strings["policy.interpretation"] ?? config.interpretation;
-  };
-
   const rebuildArtifacts = () => {
     buildSiteArtifacts({
       includeFixtures,
@@ -75,22 +39,11 @@ async function startServer(): Promise<void> {
     });
   };
 
-  const reloadArchive = () => {
-    const freshFiles = loadRawTrendFiles({ includeFixtures });
-    const freshValidated = validateTrendsCollection(
-      freshFiles.map((f) => ({ fileName: f.fileName, data: f.data })),
-      config
-    );
-    if (!freshValidated.valid) {
-      throw new Error("Reloaded archive failed validation");
-    }
-    const nextBackend = RelateBackend.fromTrends(freshValidated.trends, config);
-    const prevBackend = archiveState.backend;
-    archiveState.trends = freshValidated.trends;
-    archiveState.backend = nextBackend;
-    prevBackend.close();
-    rebuildArtifacts();
-  };
+  const archive = createArchiveRuntime({
+    includeFixtures,
+    onReload: rebuildArtifacts,
+  });
+  const { config, locales } = archive;
 
   // Ensure /data/*.json, rules.json, cypher-seed.json, llms.txt, sitemap.xml, and robots.txt are fresh
   rebuildArtifacts();
@@ -109,8 +62,8 @@ async function startServer(): Promise<void> {
   });
   const githubAdapter = ghConfig ? new GitHubSubmissionAdapter(ghConfig) : null;
   const archiveRuntime = {
-    getTrends: () => archiveState.trends,
-    reloadArchive,
+    getTrends: archive.getTrends,
+    reloadArchive: archive.reloadArchive,
   };
   const signalService = new SignalService({
     config,
@@ -142,7 +95,7 @@ async function startServer(): Promise<void> {
   const app = express();
 
   app.get("/api/health", (_req, res) => {
-    res.json({ ok: true, trends: archiveState.trends.length, locales });
+    res.json({ ok: true, trends: archive.getTrends().length, locales });
   });
 
   app.get("/api/trends", (_req, res) => {
@@ -151,12 +104,12 @@ async function startServer(): Promise<void> {
 
   app.get("/api/find-origin", (req, res) => {
     const q = typeof req.query.q === "string" ? req.query.q : "";
-    const lang = resolveLang(req.query.lang);
+    const lang = archive.resolveLang(req.query.lang);
     res.json(
-      findOrigin(q, archiveState.trends, archiveState.backend, config, {
+      findOrigin(q, archive.getTrends(), archive.getBackend(), config, {
         lang,
         siteUrl,
-        interpretation: resolveInterpretation(lang),
+        interpretation: archive.resolveInterpretation(lang),
       })
     );
   });
@@ -165,31 +118,31 @@ async function startServer(): Promise<void> {
     const q = typeof req.query.q === "string" ? req.query.q : "";
     const country =
       typeof req.query.country === "string" ? req.query.country : "";
-    const lang = resolveLang(req.query.lang);
+    const lang = archive.resolveLang(req.query.lang);
     res.json(
-      pathBetween(q, country, archiveState.trends, archiveState.backend, config, {
+      pathBetween(q, country, archive.getTrends(), archive.getBackend(), config, {
         lang,
         siteUrl,
-        interpretation: resolveInterpretation(lang),
+        interpretation: archive.resolveInterpretation(lang),
       })
     );
   });
 
   app.get("/api/related", (req, res) => {
     const trend = typeof req.query.trend === "string" ? req.query.trend : "";
-    const lang = resolveLang(req.query.lang);
+    const lang = archive.resolveLang(req.query.lang);
     res.json(
-      relatedTrendsAnswer(trend, archiveState.trends, archiveState.backend, config, {
-        interpretation: resolveInterpretation(lang),
+      relatedTrendsAnswer(trend, archive.getTrends(), archive.getBackend(), config, {
+        interpretation: archive.resolveInterpretation(lang),
       })
     );
   });
 
   app.get("/api/hubs", (req, res) => {
-    const lang = resolveLang(req.query.lang);
+    const lang = archive.resolveLang(req.query.lang);
     res.json({
-      interpretation: resolveInterpretation(lang),
-      hubs: archiveState.backend.crossTrendHubs(),
+      interpretation: archive.resolveInterpretation(lang),
+      hubs: archive.getBackend().crossTrendHubs(),
     });
   });
 
@@ -212,10 +165,10 @@ async function startServer(): Promise<void> {
       config,
       locales,
       siteUrl,
-      getTrends: () => archiveState.trends,
-      getBackend: () => archiveState.backend,
-      resolveLang,
-      resolveInterpretation,
+      getTrends: archive.getTrends,
+      getBackend: archive.getBackend,
+      resolveLang: archive.resolveLang,
+      resolveInterpretation: archive.resolveInterpretation,
       signalService,
       submissionService,
     })

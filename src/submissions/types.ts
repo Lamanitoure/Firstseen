@@ -42,6 +42,8 @@ export interface StoredSubmission {
   id: string;
   mode: ContributionMode;
   targetTrendId: string;
+  /** Revision of the target when the proposal was created; null for a new trend. */
+  baseTrendRevision: string | null;
   trendTitle: string;
   yaml: string;
   candidate: Trend;

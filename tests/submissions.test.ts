@@ -346,6 +346,88 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
   }
 });
 
+test("SubmissionService refuses a stale correction instead of overwriting a newer archive revision", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fs-revision-"));
+  const trendsDir = path.join(tmpDir, "trends");
+  const storageDir = path.join(tmpDir, "store");
+  fs.mkdirSync(trendsDir, { recursive: true });
+
+  try {
+    const original = makeSampleTrend();
+    const firstRevision = makeSampleTrend({
+      contents: [
+        {
+          ...original.contents[0],
+          id: "c2",
+          published: "2024-02-01",
+          url: "https://www.instagram.com/reel/FirstEarlierTrace/",
+        },
+        original.contents[0],
+      ],
+    });
+    const staleRevision = makeSampleTrend({
+      contents: [
+        {
+          ...original.contents[0],
+          id: "c3",
+          published: "2024-02-15",
+          url: "https://www.youtube.com/watch?v=staleTrace1",
+        },
+        original.contents[0],
+      ],
+    });
+    let archive: Trend[] = [original];
+    const store = new LocalSubmissionStore({ storageDir, trendsDir });
+    const service = new SubmissionService({
+      config,
+      runtime: {
+        getTrends: () => archive,
+        reloadArchive: () => undefined,
+      },
+      repository: store,
+      github: null,
+      probeFn: async (url) => ({
+        url,
+        ok: true,
+        statusCategory: "reachable",
+        statusCode: 200,
+        checkedAt: "2026-11-30T00:00:00.000Z",
+      }),
+    });
+
+    const first = await service.createSubmission({
+      mode: "earlier_trace",
+      targetTrendId: original.id,
+      candidate: firstRevision,
+    });
+    const stale = await service.createSubmission({
+      mode: "earlier_trace",
+      targetTrendId: original.id,
+      candidate: staleRevision,
+    });
+
+    await service.approveSubmission(first.trackingId);
+    archive = [firstRevision]; // Models the archive reload after the first publication.
+
+    await assert.rejects(
+      () => service.approveSubmission(stale.trackingId),
+      (err: unknown) =>
+        err instanceof SubmissionServiceError &&
+        err.statusCode === 409 &&
+        err.message.includes("older revision")
+    );
+    assert.equal(store.getById(stale.trackingId)?.status, "pending");
+    const published = fs.readFileSync(
+      path.join(trendsDir, "sample-origin-dance.yaml"),
+      "utf-8"
+    );
+    assert.match(published, /FirstEarlierTrace/);
+    assert.doesNotMatch(published, /staleTrace1/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test("layperson contributeDraft helpers generate slugs, hydrate existing trends, and hide schema codes", () => {
   const taken = new Set(["danse-solaire"]);
   assert.equal(slugifyTrendName("Danse Solaire !", taken), "danse-solaire-2");

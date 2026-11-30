@@ -11,6 +11,7 @@ import type { AppConfig } from "../schema/config.schema";
 import type { Trend } from "../schema/trend.schema";
 import { buildSubmissionDiffSummary } from "./diffSummary";
 import type { RemoteSubmissionGateway, SubmissionRepository } from "./repositories";
+import { calculateTrendRevision } from "./trendRevision";
 import type {
   ContributionMode,
   StoredSubmission,
@@ -200,6 +201,7 @@ export class SubmissionService {
       id: trackingId,
       mode: input.mode,
       targetTrendId: candidate.id,
+      baseTrendRevision: existingForId ? calculateTrendRevision(existingForId) : null,
       trendTitle: summary.trendTitle,
       yaml,
       candidate,
@@ -318,6 +320,30 @@ export class SubmissionService {
       throw new SubmissionServiceError("Submission already reviewed", 409);
     }
 
+    const currentTrend =
+      this.runtime.getTrends().find((trend) => trend.id === item.targetTrendId) ?? null;
+    if (item.mode === "new") {
+      if (currentTrend) {
+        throw new SubmissionServiceError(
+          "A trend with this ID was published after this proposal was created. Review and resubmit the proposal.",
+          409
+        );
+      }
+    } else {
+      if (!currentTrend || !item.baseTrendRevision) {
+        throw new SubmissionServiceError(
+          "This proposal cannot be applied safely because its target changed or is unavailable. Review and resubmit it.",
+          409
+        );
+      }
+      if (calculateTrendRevision(currentTrend) !== item.baseTrendRevision) {
+        throw new SubmissionServiceError(
+          "This proposal is based on an older revision of the archive. Review the current record and resubmit it; no changes were published.",
+          409
+        );
+      }
+    }
+
     const candidateSource = editedCandidate ?? item.candidate;
     const validated = validateTrendObject(candidateSource, this.config, undefined, {
       requirePivotLocale: true,
@@ -331,15 +357,19 @@ export class SubmissionService {
     }
 
     const publishTrend = validated.trend;
+    if (publishTrend.id !== item.targetTrendId) {
+      throw new SubmissionServiceError(
+        "The reviewed record must keep the proposal target ID.",
+        400
+      );
+    }
     const publishYaml = dumpYaml(publishTrend, { lineWidth: 100, noRefs: true });
 
     if (editedCandidate !== undefined) {
-      const existingForId =
-        this.runtime.getTrends().find((t) => t.id === publishTrend.id) ?? null;
       const refreshedSummary = buildSubmissionDiffSummary({
         mode: item.mode,
         candidate: publishTrend,
-        existing: existingForId,
+        existing: currentTrend,
         defaultLocale: this.config.default_locale,
         contributorNote: item.summary.contributorNote,
       });

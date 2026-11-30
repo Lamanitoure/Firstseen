@@ -320,15 +320,9 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
     <div className="fs-stage-shell text-stage-ink">
       <div className="fs-container py-12 sm:py-[4.5rem]">
         <header className="max-w-3xl">
-          <p className="fs-eyebrow text-lapis-bright">
-            t₀ · {t(strings, "global_graph.kicker")}
-          </p>
-          <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.98] tracking-tight text-stage-ink sm:text-6xl">
+          <h1 className="font-display text-5xl font-semibold leading-[0.98] tracking-tight text-stage-ink sm:text-6xl">
             {t(strings, "global_graph.title")}
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-stage-muted">
-            {t(strings, "global_graph.subtitle")}
-          </p>
         </header>
 
         <GraphAnalysisPanel

@@ -46,12 +46,11 @@ export const StoryHeader: React.FC<StoryHeaderProps> = ({
   return (
     <header className="mt-6 grid items-center gap-8 border-b border-hairline/80 pb-10 lg:grid-cols-12 lg:gap-12">
       <div className="min-w-0 lg:col-span-6">
-        <p className="fs-eyebrow">
-          t₀ · {kindLabel}
-          {trend.aliases.length > 0 ? ` · ${trend.aliases.slice(0, 2).join(" / ")}` : ""}
+        <p className="font-mono-tabular text-xs font-semibold uppercase tracking-[0.08em] text-lapis-ink">
+          {kindLabel}
         </p>
 
-        <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl">
+        <h1 className="mt-3 font-display text-5xl font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl">
           {title}
         </h1>
 
@@ -100,9 +99,6 @@ export const StoryHeader: React.FC<StoryHeaderProps> = ({
           </button>
         </div>
 
-        <p className="mt-3 text-xs text-ink-muted">
-          {t(strings, "story.disclaimer")}
-        </p>
       </div>
 
       <div className="min-w-0 lg:col-span-6">

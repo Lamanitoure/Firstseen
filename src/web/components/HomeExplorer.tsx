@@ -130,10 +130,7 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
       <section className="grid items-stretch gap-9 lg:grid-cols-12 lg:gap-12">
         <div className="flex flex-col justify-center lg:col-span-7">
           <div>
-            <p className="fs-eyebrow">
-              t₀ · {t(strings, "home.kicker")}
-            </p>
-            <h1 className="mt-4 max-w-3xl font-display text-5xl font-semibold leading-[0.96] tracking-tight text-ink sm:text-6xl lg:text-7xl">
+            <h1 className="max-w-3xl font-display text-5xl font-semibold leading-[0.96] tracking-tight text-ink sm:text-6xl lg:text-7xl">
               {t(strings, "home.title")}
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
@@ -169,9 +166,6 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
                   {t(strings, "home.submit")}
                 </button>
               </div>
-              <p className="mt-2.5 text-xs text-ink-muted">
-                {t(strings, "unknown.privacy")}
-              </p>
             </form>
           </div>
         </div>

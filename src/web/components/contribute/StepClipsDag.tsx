@@ -1,9 +1,13 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { getLanguageName } from "../../../core/iso";
+import { getLanguageName, getLocalizedCountryOptions } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
-import { detectPlatformFromUrl } from "../../utils/platformMeta";
+import {
+  getPlatformDisplayName,
+  resolvePlatformForUrlInput,
+  sortPlatformsForContribution,
+} from "../../utils/platformMeta";
 import { ClipDerivationEditor } from "./ClipDerivationEditor";
 import { ClipMediaFields } from "./ClipMediaFields";
 import type { ContentDraft, CreatorDraft } from "./contributeDraft";
@@ -34,6 +38,14 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
 }) => {
   const [showAllLocales, setShowAllLocales] = useState(false);
   const stepIds = contents.map((c) => c.id).filter(Boolean);
+  const sortedPlatforms = useMemo(
+    () => sortPlatformsForContribution(config.platforms),
+    [config.platforms]
+  );
+  const countryOptions = useMemo(
+    () => getLocalizedCountryOptions(lang),
+    [lang]
+  );
 
   const localeTag = (code: string) =>
     code === config.default_locale
@@ -200,13 +212,14 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                     value={step.url}
                     onChange={(e) => {
                       const nextUrl = e.target.value;
-                      const detected = detectPlatformFromUrl(
+                      const nextPlatform = resolvePlatformForUrlInput(
                         nextUrl,
+                        step.platform,
                         config.platforms
                       );
                       onUpdateStep(sIdx, {
                         url: nextUrl,
-                        ...(detected ? { platform: detected } : {}),
+                        platform: nextPlatform,
                       });
                     }}
                     placeholder="https://"
@@ -235,9 +248,9 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                     onChange={(e) => onUpdateStep(sIdx, { platform: e.target.value })}
                     className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
                   >
-                    {config.platforms.map((p) => (
+                    {sortedPlatforms.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name}
+                        {getPlatformDisplayName(p.id, config.platforms, strings)}
                       </option>
                     ))}
                   </select>
@@ -285,16 +298,22 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
 
                 <label className="block text-xs font-medium text-ink">
                   {t(strings, "contribute.country")}
-                  <input
-                    type="text"
-                    maxLength={2}
+                  <select
                     value={step.country}
                     onChange={(e) =>
-                      onUpdateStep(sIdx, { country: e.target.value.toUpperCase() })
+                      onUpdateStep(sIdx, { country: e.target.value })
                     }
-                    placeholder="US"
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm uppercase text-ink"
-                  />
+                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                  >
+                    <option value="">
+                      {t(strings, "contribute.country_unspecified")}
+                    </option>
+                    {countryOptions.map((item) => (
+                      <option key={item.code} value={item.code}>
+                        {item.name} ({item.code})
+                      </option>
+                    ))}
+                  </select>
                 </label>
 
                 <label className="block text-xs font-medium text-ink">

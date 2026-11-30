@@ -92,6 +92,9 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
     if (hub.entity_kind === "country") {
       return `${getCountryName(hub.entity_id, lang)} (${hub.entity_id})`;
     }
+    if (hub.entity_kind === "platform") {
+      return t(strings, `platform.${hub.entity_id}`, hub.label);
+    }
     return hub.label;
   };
 

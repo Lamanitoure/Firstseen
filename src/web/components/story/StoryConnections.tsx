@@ -150,8 +150,8 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
 
                     <div className="shrink-0 text-end font-mono-tabular text-[11px] text-ink-muted">
                       <p className="text-ink">
-                        {getPlatformDisplayName(b.from_platform, config.platforms)} →{" "}
-                        {getPlatformDisplayName(b.to_platform, config.platforms)}
+                        {getPlatformDisplayName(b.from_platform, config.platforms, strings)} →{" "}
+                        {getPlatformDisplayName(b.to_platform, config.platforms, strings)}
                       </p>
                       <p dir="ltr">{b.published}</p>
                     </div>

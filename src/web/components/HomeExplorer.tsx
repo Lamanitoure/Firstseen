@@ -7,6 +7,7 @@ import { ArchiveFilterBar } from "./home/ArchiveFilterBar";
 import {
   buildArchiveSearchEngine,
   collectAvailableCountries,
+  collectAvailablePlatforms,
   filterArchiveTrends,
   getPublicTrends,
 } from "./home/archiveSearch";
@@ -44,6 +45,11 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
 
   const availableCountries = useMemo(
     () => collectAvailableCountries(publicTrends),
+    [publicTrends]
+  );
+
+  const availablePlatforms = useMemo(
+    () => collectAvailablePlatforms(publicTrends),
     [publicTrends]
   );
 
@@ -198,6 +204,7 @@ export const HomeExplorer: React.FC<HomeExplorerProps> = ({
             lang={lang}
             config={config}
             strings={strings}
+            availablePlatforms={availablePlatforms}
             availableCountries={availableCountries}
             kindFilter={kindFilter}
             platformFilter={platformFilter}

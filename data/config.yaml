@@ -66,6 +66,134 @@ platforms:
     canonical_rules:
       strip_prefixes: ["www."]
       keep_query_params: []
+  - id: reddit
+    name: Reddit
+    hosts:
+      - reddit.com
+      - old.reddit.com
+      - np.reddit.com
+      - redd.it
+    canonical_rules:
+      strip_prefixes: ["www.", "old.", "np."]
+      keep_query_params: []
+  - id: twitch
+    name: Twitch
+    hosts:
+      - twitch.tv
+      - clips.twitch.tv
+      - m.twitch.tv
+    canonical_rules:
+      strip_prefixes: ["www.", "m."]
+      keep_query_params: []
+  - id: discord
+    name: Discord
+    hosts:
+      - discord.com
+      - discord.gg
+      - discordapp.com
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
+  - id: threads
+    name: Threads
+    hosts:
+      - threads.net
+      - threads.com
+    canonical_rules:
+      strip_prefixes: ["www."]
+      alias_hosts:
+        threads.com: threads.net
+      keep_query_params: []
+  - id: bluesky
+    name: Bluesky
+    hosts:
+      - bsky.app
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
+  - id: soundcloud
+    name: SoundCloud
+    hosts:
+      - soundcloud.com
+      - m.soundcloud.com
+      - on.soundcloud.com
+    canonical_rules:
+      strip_prefixes: ["www.", "m."]
+      keep_query_params: []
+  - id: spotify
+    name: Spotify
+    hosts:
+      - open.spotify.com
+      - spotify.link
+    canonical_rules:
+      strip_prefixes: ["www.", "open."]
+      keep_query_params: []
+  - id: vine
+    name: Vine
+    hosts:
+      - vine.co
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
+  - id: musically
+    name: Musical.ly
+    hosts:
+      - musical.ly
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
+  - id: douyin
+    name: Douyin
+    hosts:
+      - douyin.com
+      - v.douyin.com
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
+  - id: kwai
+    name: Kwai
+    hosts:
+      - kwai.com
+      - kuaishou.com
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
+  - id: triller
+    name: Triller
+    hosts:
+      - triller.co
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
+  - id: tumblr
+    name: Tumblr
+    hosts:
+      - tumblr.com
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
+  - id: linkedin
+    name: LinkedIn
+    hosts:
+      - linkedin.com
+      - lnkd.in
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
+  - id: vimeo
+    name: Vimeo
+    hosts:
+      - vimeo.com
+      - player.vimeo.com
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
+  - id: web
+    name: Web / Other site
+    hosts: []
+    canonical_rules:
+      strip_prefixes: ["www."]
+      keep_query_params: []
 
 taxonomy:
   kinds:

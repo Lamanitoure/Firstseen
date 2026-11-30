@@ -46,6 +46,7 @@ export {
   getValidIsoCountries,
   isValidIsoCountry,
   getCountryName,
+  getLocalizedCountryOptions,
   getLanguageName,
   formatLanguageLabel,
   getLocaleDirection,

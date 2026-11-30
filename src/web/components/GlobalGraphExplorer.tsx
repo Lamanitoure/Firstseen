@@ -14,6 +14,7 @@ import {
   type CrossTrendHubResult,
   type EntityPathResult,
 } from "../utils/relateAnalysis";
+import { getPlatformDisplayName } from "../utils/platformMeta";
 import {
   findRuleById,
   getRelateRuntime,
@@ -204,9 +205,12 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
       if (node.kind === "Country") {
         return `${getCountryName(node.entityId, lang)} (${node.entityId})`;
       }
+      if (node.kind === "Platform") {
+        return getPlatformDisplayName(node.entityId, config.platforms, strings);
+      }
       return node.label;
     },
-    [trendTitleById, lang]
+    [trendTitleById, lang, config.platforms, strings]
   );
 
   const visibleGraph = useMemo(

@@ -1,7 +1,8 @@
 import { dump as dumpYaml } from "js-yaml";
+import type { IndexEntry } from "../../../core/export";
 import type { ValidationIssue } from "../../../core/validator";
 import type { AppConfig } from "../../types";
-import { detectPlatformFromUrl } from "../../utils/platformMeta";
+import { resolvePlatformForUrlInput } from "../../utils/platformMeta";
 
 export type WizardStep = 1 | 2 | 3;
 
@@ -78,15 +79,16 @@ export function createEmptyStep(
   config: AppConfig,
   prefillUrl?: string
 ): ContentDraft {
-  const detectedPlatform = prefillUrl
-    ? detectPlatformFromUrl(prefillUrl, config.platforms)
-    : null;
+  const defaultPlatform = config.platforms[0]?.id ?? "tiktok";
+  const resolvedPlatform = prefillUrl
+    ? resolvePlatformForUrlInput(prefillUrl, defaultPlatform, config.platforms)
+    : defaultPlatform;
 
   return {
     id: `c${index}`,
     title: {},
     description: {},
-    platform: detectedPlatform ?? config.platforms[0]?.id ?? "tiktok",
+    platform: resolvedPlatform,
     account: "",
     creator: creatorId,
     published: todayIso(),
@@ -241,6 +243,46 @@ export function countIssuesByStep(
     }
   }
   return counts;
+}
+
+export interface ArchiveMotifSuggestion {
+  id: string;
+  count: number;
+}
+
+export function collectArchiveMotifs(
+  trends: IndexEntry[]
+): ArchiveMotifSuggestion[] {
+  const counts = new Map<string, number>();
+  for (const trend of trends) {
+    if (trend.fixture) continue;
+    for (const raw of trend.motifs) {
+      const id = raw.trim();
+      if (!id) continue;
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+  }
+  return Array.from(counts.entries())
+    .map(([id, count]) => ({ id, count }))
+    .sort((a, b) => (b.count !== a.count ? b.count - a.count : a.id.localeCompare(b.id)));
+}
+
+export function parseMotifsCsv(motifsRaw: string): string[] {
+  return motifsRaw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export function toggleMotifInCsv(motifsRaw: string, motifId: string): string {
+  const cleanTarget = motifId.trim();
+  if (!cleanTarget) return motifsRaw;
+  const current = parseMotifsCsv(motifsRaw);
+  const exists = current.includes(cleanTarget);
+  const next = exists
+    ? current.filter((item) => item !== cleanTarget)
+    : [...current, cleanTarget];
+  return next.join(", ");
 }
 
 export function buildContributionIssueHref(

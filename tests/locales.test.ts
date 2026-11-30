@@ -6,6 +6,7 @@ import {
   discoverLocales,
   getCountryName,
   getLanguageName,
+  getLocalizedCountryOptions,
   isValidIsoCountry,
   loadConfig,
   LOCALES_DIR,
@@ -51,4 +52,10 @@ test("ISO 3166-1 and Intl.DisplayNames resolution require zero hardcoded lists",
   assert.ok(getLanguageName("fr", "en").toLowerCase().includes("french"));
   assert.ok(getLanguageName("en", "fr").toLowerCase().includes("anglais"));
   assert.ok(getLanguageName("ja", "en").toLowerCase().includes("japanese"));
+
+  const frCountries = getLocalizedCountryOptions("fr");
+  assert.ok(frCountries.length > 200);
+  const france = frCountries.find((c) => c.code === "FR");
+  assert.equal(france?.name, "France");
+  assert.ok(!frCountries.some((c) => c.code === "XX" || c.code === "ZZ"));
 });

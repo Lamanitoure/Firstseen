@@ -43,7 +43,11 @@ export const StoryStepCard: React.FC<StoryStepCardProps> = ({
     ? pickLocalizedText(step.description, lang, config.default_locale)
     : "";
   const countryName = step.country ? getCountryName(step.country, lang) : "";
-  const platformName = getPlatformDisplayName(step.platform, config.platforms);
+  const platformName = getPlatformDisplayName(
+    step.platform,
+    config.platforms,
+    strings
+  );
   const isOrigin = step.id === firstSeenId;
   const fallbackCoverUrl = resolveTrendCoverUrl(
     trendId,

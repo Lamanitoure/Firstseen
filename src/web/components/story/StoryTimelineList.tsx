@@ -82,7 +82,8 @@ export const StoryTimelineList: React.FC<StoryTimelineListProps> = ({
               : "";
             const platformName = getPlatformDisplayName(
               step.platform,
-              config.platforms
+              config.platforms,
+              strings
             );
 
             return (

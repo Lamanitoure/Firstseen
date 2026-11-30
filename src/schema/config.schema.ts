@@ -13,7 +13,7 @@ export const CanonicalRulesSchema = z.object({
 export const PlatformConfigSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  hosts: z.array(z.string().min(1)).min(1),
+  hosts: z.array(z.string().min(1)).default([]),
   canonical_rules: CanonicalRulesSchema.default({
     strip_prefixes: ["www."],
     alias_hosts: {},

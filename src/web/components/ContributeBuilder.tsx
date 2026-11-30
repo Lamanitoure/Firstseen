@@ -12,6 +12,7 @@ import { CrossCheckPanel } from "./contribute/CrossCheckPanel";
 import {
   buildCandidateTrendObject,
   buildContributionIssueHref,
+  collectArchiveMotifs,
   countIssuesByStep,
   createEmptySource,
   createEmptyStep,
@@ -99,6 +100,11 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
     }
     return map;
   }, [indexData?.trends, lang, config.default_locale]);
+
+  const archiveMotifs = useMemo(
+    () => collectArchiveMotifs(indexData?.trends ?? []),
+    [indexData?.trends]
+  );
 
   const candidateObject = useMemo(
     () =>
@@ -289,6 +295,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
               orderedLocales={orderedLocales}
               config={config}
               strings={strings}
+              archiveMotifs={archiveMotifs}
               trendId={trendId}
               kind={kind}
               names={names}

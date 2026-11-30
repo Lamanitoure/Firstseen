@@ -26,6 +26,16 @@ export function collectAvailableCountries(trends: IndexEntry[]): string[] {
   return Array.from(codes).sort();
 }
 
+export function collectAvailablePlatforms(trends: IndexEntry[]): string[] {
+  const ids = new Set<string>();
+  for (const item of trends) {
+    for (const p of item.platforms) {
+      if (p) ids.add(p);
+    }
+  }
+  return Array.from(ids).sort();
+}
+
 export function buildArchiveSearchEngine(trends: IndexEntry[]): MiniSearch<{
   id: string;
   namesText: string;

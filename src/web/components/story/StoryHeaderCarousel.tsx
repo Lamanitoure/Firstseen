@@ -65,7 +65,8 @@ export const StoryHeaderCarousel: React.FC<StoryHeaderCarouselProps> = ({
     : null;
   const activePlatform = getPlatformDisplayName(
     activeStep.platform,
-    config.platforms
+    config.platforms,
+    strings
   );
   const isRtl = lang === "ar";
 

@@ -3,11 +3,13 @@ import { RotateCcw } from "lucide-react";
 import { getCountryName } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
+import { getPlatformDisplayName } from "../../utils/platformMeta";
 
 interface ArchiveFilterBarProps {
   lang: string;
   config: AppConfig;
   strings: Record<string, string>;
+  availablePlatforms: string[];
   availableCountries: string[];
   kindFilter: string;
   platformFilter: string;
@@ -27,6 +29,7 @@ export const ArchiveFilterBar: React.FC<ArchiveFilterBarProps> = ({
   lang,
   config,
   strings,
+  availablePlatforms,
   availableCountries,
   kindFilter,
   platformFilter,
@@ -75,21 +78,23 @@ export const ArchiveFilterBar: React.FC<ArchiveFilterBarProps> = ({
       </div>
 
       {/* Platform Select */}
-      <label className="flex items-center gap-2 border border-hairline bg-surface px-2.5 py-1.5 text-ink-muted">
-        <span className="whitespace-nowrap">{t(strings, "home.filter_platform")}:</span>
-        <select
-          value={platformFilter}
-          onChange={(e) => onChangePlatform(e.target.value)}
-          className="cursor-pointer bg-transparent font-medium text-ink focus:outline-none"
-        >
-          <option value="all">{t(strings, "home.filter_all")}</option>
-          {config.platforms.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      {availablePlatforms.length > 0 && (
+        <label className="flex items-center gap-2 border border-hairline bg-surface px-2.5 py-1.5 text-ink-muted">
+          <span className="whitespace-nowrap">{t(strings, "home.filter_platform")}:</span>
+          <select
+            value={platformFilter}
+            onChange={(e) => onChangePlatform(e.target.value)}
+            className="cursor-pointer bg-transparent font-medium text-ink focus:outline-none"
+          >
+            <option value="all">{t(strings, "home.filter_all")}</option>
+            {availablePlatforms.map((platformId) => (
+              <option key={platformId} value={platformId}>
+                {getPlatformDisplayName(platformId, config.platforms, strings)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       {/* Country Select */}
       {availableCountries.length > 0 && (

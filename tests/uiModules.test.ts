@@ -8,9 +8,11 @@ import { RelateBackend } from "../src/graph/queries";
 import {
   buildCandidateTrendObject,
   buildContributionIssueHref,
+  collectArchiveMotifs,
   countIssuesByStep,
   createEmptyStep,
   serializeTrendYaml,
+  toggleMotifInCsv,
 } from "../src/web/components/contribute/contributeDraft";
 import {
   buildNodeCypherQuery,
@@ -22,6 +24,7 @@ import {
 import {
   buildArchiveSearchEngine,
   collectAvailableCountries,
+  collectAvailablePlatforms,
   filterArchiveTrends,
   getPublicTrends,
 } from "../src/web/components/home/archiveSearch";
@@ -34,6 +37,8 @@ import {
 import {
   detectPlatformFromUrl,
   getPlatformDisplayName,
+  resolvePlatformForUrlInput,
+  sortPlatformsForContribution,
 } from "../src/web/utils/platformMeta";
 import type { GlobalGraphSnapshot } from "../src/web/utils/relateRuntime";
 
@@ -93,6 +98,7 @@ test("archiveSearch excludes fixture trends, matches URLs canonically, and appli
     ["jerusalema-dance-challenge", "siren-beat"]
   );
   assert.deepEqual(collectAvailableCountries(publicTrends), ["AO", "FR", "NZ", "ZA"]);
+  assert.deepEqual(collectAvailablePlatforms(publicTrends), ["tiktok", "youtube"]);
 
   const engine = buildArchiveSearchEngine(publicTrends);
   const urlLookup = {
@@ -167,8 +173,38 @@ test("platformMeta resolves platform IDs from config hosts and displays localize
     detectPlatformFromUrl("https://twitter.com/user/status/42", config.platforms),
     "x"
   );
+  assert.equal(
+    detectPlatformFromUrl("https://old.reddit.com/r/memes/comments/abc123/", config.platforms),
+    "reddit"
+  );
+  assert.equal(
+    detectPlatformFromUrl("https://clips.twitch.tv/FunnyClip", config.platforms),
+    "twitch"
+  );
+  assert.equal(
+    detectPlatformFromUrl("https://bsky.app/profile/user.bsky.social/post/123", config.platforms),
+    "bluesky"
+  );
+  assert.equal(
+    detectPlatformFromUrl("https://soundcloud.com/artist/track", config.platforms),
+    "soundcloud"
+  );
+  assert.equal(
+    resolvePlatformForUrlInput("https://lemonde.fr/pixels/article", "tiktok", config.platforms),
+    "web"
+  );
+  assert.equal(
+    resolvePlatformForUrlInput("not-a-url", "youtube", config.platforms),
+    "youtube"
+  );
+  const sorted = sortPlatformsForContribution(config.platforms);
+  assert.equal(sorted[sorted.length - 1]?.id, "web");
   assert.equal(detectPlatformFromUrl("not-a-url", config.platforms), null);
   assert.equal(getPlatformDisplayName("tiktok", config.platforms), "TikTok");
+  assert.equal(
+    getPlatformDisplayName("web", config.platforms, { "platform.web": "Web / Autre site" }),
+    "Web / Autre site"
+  );
 });
 
 test("export buildIndex produces chronological country_path without duplicates", () => {
@@ -410,6 +446,38 @@ test("contributeDraft auto-detects URL platforms, counts issues by wizard step, 
 
   const validResult = validateTrendObject(validCandidate, config);
   assert.equal(validResult.valid, true);
+
+  const webStep = createEmptyStep(
+    1,
+    "p1",
+    config,
+    "https://knowyourmeme.com/memes/example-entry"
+  );
+  assert.equal(webStep.platform, "web");
+  const webCandidate = {
+    ...validCandidate,
+    contents: [
+      {
+        ...(validCandidate.contents as Array<Record<string, unknown>>)[0],
+        platform: "web",
+        url: "https://knowyourmeme.com/memes/example-entry",
+      },
+    ],
+  };
+  assert.equal(validateTrendObject(webCandidate, config).valid, true);
+
+  const motifTrends = [
+    makeIndexEntry({ id: "t1", motifs: ["motif:a", "motif:b"] }),
+    makeIndexEntry({ id: "t2", motifs: ["motif:b"] }),
+    makeIndexEntry({ id: "demo", fixture: true, motifs: ["motif:fixture-only"] }),
+  ];
+  assert.deepEqual(collectArchiveMotifs(motifTrends), [
+    { id: "motif:b", count: 2 },
+    { id: "motif:a", count: 1 },
+  ]);
+  assert.equal(toggleMotifInCsv("motif:a", "motif:b"), "motif:a, motif:b");
+  assert.equal(toggleMotifInCsv("motif:a, motif:b", "motif:a"), "motif:b");
+
   const yaml = serializeTrendYaml(validCandidate);
   assert.ok(yaml.includes("id: sample-step-test"));
   const issueHref = buildContributionIssueHref(

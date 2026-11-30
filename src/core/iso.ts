@@ -43,6 +43,19 @@ export function getCountryName(
   }
 }
 
+export function getLocalizedCountryOptions(
+  lang: string
+): Array<{ code: string; name: string }> {
+  const options: Array<{ code: string; name: string }> = [];
+  for (const code of getValidIsoCountries()) {
+    options.push({
+      code,
+      name: getCountryName(code, lang) || code,
+    });
+  }
+  return options.sort((a, b) => a.name.localeCompare(b.name, lang));
+}
+
 export function getLanguageName(code: string, uiLang: string): string {
   if (!code) return "";
   try {

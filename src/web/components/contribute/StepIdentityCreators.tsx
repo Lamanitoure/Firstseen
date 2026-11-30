@@ -3,13 +3,19 @@ import { Plus, Trash2 } from "lucide-react";
 import { getLanguageName } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
-import type { CreatorDraft } from "./contributeDraft";
+import {
+  parseMotifsCsv,
+  toggleMotifInCsv,
+  type ArchiveMotifSuggestion,
+  type CreatorDraft,
+} from "./contributeDraft";
 
 interface StepIdentityCreatorsProps {
   lang: string;
   orderedLocales: string[];
   config: AppConfig;
   strings: Record<string, string>;
+  archiveMotifs: ArchiveMotifSuggestion[];
   trendId: string;
   kind: string;
   names: Record<string, string>;
@@ -33,6 +39,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
   orderedLocales,
   config,
   strings,
+  archiveMotifs,
   trendId,
   kind,
   names,
@@ -151,6 +158,41 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
             />
           </label>
         </div>
+
+        {archiveMotifs.length > 0 && (
+          <div className="space-y-2 border-t border-hairline pt-3">
+            <p className="text-xs font-medium text-ink-muted">
+              {t(strings, "contribute.motifs_suggestions")}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {archiveMotifs.map((item) => {
+                const active = parseMotifsCsv(motifsRaw).includes(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onChangeMotifs(toggleMotifInCsv(motifsRaw, item.id))}
+                    className={`inline-flex max-w-full cursor-pointer items-center gap-1.5 border px-2.5 py-1 font-mono-tabular text-xs transition-colors ${
+                      active
+                        ? "border-lapis bg-lapis font-semibold text-white"
+                        : "border-hairline bg-paper text-ink hover:border-lapis"
+                    }`}
+                  >
+                    <span className="truncate">{item.id}</span>
+                    <span
+                      className={
+                        active ? "text-white/80" : "text-ink-muted"
+                      }
+                    >
+                      ({item.count})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2">
           {visibleLocales.map((code) => (

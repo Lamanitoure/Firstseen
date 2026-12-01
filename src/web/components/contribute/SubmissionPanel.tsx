@@ -10,6 +10,8 @@ interface SubmissionPanelProps {
   strings: Record<string, string>;
   diagnostics: HumanDiagnostic[];
   isValid: boolean;
+  hasChanges: boolean;
+  submissionReady: boolean;
   sourceSignalId?: string;
   contributorNote: string;
   honeypot: string;
@@ -29,6 +31,8 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
   strings,
   diagnostics,
   isValid,
+  hasChanges,
+  submissionReady,
   sourceSignalId,
   contributorNote,
   honeypot,
@@ -43,7 +47,7 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
   onSubmit,
 }) => {
   const canSubmit =
-    isValid && !submitting && (!turnstileSiteKey || turnstileToken.length > 0);
+    submissionReady && (!turnstileSiteKey || turnstileToken.length > 0);
   const showNoteField =
     mode === "correction" || mode === "earlier_trace" || Boolean(sourceSignalId);
 
@@ -61,6 +65,11 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="font-medium">{t(strings, "contribute.human_ready")}</span>
           </div>
+          {!hasChanges && (
+            <p className="border border-hairline bg-paper p-3 text-xs text-ink-muted">
+              {t(strings, "contribute.human_no_changes")}
+            </p>
+          )}
 
         </div>
       ) : (

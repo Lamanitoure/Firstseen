@@ -190,63 +190,71 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
             </p>
           )}
 
-          {!isFocusedWorkflow && (
-            <ContributeModeBar
-              mode={dossier.mode}
-              targetTrendId={dossier.effectiveTargetTrendId}
-              options={dossier.existingTrendOptions}
-              strings={strings}
-              onSelectMode={(nextMode) => {
-                if (nextMode === "new") {
-                  onNavigate?.({
-                    view: "contribute",
-                    lang,
-                    lane: "dossier",
-                    mode: "new",
-                  });
-                  return;
-                }
-                const chosenId =
-                  dossier.effectiveTargetTrendId ??
-                  dossier.existingTrendOptions[0]?.id;
-                if (chosenId) {
-                  onNavigate?.({
-                    view: "contribute",
-                    lang,
-                    lane: "dossier",
-                    mode: nextMode,
-                    trendId: chosenId,
-                  });
-                }
-              }}
-              onSelectTrend={(nextTrendId) => {
-                onNavigate?.({
-                  view: "contribute",
-                  lang,
-                  lane: "dossier",
-                  mode: dossier.mode === "new" ? "correction" : dossier.mode,
-                  trendId: nextTrendId,
-                });
-              }}
-            />
-          )}
+          {!dossier.hydrateLoading && !dossier.hydrateError && (
+            <>
+              {!isFocusedWorkflow && (
+                <ContributeModeBar
+                  mode={dossier.mode}
+                  targetTrendId={dossier.effectiveTargetTrendId}
+                  options={dossier.existingTrendOptions}
+                  strings={strings}
+                  onSelectMode={(nextMode) => {
+                    if (nextMode === "new") {
+                      onNavigate?.({
+                        view: "contribute",
+                        lang,
+                        lane: "dossier",
+                        mode: "new",
+                      });
+                      return;
+                    }
+                    if (dossier.effectiveTargetTrendId) {
+                      onNavigate?.({
+                        view: "contribute",
+                        lang,
+                        lane: "dossier",
+                        mode: nextMode,
+                        trendId: dossier.effectiveTargetTrendId,
+                      });
+                    }
+                  }}
+                  onSelectExistingMode={(nextMode, nextTrendId) => {
+                    onNavigate?.({
+                      view: "contribute",
+                      lang,
+                      lane: "dossier",
+                      mode: nextMode,
+                      trendId: nextTrendId,
+                    });
+                  }}
+                  onSelectTrend={(nextTrendId) => {
+                    onNavigate?.({
+                      view: "contribute",
+                      lang,
+                      lane: "dossier",
+                      mode: dossier.mode === "new" ? "correction" : dossier.mode,
+                      trendId: nextTrendId,
+                    });
+                  }}
+              />
+              )}
 
-          <div className="mt-6">
-            <StepIndicator
-              activeStep={dossier.activeStep}
-              issueCounts={dossier.issueCounts}
-              strings={strings}
-              onSelectStep={dossier.setActiveStep}
-            />
-          </div>
+              <div className="mt-6">
+                <StepIndicator
+                  activeStep={dossier.activeStep}
+                  issueCounts={dossier.issueCounts}
+                  strings={strings}
+                  onSelectStep={dossier.setActiveStep}
+                />
+              </div>
 
-          <div
-            className={
-              showReviewPanel
-                ? "mt-8 grid gap-8 lg:grid-cols-12"
-                : "mt-8 max-w-4xl"
-            }
-          >
+              <div
+                className={
+                  showReviewPanel
+                    ? "mt-8 grid gap-8 lg:grid-cols-12"
+                    : "mt-8 max-w-4xl"
+                }
+              >
             <form
               onSubmit={(e) => e.preventDefault()}
               className={`min-w-0 space-y-6 ${
@@ -410,6 +418,8 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                     strings={strings}
                     diagnostics={dossier.humanDiagnostics}
                     isValid={dossier.validation.valid}
+                    hasChanges={dossier.hasChanges}
+                    submissionReady={dossier.submissionReady}
                     sourceSignalId={dossier.activeSignalId}
                     contributorNote={dossier.contributorNote}
                     honeypot={dossier.honeypot}
@@ -445,7 +455,9 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                 }
               />
             )}
-          </div>
+            </div>
+            </>
+          )}
         </>
       )}
     </div>

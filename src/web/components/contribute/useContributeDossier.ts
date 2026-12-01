@@ -111,7 +111,9 @@ export function useContributeDossier({
   ]);
   const [claims, setClaims] = useState<ClaimDraft[]>([]);
   const [focusedStepIndex, setFocusedStepIndex] = useState<number | null>(null);
-  const [hydrateLoading, setHydrateLoading] = useState(false);
+  const [hydrateLoading, setHydrateLoading] = useState(
+    () => isExistingTrend || Boolean(signalPrefill)
+  );
   const [hydrateError, setHydrateError] = useState<string | null>(null);
   const [baseTrend, setBaseTrend] = useState<Trend | null>(null);
 
@@ -196,6 +198,7 @@ export function useContributeDossier({
       );
       applyHydrated(dossier.draft, dossier.contributorNote);
       setBaseTrend(null);
+      setHydrateLoading(false);
       if (signalPrefill.evidenceUrl) {
         scheduleCheck(signalPrefill.evidenceUrl);
       }
@@ -430,6 +433,21 @@ export function useContributeDossier({
     () => serializeTrendYaml(candidateObject),
     [candidateObject]
   );
+  const operations = useMemo(
+    () =>
+      validation.trend
+        ? compileTrendProposal(baseTrend, validation.trend)
+        : [],
+    [baseTrend, validation.trend]
+  );
+  const hasChanges =
+    !isExistingTrend || (baseTrend !== null && operations.length > 0);
+  const submissionReady =
+    validation.valid &&
+    Boolean(validation.trend) &&
+    !submitting &&
+    (!isExistingTrend || baseTrend !== null) &&
+    hasChanges;
 
   const handleCopy = async () => {
     try {
@@ -499,7 +517,7 @@ export function useContributeDossier({
   };
 
   const handleSubmit = async () => {
-    if (!validation.valid || !validation.trend || submitting) return;
+    if (!submissionReady || !validation.trend) return;
     setSubmitting(true);
     setSubmitError(null);
 
@@ -517,7 +535,7 @@ export function useContributeDossier({
           mode,
           proposal: {
             targetTrendId: validation.trend.id,
-            operations: compileTrendProposal(baseTrend, validation.trend),
+            operations,
           },
           contributorNote: contributorNote.trim() || undefined,
           sourceSignalId: activeSignalId,
@@ -619,6 +637,8 @@ export function useContributeDossier({
     humanDiagnostics,
     issueCounts,
     yamlOutput,
+    hasChanges,
+    submissionReady,
     getUrlEntry: getEntry,
     handleScheduleUrlCheck,
     handleBlurUrlCheck,

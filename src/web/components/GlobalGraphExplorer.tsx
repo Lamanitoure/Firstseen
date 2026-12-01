@@ -29,6 +29,7 @@ import {
 import { GlobalCypherConsole } from "./graph/GlobalCypherConsole";
 import { GlobalGraphCanvas } from "./graph/GlobalGraphCanvas";
 import { GlobalNodeInspector } from "./graph/GlobalNodeInspector";
+import { GraphNodeFilterBar } from "./graph/GraphNodeFilterBar";
 import {
   GraphAnalysisPanel,
   type GraphAnalysisMode,
@@ -39,7 +40,6 @@ import {
   excludeFixtureGraphNodes,
   filterGlobalGraph,
   focusGlobalGraph,
-  NODE_KIND_ORDER,
 } from "./graph/globalGraphUtils";
 
 interface GlobalGraphExplorerProps {
@@ -221,6 +221,11 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
     }
   };
 
+  const handleChangeKindFilter = (nextKind: "all" | GlobalNodeKind) => {
+    setKindFilter(nextKind);
+    setFocusNodeKey(null);
+  };
+
   const formatNodeLabel = useCallback(
     (node: GlobalGraphNode): string => {
       if (node.kind === "Trend") {
@@ -381,51 +386,13 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
           }}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stage-border py-3.5 text-xs">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="me-1 font-medium text-stage-muted">
-              {t(strings, "global_graph.filter_label")}:
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setKindFilter("all");
-                setFocusNodeKey(null);
-              }}
-              aria-pressed={kindFilter === "all"}
-              className={`cursor-pointer whitespace-nowrap border px-2.5 py-1 transition-colors ${
-                kindFilter === "all"
-                  ? "rounded-md border-stage-ink bg-stage-ink font-semibold text-stage"
-                  : "fs-stage-control text-stage-muted"
-              }`}
-            >
-              {t(strings, "global_graph.filter_all")}
-            </button>
-            {NODE_KIND_ORDER.map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                onClick={() => {
-                  setKindFilter(kind);
-                  setFocusNodeKey(null);
-                }}
-                aria-pressed={kindFilter === kind}
-                className={`cursor-pointer whitespace-nowrap border px-2.5 py-1 transition-colors ${
-                  kindFilter === kind
-                    ? "rounded-md border-lapis bg-lapis font-semibold text-white"
-                    : "fs-stage-control text-stage-ink"
-                }`}
-              >
-                {t(strings, `global_graph.node_${kind.toLowerCase()}`, kind)}
-              </button>
-            ))}
-          </div>
-
-          <p className="font-mono-tabular text-stage-muted">
-            {visibleGraph.nodes.length} {t(strings, "global_graph.stats_nodes")} ·{" "}
-            {visibleGraph.edges.length} {t(strings, "global_graph.stats_edges")}
-          </p>
-        </div>
+        <GraphNodeFilterBar
+          strings={strings}
+          activeKind={kindFilter}
+          nodeCount={visibleGraph.nodes.length}
+          edgeCount={visibleGraph.edges.length}
+          onChangeKind={handleChangeKindFilter}
+        />
 
         {focusNodeKey && (
           <div className="flex items-center justify-between gap-3 border-b border-stage-border py-3 text-xs">

@@ -101,6 +101,23 @@ function parseContributeQuery(search?: string): {
   return { lane, mode, trendId, prefillUrl, signalId };
 }
 
+/**
+ * New status links keep the capability in the URL fragment, which browsers do
+ * not send to servers. Query-string support keeps existing links working.
+ */
+function readTrackingAccessToken(options?: { search?: string; hash?: string }): string | undefined {
+  const rawHash =
+    options?.hash !== undefined
+      ? options.hash
+      : typeof window !== "undefined"
+        ? window.location.hash
+        : "";
+  const fragment = rawHash.startsWith("#") ? rawHash.slice(1) : rawHash;
+  const fromFragment = new URLSearchParams(fragment).get("access")?.trim();
+  if (fromFragment) return fromFragment;
+  return new URLSearchParams(options?.search ?? "").get("access")?.trim() || undefined;
+}
+
 export function parsePathname(
   pathname: string,
   locales: readonly string[],
@@ -108,6 +125,7 @@ export function parsePathname(
   options?: {
     storedLocale?: string | null;
     search?: string;
+    hash?: string;
   }
 ): { route: RouteState; hasExplicitLocale: boolean } {
   const parts = pathname.split("/").filter(Boolean);
@@ -146,8 +164,7 @@ export function parsePathname(
     return { route: { view: "graph", lang }, hasExplicitLocale };
   }
   if (section === "signal" && slug) {
-    const params = new URLSearchParams(options?.search ?? "");
-    const accessToken = params.get("access")?.trim() || undefined;
+    const accessToken = readTrackingAccessToken(options);
     return {
       route: {
         view: "signal-status",
@@ -159,8 +176,7 @@ export function parsePathname(
     };
   }
   if (section === "submission" && slug) {
-    const params = new URLSearchParams(options?.search ?? "");
-    const accessToken = params.get("access")?.trim() || undefined;
+    const accessToken = readTrackingAccessToken(options);
     return {
       route: {
         view: "submission-status",
@@ -204,13 +220,13 @@ export function buildRoutePath(route: RouteState): string {
   }
   if (route.view === "signal-status") {
     const access = route.accessToken
-      ? `?access=${encodeURIComponent(route.accessToken)}`
+      ? `#access=${encodeURIComponent(route.accessToken)}`
       : "";
     return `/${route.lang}/signal/${encodeURIComponent(route.trackingId)}/${access}`;
   }
   if (route.view === "submission-status") {
     const access = route.accessToken
-      ? `?access=${encodeURIComponent(route.accessToken)}`
+      ? `#access=${encodeURIComponent(route.accessToken)}`
       : "";
     return `/${route.lang}/submission/${encodeURIComponent(route.trackingId)}/${access}`;
   }

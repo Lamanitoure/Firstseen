@@ -52,6 +52,7 @@ export const App: React.FC = () => {
     () =>
       parsePathname(window.location.pathname, locales, FALLBACK_DEFAULT_LOCALE, {
         search: window.location.search,
+        hash: window.location.hash,
       }).route
   );
 
@@ -89,7 +90,11 @@ export const App: React.FC = () => {
           window.location.pathname,
           active,
           cfg.default_locale,
-          { storedLocale: stored, search: window.location.search }
+          {
+            storedLocale: stored,
+            search: window.location.search,
+            hash: window.location.hash,
+          }
         );
         setRoute(parsed.route);
 
@@ -116,6 +121,7 @@ export const App: React.FC = () => {
       setRoute(
         parsePathname(window.location.pathname, active, def, {
           search: window.location.search,
+          hash: window.location.hash,
         }).route
       );
     };
@@ -146,6 +152,8 @@ export const App: React.FC = () => {
       document.title = `${t(strings, "contribute.title")} — ${appName}`;
     } else if (route.view === "signal-status") {
       document.title = `${t(strings, "signal.status_title")} — ${appName}`;
+    } else if (route.view === "submission-status") {
+      document.title = `${t(strings, "contribute.status_title")} — ${appName}`;
     } else if (route.view === "moderation") {
       document.title = `${t(strings, "moderation.title")} — ${appName}`;
     }

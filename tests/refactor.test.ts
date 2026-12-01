@@ -268,7 +268,7 @@ test("localePreference defaults to English, honors stored overrides, and preserv
     "/fr/submission/FS-2026-ABCD/",
     localesWithArFirst,
     "en",
-    { search: "?access=private-token" }
+    { hash: "#access=private-token" }
   );
   assert.deepEqual(submissionStatus.route, {
     view: "submission-status",
@@ -278,7 +278,21 @@ test("localePreference defaults to English, honors stored overrides, and preserv
   });
   assert.equal(
     buildRoutePath(submissionStatus.route),
-    "/fr/submission/FS-2026-ABCD/?access=private-token"
+    "/fr/submission/FS-2026-ABCD/#access=private-token"
+  );
+
+  const legacyStatus = parsePathname(
+    "/fr/submission/FS-2026-ABCD/",
+    localesWithArFirst,
+    "en",
+    { search: "?access=legacy-private-token" }
+  );
+  assert.equal(legacyStatus.route.view, "submission-status");
+  assert.equal(
+    legacyStatus.route.view === "submission-status"
+      ? legacyStatus.route.accessToken
+      : undefined,
+    "legacy-private-token"
   );
 });
 

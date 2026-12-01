@@ -5,9 +5,7 @@ import { TrendSchema, type Trend } from "../../../schema/trend.schema";
 import { compileTrendProposal } from "../../../submissions/proposal";
 import type {
   ContributionMode,
-  PublicServerFeatures,
   SignalRecord,
-  SubmissionCreateResult,
 } from "../../../submissions/types";
 import { t } from "../../i18n";
 import type {
@@ -27,6 +25,8 @@ import { hydrateDraftFromSignal, hydrateDraftFromTrend } from "./draftHydration"
 import { collectArchiveMotifs } from "./draftMotifs";
 import { buildCandidateTrendObject, serializeTrendYaml } from "./draftSerialization";
 import type { ClaimDraft, ContentDraft, CreatorDraft, WizardStep } from "./draftTypes";
+import { useDossierSubmission } from "./useDossierSubmission";
+import { useSubmissionFeatures } from "./useSubmissionFeatures";
 import { useUrlChecker } from "./useUrlChecker";
 
 export interface UseContributeDossierInput {
@@ -112,15 +112,7 @@ export function useContributeDossier({
   );
   const [honeypot, setHoneypot] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
-  const [features, setFeatures] = useState<PublicServerFeatures>({
-    turnstileSiteKey: null,
-    githubConfigured: false,
-    submissionMode: "local",
-  });
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submittedResult, setSubmittedResult] =
-    useState<SubmissionCreateResult | null>(null);
+  const features = useSubmissionFeatures();
 
   const [crossCheckEnabled, setCrossCheckEnabled] = useState(false);
   const [crossCheckLoading, setCrossCheckLoading] = useState(false);
@@ -135,19 +127,6 @@ export function useContributeDossier({
     () => new Set((indexData?.trends ?? []).map((e) => e.id)),
     [indexData?.trends]
   );
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/features")
-      .then((r) => (r.ok ? (r.json() as Promise<PublicServerFeatures>) : null))
-      .then((data) => {
-        if (!cancelled && data) setFeatures(data);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     if (!isExistingTrend && !signalPrefill) {
@@ -431,12 +410,26 @@ export function useContributeDossier({
   );
   const hasChanges =
     !isExistingTrend || (baseTrend !== null && operations.length > 0);
-  const submissionReady =
+  const isReadyToSubmit =
     validation.valid &&
     Boolean(validation.trend) &&
-    !submitting &&
     (!isExistingTrend || baseTrend !== null) &&
     hasChanges;
+
+  const submission = useDossierSubmission({
+    mode,
+    trend: validation.trend,
+    operations,
+    contents,
+    collectDoneResults,
+    sourceSignalId: activeSignalId,
+    contributorNote,
+    honeypot,
+    turnstileToken,
+    isReady: isReadyToSubmit,
+    strings,
+  });
+  const submissionReady = isReadyToSubmit && !submission.submitting;
 
   const handleCopy = async () => {
     try {
@@ -505,59 +498,10 @@ export function useContributeDossier({
     );
   };
 
-  const handleSubmit = async () => {
-    if (!submissionReady || !validation.trend) return;
-    setSubmitting(true);
-    setSubmitError(null);
-
-    const allUrls = contents.flatMap((step) => [
-      step.url,
-      ...step.sources.map((s) => s.url),
-    ]);
-    const urlChecks = collectDoneResults(allUrls);
-
-    try {
-      const res = await fetch("/api/submissions", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          mode,
-          proposal: {
-            targetTrendId: validation.trend.id,
-            operations,
-          },
-          contributorNote: contributorNote.trim() || undefined,
-          sourceSignalId: activeSignalId,
-          origin: "human",
-          website: honeypot,
-          turnstileToken: turnstileToken || undefined,
-          urlChecks,
-        }),
-      });
-
-      const payload = (await res.json().catch(() => ({}))) as {
-        error?: string;
-        trackingId?: string;
-      } & Partial<SubmissionCreateResult>;
-
-      if (!res.ok || !payload.trackingId) {
-        setSubmitError(payload.error || t(strings, "contribute.submit_error"));
-        return;
-      }
-
-      setSubmittedResult(payload as SubmissionCreateResult);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
-      setSubmitError(t(strings, "contribute.submit_error"));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   const handleResetAfterSubmit = () => {
-    setSubmittedResult(null);
+    submission.clearResult();
     setContributorNote("");
-    setSubmitError(null);
+    submission.clearError();
     setTurnstileToken("");
     if (onNavigate) {
       onNavigate({ view: "contribute", lang, lane: "dossier", mode: "new" });
@@ -609,9 +553,9 @@ export function useContributeDossier({
     turnstileToken,
     setTurnstileToken,
     features,
-    submitting,
-    submitError,
-    submittedResult,
+    submitting: submission.submitting,
+    submitError: submission.submitError,
+    submittedResult: submission.submittedResult,
     crossCheckEnabled,
     setCrossCheckEnabled,
     crossCheckLoading,
@@ -637,7 +581,7 @@ export function useContributeDossier({
     addStep,
     addClaim,
     handleApplyCreatorRef,
-    handleSubmit,
+    handleSubmit: submission.submit,
     handleResetAfterSubmit,
   };
 }

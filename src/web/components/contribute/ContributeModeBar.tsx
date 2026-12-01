@@ -29,7 +29,11 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
 
   if (mode === "new") {
     return (
-      <div className="mt-6 flex flex-wrap gap-2">
+      <section className="mt-6">
+        <p className="text-sm leading-relaxed text-ink-muted">
+          {t(strings, "contribute.existing_alternative_prompt")}
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
           <button
             type="button"
             disabled={!hasExisting}
@@ -48,7 +52,8 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
             <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
             {t(strings, "contribute.mode_correction_short")}
           </button>
-      </div>
+        </div>
+      </section>
     );
   }
 

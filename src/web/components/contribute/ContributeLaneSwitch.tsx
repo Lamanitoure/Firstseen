@@ -1,5 +1,5 @@
 import React from "react";
-import { FileSpreadsheet, Zap } from "lucide-react";
+import { FileSpreadsheet } from "lucide-react";
 import type { ContributeLane } from "../../../submissions/types";
 import { t } from "../../i18n";
 
@@ -15,18 +15,7 @@ export const ContributeLaneSwitch: React.FC<ContributeLaneSwitchProps> = ({
   onSelectLane,
 }) => {
   if (lane === "dossier") {
-    return (
-      <div className="mt-6">
-        <button
-          type="button"
-          onClick={() => onSelectLane("express")}
-          className="fs-button-primary inline-flex cursor-pointer items-center justify-center gap-1.5 px-4 py-2 text-xs"
-        >
-          <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-          {t(strings, "contribute.try_express")}
-        </button>
-      </div>
-    );
+    return null;
   }
 
   return (

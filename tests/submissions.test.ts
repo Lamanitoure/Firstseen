@@ -299,13 +299,12 @@ test("production moderation configuration requires stable secrets and disables p
   }
 });
 
-test("production local queue requires an explicit storage directory", () => {
+test("production moderation requires an explicit durable storage directory", () => {
   assert.throws(
     () =>
       resolveSubmissionStorageDir({
         rootDir: "/archive",
         nodeEnv: "production",
-        githubConfigured: false,
       }),
     /FIRSTSEEN_STORAGE_DIR/
   );
@@ -313,18 +312,17 @@ test("production local queue requires an explicit storage directory", () => {
     resolveSubmissionStorageDir({
       rootDir: "/archive",
       nodeEnv: "production",
-      githubConfigured: false,
       configuredDir: "/mounted/queue",
     }),
     "/mounted/queue"
   );
-  assert.equal(
-    resolveSubmissionStorageDir({
-      rootDir: "/archive",
-      nodeEnv: "production",
-      githubConfigured: true,
-    }),
-    "/archive/.firstseen-data"
+  assert.throws(
+    () =>
+      resolveSubmissionStorageDir({
+        rootDir: "/archive",
+        nodeEnv: "production",
+      }),
+    /FIRSTSEEN_STORAGE_DIR/
   );
 });
 

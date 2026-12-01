@@ -6,22 +6,20 @@ function clean(value: string | undefined): string | undefined {
 }
 
 /**
- * Local queues need an explicitly mounted directory in production. GitHub mode
- * retains the review source of truth remotely, so its local cache can use the
- * development default.
+ * Every production deployment needs durable queue storage. GitHub preserves
+ * pull requests, but private contributor tracking and signal state stay local.
  */
 export function resolveSubmissionStorageDir(input: {
   rootDir: string;
   configuredDir?: string;
   nodeEnv?: string;
-  githubConfigured: boolean;
 }): string {
   const configuredDir = clean(input.configuredDir);
   if (configuredDir) return path.resolve(configuredDir);
 
-  if (input.nodeEnv === "production" && !input.githubConfigured) {
+  if (input.nodeEnv === "production") {
     throw new Error(
-      "FIRSTSEEN_STORAGE_DIR is required for local submission storage in production."
+      "FIRSTSEEN_STORAGE_DIR is required for durable moderation storage in production."
     );
   }
 

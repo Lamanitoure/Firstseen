@@ -43,7 +43,6 @@ export function createStandaloneMcpContext(): ArchiveMcpContext {
     rootDir: ROOT,
     configuredDir: process.env.FIRSTSEEN_STORAGE_DIR,
     nodeEnv: process.env.NODE_ENV,
-    githubConfigured: Boolean(githubAdapter),
   });
   const localStore = new LocalSubmissionStore({
     storageDir,

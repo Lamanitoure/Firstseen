@@ -1,15 +1,13 @@
 import React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { getLanguageName } from "../../../core/iso";
-import { formatMotifLabel } from "../../../core/motifs";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
 import {
-  parseMotifsCsv,
-  toggleMotifInCsv,
   type ArchiveMotifSuggestion,
   type CreatorDraft,
 } from "./contributeDraft";
+import { OptionalTrendDetails } from "./OptionalTrendDetails";
 
 interface StepIdentityCreatorsProps {
   lang: string;
@@ -121,7 +119,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
         </div>
 
         <label className="block text-xs font-medium text-ink">
-          {t(strings, "contribute.trend_name")} — {getLanguageName(contributionLocale, lang)}
+          {t(strings, "contribute.trend_name")}
           <input
             type="text"
             value={names[contributionLocale] ?? ""}
@@ -132,65 +130,8 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
           />
         </label>
 
-        <div className={`grid gap-4 ${showTechnical ? "sm:grid-cols-2" : ""}`}>
-          <label className="block text-xs font-medium text-ink">
-            {t(strings, "contribute.aliases")}
-            <input
-              type="text"
-              value={aliasesRaw}
-              onChange={(e) => onChangeAliases(e.target.value)}
-              className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
-            />
-          </label>
-
-          {showTechnical && (
-            <label className="block text-xs font-medium text-ink">
-              {t(strings, "contribute.motifs")}
-              <input
-                type="text"
-                value={motifsRaw}
-                onChange={(e) => onChangeMotifs(e.target.value)}
-                placeholder="sound:motif-id"
-                className="fs-control mt-1.5 w-full bg-paper px-3 py-2 font-mono-tabular text-sm text-ink"
-              />
-            </label>
-          )}
-        </div>
-
-        {archiveMotifs.length > 0 && (
-          <div className="space-y-2 border-t border-hairline pt-3">
-            <p className="text-xs font-medium text-ink-muted">
-              {t(strings, "contribute.motifs_suggestions")}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {archiveMotifs.map((item) => {
-                const active = parseMotifsCsv(motifsRaw).includes(item.id);
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={active}
-                    title={showTechnical ? item.id : undefined}
-                    onClick={() => onChangeMotifs(toggleMotifInCsv(motifsRaw, item.id))}
-                    className={`inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors ${
-                      active
-                        ? "border-lapis bg-lapis font-semibold text-white"
-                        : "border-hairline bg-paper text-ink hover:border-lapis"
-                    }`}
-                  >
-                    <span className="truncate">{formatMotifLabel(item.id, strings)}</span>
-                    <span className={active ? "text-white/80" : "text-ink-muted"}>
-                      ({item.count})
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         <label className="block text-xs font-medium text-ink">
-          {t(strings, "contribute.summary")} — {getLanguageName(contributionLocale, lang)}
+          {t(strings, "contribute.summary")}
           <textarea
             rows={2}
             value={summaries[contributionLocale] ?? ""}
@@ -200,6 +141,16 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
             className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
           />
         </label>
+
+        <OptionalTrendDetails
+          strings={strings}
+          archiveMotifs={archiveMotifs}
+          aliasesRaw={aliasesRaw}
+          motifsRaw={motifsRaw}
+          showTechnical={showTechnical}
+          onChangeAliases={onChangeAliases}
+          onChangeMotifs={onChangeMotifs}
+        />
       </section>
 
       <section className="space-y-4 border-t border-hairline pt-8">

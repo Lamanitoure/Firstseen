@@ -30,6 +30,9 @@ const ContributeBuilder = React.lazy(async () => ({
 const SignalStatusView = React.lazy(async () => ({
   default: (await import("./components/contribute/SignalStatusView")).SignalStatusView,
 }));
+const SubmissionStatusView = React.lazy(async () => ({
+  default: (await import("./components/contribute/SubmissionStatusView")).SubmissionStatusView,
+}));
 const ModerationView = React.lazy(async () => ({
   default: (await import("./components/moderation/ModerationView")).ModerationView,
 }));
@@ -297,6 +300,16 @@ export const App: React.FC = () => {
 
             {route.view === "signal-status" && (
               <SignalStatusView
+                lang={route.lang}
+                strings={strings}
+                trackingId={route.trackingId}
+                accessToken={route.accessToken}
+                onNavigate={navigate}
+              />
+            )}
+
+            {route.view === "submission-status" && (
+              <SubmissionStatusView
                 lang={route.lang}
                 strings={strings}
                 trackingId={route.trackingId}

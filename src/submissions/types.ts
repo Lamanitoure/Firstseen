@@ -66,6 +66,8 @@ export interface StoredSubmission {
   sourceLocale?: string;
   missingPivotLocales?: string[];
   sourceSignalId?: string;
+  /** Hash of the capability token used by the contributor's private status link. */
+  accessTokenHash?: string;
   prNumber?: number;
   prUrl?: string;
   branchName?: string;
@@ -88,9 +90,17 @@ export interface SubmissionCreateResult {
   status: SubmissionStatus;
   origin: SubmissionOrigin;
   missingPivotLocales: string[];
-  prNumber?: number;
-  prUrl?: string;
+  /** Returned once after submission; never persisted in plaintext. */
+  trackingAccessToken: string;
   summary: SubmissionDiffSummary;
+}
+
+/** The only submission information available through a contributor's private link. */
+export interface PublicSubmissionStatus {
+  trackingId: string;
+  status: SubmissionStatus;
+  createdAt: string;
+  approvedTrendId?: string;
 }
 
 export type SignalMode = "new_trend" | "earlier_trace";

@@ -421,12 +421,27 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
     assert.match(created.trackingId, /^FS-\d{4}-[0-9A-F]{4}$/);
     assert.equal(created.provider, "local");
     assert.equal(created.status, "pending");
+    assert.match(created.trackingAccessToken, /^[A-Za-z0-9_-]{40,}$/);
     const persisted = store.getById(created.trackingId)!;
     assert.ok(persisted.proposal);
     assert.equal("candidate" in persisted, false);
     assert.equal("yaml" in persisted, false);
     assert.deepEqual(persisted.audit?.map((event) => event.type), ["submitted"]);
     assert.ok(persisted.audit?.[0].proposal);
+    assert.match(persisted.accessTokenHash ?? "", /^[a-f0-9]{64}$/);
+    assert.equal(JSON.stringify(persisted).includes(created.trackingAccessToken), false);
+    assert.deepEqual(
+      service.getPublicStatus(created.trackingId, created.trackingAccessToken),
+      {
+        trackingId: created.trackingId,
+        status: "pending",
+        createdAt: persisted.createdAt,
+      }
+    );
+    assert.throws(
+      () => service.getPublicStatus(created.trackingId, "not-the-private-token"),
+      (err: unknown) => err instanceof SubmissionServiceError && err.statusCode === 404
+    );
 
     // Approves submission, writes YAML, and reloads runtime
     const approved = await service.approveSubmission(created.trackingId, "Looks clean");
@@ -434,6 +449,15 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
     assert.deepEqual(approved.audit?.map((event) => event.type), ["submitted", "approved"]);
     assert.equal(reloadCount, 1);
     assert.equal(fs.existsSync(path.join(trendsDir, "second-unique-trend.yaml")), true);
+    assert.deepEqual(
+      service.getPublicStatus(created.trackingId, created.trackingAccessToken),
+      {
+        trackingId: created.trackingId,
+        status: "approved",
+        createdAt: persisted.createdAt,
+        approvedTrendId: "second-unique-trend",
+      }
+    );
 
     // Earlier trace summary detects earlier date and newly added step
     const earlierCandidate = makeSampleTrend({

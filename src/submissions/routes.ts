@@ -141,6 +141,20 @@ export function createSubmissionsRouter(options: {
     }
   });
 
+  router.get("/submissions/:id/status", (req: Request, res: Response) => {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const accessToken = req.header("x-submission-access-token")?.trim() ?? "";
+    try {
+      res.json(options.service.getPublicStatus(id, accessToken));
+    } catch (err) {
+      if (err instanceof SubmissionServiceError) {
+        res.status(err.statusCode).json({ error: "Submission not found" });
+        return;
+      }
+      res.status(500).json({ error: "Failed to retrieve submission status." });
+    }
+  });
+
   if (options.signalService && options.runtime && options.config) {
     router.use(
       createSignalRoutes({

@@ -1,8 +1,9 @@
 import React from "react";
-import { ArrowLeft, CheckCircle2, ExternalLink, Plus } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Plus } from "lucide-react";
 import type { SubmissionCreateResult } from "../../../submissions/types";
 import { t } from "../../i18n";
 import type { RouteState } from "../../types";
+import { buildRoutePath } from "../../utils/localePreference";
 
 interface SubmissionConfirmationProps {
   lang: string;
@@ -19,6 +20,12 @@ export const SubmissionConfirmation: React.FC<SubmissionConfirmationProps> = ({
   onReset,
   onNavigate,
 }) => {
+  const statusRoute: RouteState = {
+    view: "submission-status",
+    lang,
+    trackingId: result.trackingId,
+    accessToken: result.trackingAccessToken,
+  };
   return (
     <div className="mx-auto max-w-3xl px-5 py-14 sm:px-8">
       <div className="border border-hairline bg-surface p-8">
@@ -30,6 +37,22 @@ export const SubmissionConfirmation: React.FC<SubmissionConfirmationProps> = ({
         <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink">
           {t(strings, "contribute.confirm_title")}
         </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
+          {t(strings, "contribute.confirm_next_steps")}
+        </p>
+        <a
+          href={buildRoutePath(statusRoute)}
+          onClick={(event) => {
+            event.preventDefault();
+            onNavigate(statusRoute);
+          }}
+          className="mt-3 inline-flex text-xs font-semibold text-lapis-ink underline underline-offset-4"
+        >
+          {t(strings, "contribute.confirm_view_status")}
+        </a>
+        <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+          {t(strings, "contribute.confirm_private_link")}
+        </p>
 
         <dl className="mt-6 grid gap-4 border-y border-hairline py-5 sm:grid-cols-2">
           <div>
@@ -49,22 +72,6 @@ export const SubmissionConfirmation: React.FC<SubmissionConfirmationProps> = ({
             </dd>
           </div>
         </dl>
-
-        {result.prUrl && (
-          <div className="mt-5">
-            <a
-              href={result.prUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-lapis-ink underline underline-offset-4 hover:text-ink"
-            >
-              <span>
-                {t(strings, "contribute.confirm_view_pr")} #{result.prNumber}
-              </span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-        )}
 
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <button

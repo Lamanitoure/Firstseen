@@ -158,6 +158,19 @@ export function parsePathname(
       hasExplicitLocale,
     };
   }
+  if (section === "submission" && slug) {
+    const params = new URLSearchParams(options?.search ?? "");
+    const accessToken = params.get("access")?.trim() || undefined;
+    return {
+      route: {
+        view: "submission-status",
+        lang,
+        trackingId: decodeURIComponent(slug),
+        ...(accessToken ? { accessToken } : {}),
+      },
+      hasExplicitLocale,
+    };
+  }
   if (section === "moderation") {
     return { route: { view: "moderation", lang }, hasExplicitLocale };
   }
@@ -194,6 +207,12 @@ export function buildRoutePath(route: RouteState): string {
       ? `?access=${encodeURIComponent(route.accessToken)}`
       : "";
     return `/${route.lang}/signal/${encodeURIComponent(route.trackingId)}/${access}`;
+  }
+  if (route.view === "submission-status") {
+    const access = route.accessToken
+      ? `?access=${encodeURIComponent(route.accessToken)}`
+      : "";
+    return `/${route.lang}/submission/${encodeURIComponent(route.trackingId)}/${access}`;
   }
   if (route.view === "moderation") {
     return `/${route.lang}/moderation/`;

@@ -13,10 +13,10 @@ import type {
 } from "./types";
 import { probeUrlReachability } from "./urlProber";
 import {
-  createSignalAccessToken,
-  hashSignalAccessToken,
-  matchesSignalAccessToken,
-} from "./signalAccess";
+  createTrackingAccessToken,
+  hashTrackingAccessToken,
+  matchesTrackingAccessToken,
+} from "./trackingAccess";
 
 export class SignalServiceError extends Error {
   readonly statusCode: number;
@@ -137,7 +137,7 @@ export class SignalService {
       trackingId = generateSignalId();
     }
 
-    const trackingAccessToken = createSignalAccessToken();
+    const trackingAccessToken = createTrackingAccessToken();
     const baseRecord: SignalRecord = {
       id: trackingId,
       mode: input.mode,
@@ -158,7 +158,7 @@ export class SignalService {
       matchedTrendIds: Array.from(matchedTrendIds).sort(),
       status: "pending",
       provider: this.remote ? "github" : "local",
-      accessTokenHash: hashSignalAccessToken(trackingAccessToken),
+      accessTokenHash: hashTrackingAccessToken(trackingAccessToken),
       createdAt: new Date().toISOString(),
     };
 
@@ -183,7 +183,7 @@ export class SignalService {
 
   getPublicStatus(id: string, accessToken: string) {
     const signal = this.repository.getById(id);
-    if (!signal || !matchesSignalAccessToken(accessToken, signal.accessTokenHash)) {
+    if (!signal || !matchesTrackingAccessToken(accessToken, signal.accessTokenHash)) {
       throw new SignalServiceError("Signal not found", 404);
     }
     return {

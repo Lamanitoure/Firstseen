@@ -26,8 +26,14 @@ import type {
   StoredSubmission,
   SubmissionCreateResult,
   SubmissionOrigin,
+  PublicSubmissionStatus,
   UrlCheckResult,
 } from "./types";
+import {
+  createTrackingAccessToken,
+  hashTrackingAccessToken,
+  matchesTrackingAccessToken,
+} from "./trackingAccess";
 import { probeUrlReachability } from "./urlProber";
 
 export interface ArchiveRuntimeController {
@@ -196,6 +202,7 @@ export class SubmissionService {
     while (this.repository.getById(trackingId)) {
       trackingId = generateTrackingId();
     }
+    const trackingAccessToken = createTrackingAccessToken();
 
     const origin: SubmissionOrigin = input.origin ?? "human";
     const presentLocales = collectPresentLocales(candidate);
@@ -250,6 +257,7 @@ export class SubmissionService {
       ...(input.sourceSignalId?.trim()
         ? { sourceSignalId: input.sourceSignalId.trim() }
         : {}),
+      accessTokenHash: hashTrackingAccessToken(trackingAccessToken),
       createdAt,
       audit: [
         {
@@ -285,8 +293,7 @@ export class SubmissionService {
         status: "pending",
         origin,
         missingPivotLocales: validated.missingPivotLocales,
-        prNumber: pr.prNumber,
-        prUrl: pr.prUrl,
+        trackingAccessToken,
         summary,
       };
     }
@@ -303,7 +310,23 @@ export class SubmissionService {
       status: "pending",
       origin,
       missingPivotLocales: validated.missingPivotLocales,
+      trackingAccessToken,
       summary,
+    };
+  }
+
+  getPublicStatus(id: string, accessToken: string): PublicSubmissionStatus {
+    const submission = this.repository.getById(id);
+    if (!submission || !matchesTrackingAccessToken(accessToken, submission.accessTokenHash)) {
+      throw new SubmissionServiceError("Submission not found", 404);
+    }
+    return {
+      trackingId: submission.id,
+      status: submission.status,
+      createdAt: submission.createdAt,
+      ...(submission.status === "approved"
+        ? { approvedTrendId: submission.targetTrendId }
+        : {}),
     };
   }
 

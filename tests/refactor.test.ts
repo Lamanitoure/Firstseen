@@ -263,6 +263,23 @@ test("localePreference defaults to English, honors stored overrides, and preserv
     buildRoutePath({ view: "contribute", lang: "fr", lane: "dossier" }),
     "/fr/contribute/?lane=dossier"
   );
+
+  const submissionStatus = parsePathname(
+    "/fr/submission/FS-2026-ABCD/",
+    localesWithArFirst,
+    "en",
+    { search: "?access=private-token" }
+  );
+  assert.deepEqual(submissionStatus.route, {
+    view: "submission-status",
+    lang: "fr",
+    trackingId: "FS-2026-ABCD",
+    accessToken: "private-token",
+  });
+  assert.equal(
+    buildRoutePath(submissionStatus.route),
+    "/fr/submission/FS-2026-ABCD/?access=private-token"
+  );
 });
 
 test("getLocaleDirection detects RTL for Arabic and LTR for other locales", () => {

@@ -34,7 +34,7 @@ First Seen is a modern, AI-readable open archive that documents where trends com
 - **Reader and expert surfaces:**
   - The public story is an editorial chronology with **privacy-facade media previews** (thumbnails, click-to-load video/embeds via privacy-enhanced domains, availability badges, and Wayback/Perma archive fallbacks when originals disappear).
   - A distinct, non-indexed analysis route holds the synchronized **interactive propagation graph**, **TopoJSON/d3-geo SVG geographic diffusion map**, competing-claim comparison, and Relate openCypher inspector. The dedicated **Global Connected Graph** (`/<lang>/graph/`) shows cross-trend motifs, creators, countries, platforms, and competing claims.
-- **Guided Contribution Builder (V2):** schema-validated multi-creator, multi-step DAG, media, multi-source, and competing-claims browser form that outputs clean trend YAML or pre-fills GitHub Issue templates (no raw YAML editing required for casual contributors).
+- **Guided Contribution Builder (V2):** schema-validated multi-creator, multi-step DAG, media, multi-source, and competing-claims browser form that submits a reviewable proposal to the moderation queue. Contributors receive a private tracking link; no raw YAML editing or GitHub account is required.
 - **AI & Agent Readability (5 layers):**
   1. Pre-rendered / SSR HTML pages readable without JavaScript.
   2. Schema.org JSON-LD (`WebPage` + `ClaimReview` for conflicting claims) and embedded structured JSON.
@@ -215,7 +215,7 @@ Every Cypher rule has an exact TypeScript twin in `src/core/reference.ts`; parit
   - **Two Versions Exist:** side-by-side comparison of the earliest documented trace vs competing claims, dates, and contradicting evidence.
   - **Synchronized Relate openCypher Inspector:** read-only inspector powered by `@relate/relate-wasm` and `rules/*.cypher`, automatically syncing with selected countries, bridges, conflicts, and related trends.
 - **Guided Contribution Builder V2 (`/<lang>/contribute/`):**
-  - Client-side V2 form (multi-creator with `ref`/`identity_source`, multi-step DAG with media/sources, competing claims) validated in real time by the shared Zod schema with localized `V01`–`V18` messages; outputs ready-to-submit YAML or opens a pre-filled GitHub Issue.
+  - Client-side V2 form (multi-creator with `ref`/`identity_source`, multi-step DAG with media/sources, competing claims) validated in real time by the shared Zod schema with localized `V01`–`V18` messages; submits a proposal to moderation and returns a private status link.
 
 ### S7 — AI Readability, MCP & WebMCP
 
@@ -228,7 +228,7 @@ Every Cypher rule has an exact TypeScript twin in `src/core/reference.ts`; parit
 
 - Public sourced information only; no platform scraping; no storage of raw copyrighted media files (links + metadata + optional privacy-facade embeds only).
 - Mandatory `identity_source` when linking multiple accounts to one creator.
-- Takedown & correction policy (`docs/takedown.md` + GitHub Issue form).
+- Takedown & correction policy (`docs/takedown.md` + public contribution flow).
 - Code license: **MIT**. Data license: **CC BY 4.0**. Declare AI coding assistance transparently in hackathon submission.
 
 ### S9 — Contest Facts (Relate by Neo4j Hackathon)
@@ -373,8 +373,8 @@ CLAIM k1: <creator id> | <en text> | <fr text or none> | <https://source> | <con
 ### T4.6 — Guided Contribution Builder & Share Card export
 
 **READ:** S6.
-**Goal:** Build the schema-validated Contribution Builder (`/contribute`) that generates valid YAML / pre-filled GitHub Issues, plus clean SVG/PNG Share Card & OpenGraph card generation.
-**Check:** Invalid inputs surface `Vxx` messages inline; valid form outputs valid YAML; Share Card downloads PNG cleanly.
+**Goal:** Build the schema-validated Contribution Builder (`/contribute`) that submits reviewable proposals and provides private status tracking, plus clean SVG/PNG Share Card & OpenGraph card generation.
+**Check:** Invalid inputs surface `Vxx` messages inline; valid forms enter the moderation queue and expose only a private status link; Share Card downloads PNG cleanly.
 
 ### T5.1 — Express server & TypeScript MCP server
 

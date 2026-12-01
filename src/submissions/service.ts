@@ -1,31 +1,27 @@
 import crypto from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { dump as dumpYaml } from "js-yaml";
-import { normalizeUrl } from "../core/normalize";
-import {
-  collectPresentLocales,
-  validateDraftSubmission,
-  validateTrendObject,
-  type ValidationIssue,
-} from "../core/validator";
+import { validateTrendObject } from "../core/validator";
 import type { AppConfig } from "../schema/config.schema";
 import type { Trend } from "../schema/trend.schema";
 import { buildSubmissionDiffSummary } from "./diffSummary";
+import { SubmissionServiceError } from "./errors";
 import {
   applyTrendProposal,
   ArchiveProposalCommandSchema,
-  ArchiveProposalSchema,
   ProposalConflictError,
 } from "./proposal";
 import type { RemoteSubmissionGateway, SubmissionRepository } from "./repositories";
+import {
+  prepareSubmission,
+  type SubmissionCreateInput,
+} from "./submissionPreparation";
 import { calculateTrendRevision } from "./trendRevision";
 import type {
-  ContributionMode,
   ModerationSubmission,
   SubmissionAuditEvent,
   StoredSubmission,
   SubmissionCreateResult,
-  SubmissionOrigin,
   PublicSubmissionStatus,
   UrlCheckResult,
 } from "./types";
@@ -41,16 +37,7 @@ export interface ArchiveRuntimeController {
   reloadArchive: () => void;
 }
 
-export class SubmissionServiceError extends Error {
-  readonly statusCode: number;
-  readonly issues?: ValidationIssue[];
-
-  constructor(message: string, statusCode: number, issues?: ValidationIssue[]) {
-    super(message);
-    this.statusCode = statusCode;
-    this.issues = issues;
-  }
-}
+export { SubmissionServiceError } from "./errors";
 
 function generateTrackingId(now: Date = new Date()): string {
   const year = now.getUTCFullYear();
@@ -98,105 +85,14 @@ export class SubmissionService {
     return this.github ? "github" : "local";
   }
 
-  async createSubmission(input: {
-    mode: ContributionMode;
-    proposal: unknown;
-    contributorNote?: string;
-    urlChecks?: UrlCheckResult[];
-    origin?: SubmissionOrigin;
-    agentName?: string;
-    sourceSignalId?: string;
-  }): Promise<SubmissionCreateResult> {
-    const command = ArchiveProposalCommandSchema.safeParse(input.proposal);
-    if (!command.success) {
-      throw new SubmissionServiceError(
-        "Submitted proposal has an invalid operation contract.",
-        400
-      );
-    }
+  async createSubmission(input: SubmissionCreateInput): Promise<SubmissionCreateResult> {
     const currentTrends = this.runtime.getTrends();
-    const existingForId =
-      currentTrends.find((trend) => trend.id === command.data.targetTrendId) ?? null;
-
-    if (input.mode === "new" && existingForId) {
-      throw new SubmissionServiceError(
-        `Trend ID "${command.data.targetTrendId}" already exists in the archive.`,
-        409,
-        [
-          {
-            code: "V04",
-            path: "id",
-            message: `Duplicate trend id "${command.data.targetTrendId}"`,
-            params: { id: command.data.targetTrendId, entity: "trend" },
-          },
-        ]
-      );
-    }
-
-    if (
-      (input.mode === "correction" || input.mode === "earlier_trace") &&
-      !existingForId
-    ) {
-      throw new SubmissionServiceError(
-        `Target trend "${command.data.targetTrendId}" was not found for update.`,
-        404
-      );
-    }
-
-    let candidate: Trend;
-    try {
-      candidate = applyTrendProposal(existingForId, command.data.operations);
-    } catch (err) {
-      if (err instanceof ProposalConflictError) {
-        throw new SubmissionServiceError(err.message, 409);
-      }
-      throw err;
-    }
-    if (candidate.id !== command.data.targetTrendId) {
-      throw new SubmissionServiceError(
-        "The proposal target must match the trend created or modified by its operations.",
-        400
-      );
-    }
-    const validated = validateDraftSubmission(candidate, this.config);
-    if (!validated.valid || !validated.trend) {
-      throw new SubmissionServiceError(
-        "Proposed operations produce a record that fails schema validation.",
-        400,
-        validated.issues
-      );
-    }
-    candidate = validated.trend;
-
-    // Cross-trend canonical URL check (V18)
-    const crossIssues: ValidationIssue[] = [];
-    const existingUrls = new Map<string, string>();
-    for (const trend of currentTrends) {
-      if (trend.id === candidate.id) continue;
-      for (const content of trend.contents) {
-        const canonical = normalizeUrl(content.url, this.config.platforms);
-        if (canonical) existingUrls.set(canonical, trend.id);
-      }
-    }
-    for (const content of candidate.contents) {
-      const canonical = normalizeUrl(content.url, this.config.platforms);
-      if (canonical && existingUrls.has(canonical)) {
-        const ownerTrendId = existingUrls.get(canonical)!;
-        crossIssues.push({
-          code: "V18",
-          path: `contents.${content.id}.url`,
-          message: `Canonical URL "${canonical}" already belongs to trend "${ownerTrendId}"`,
-          params: { url: canonical, trendId: ownerTrendId },
-        });
-      }
-    }
-    if (crossIssues.length > 0) {
-      throw new SubmissionServiceError(
-        "Submitted URL already belongs to another documented trend.",
-        409,
-        crossIssues
-      );
-    }
+    const prepared = await prepareSubmission({
+      input,
+      config: this.config,
+      currentTrends,
+      probeUrl: this.probeFn,
+    });
 
     let trackingId = generateTrackingId();
     while (this.repository.getById(trackingId)) {
@@ -204,56 +100,21 @@ export class SubmissionService {
     }
     const trackingAccessToken = createTrackingAccessToken();
 
-    const origin: SubmissionOrigin = input.origin ?? "human";
-    const presentLocales = collectPresentLocales(candidate);
-    const sourceLocale =
-      presentLocales.find((loc) => loc !== this.config.default_locale) ??
-      presentLocales[0] ??
-      this.config.default_locale;
-    const summaryLocale = presentLocales.includes(this.config.default_locale)
-      ? this.config.default_locale
-      : sourceLocale;
-
-    const yaml = dumpYaml(candidate, { lineWidth: 100, noRefs: true });
-    const summary = buildSubmissionDiffSummary({
-      mode: input.mode,
-      candidate,
-      existing: existingForId,
-      defaultLocale: summaryLocale,
-      contributorNote: input.contributorNote,
-    });
-
-    let urlChecks = Array.isArray(input.urlChecks) ? input.urlChecks.slice(0, 12) : [];
-    if (urlChecks.length === 0) {
-      const uniqueUrls = Array.from(
-        new Set(candidate.contents.map((c) => c.url))
-      ).slice(0, 4);
-      urlChecks = await Promise.all(uniqueUrls.map((u) => this.probeFn(u)));
-    }
-
-    const atomicProposal = ArchiveProposalSchema.safeParse({
-      targetTrendId: candidate.id,
-      baseTrendRevision: existingForId ? calculateTrendRevision(existingForId) : null,
-      operations: command.data.operations,
-    });
-    if (!atomicProposal.success) {
-      throw new SubmissionServiceError("The proposed operations are invalid.", 400);
-    }
     const createdAt = new Date().toISOString();
 
     const sharedFields = {
       id: trackingId,
       mode: input.mode,
-      targetTrendId: candidate.id,
-      proposal: atomicProposal.data,
-      trendTitle: summary.trendTitle,
-      summary,
-      urlChecks,
+      targetTrendId: prepared.candidate.id,
+      proposal: prepared.proposal,
+      trendTitle: prepared.summary.trendTitle,
+      summary: prepared.summary,
+      urlChecks: prepared.urlChecks,
       status: "pending" as const,
-      origin,
+      origin: prepared.origin,
       ...(input.agentName?.trim() ? { agentName: input.agentName.trim() } : {}),
-      sourceLocale,
-      missingPivotLocales: validated.missingPivotLocales,
+      sourceLocale: prepared.sourceLocale,
+      missingPivotLocales: prepared.missingPivotLocales,
       ...(input.sourceSignalId?.trim()
         ? { sourceSignalId: input.sourceSignalId.trim() }
         : {}),
@@ -263,8 +124,11 @@ export class SubmissionService {
         {
           type: "submitted" as const,
           at: createdAt,
-          actor: origin === "agent" ? ("agent" as const) : ("contributor" as const),
-          proposal: atomicProposal.data,
+          actor:
+            prepared.origin === "agent"
+              ? ("agent" as const)
+              : ("contributor" as const),
+          proposal: prepared.proposal,
         },
       ],
     };
@@ -272,10 +136,10 @@ export class SubmissionService {
     if (this.github) {
       const pr = await this.github.createPullRequest({
         trackingId,
-        trendId: candidate.id,
-        yaml,
-        summary,
-        proposal: atomicProposal.data,
+        trendId: prepared.candidate.id,
+        yaml: prepared.yaml,
+        summary: prepared.summary,
+        proposal: prepared.proposal,
       });
 
       const record: StoredSubmission = {
@@ -291,10 +155,10 @@ export class SubmissionService {
         trackingId,
         provider: "github",
         status: "pending",
-        origin,
-        missingPivotLocales: validated.missingPivotLocales,
+        origin: prepared.origin,
+        missingPivotLocales: prepared.missingPivotLocales,
         trackingAccessToken,
-        summary,
+        summary: prepared.summary,
       };
     }
 
@@ -308,10 +172,10 @@ export class SubmissionService {
       trackingId,
       provider: "local",
       status: "pending",
-      origin,
-      missingPivotLocales: validated.missingPivotLocales,
+      origin: prepared.origin,
+      missingPivotLocales: prepared.missingPivotLocales,
       trackingAccessToken,
-      summary,
+      summary: prepared.summary,
     };
   }
 

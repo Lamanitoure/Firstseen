@@ -152,6 +152,9 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
 
       {mode === "hubs" && (
         <div className="border-t border-stage-border py-4 sm:py-5">
+          <p className="max-w-2xl text-sm leading-relaxed text-stage-muted">
+            {t(strings, "global_graph.hubs_desc")}
+          </p>
           <div className="flex flex-wrap justify-end gap-1.5 text-xs">
               {(["all", "creator", "motif", "platform", "country"] as const).map(
                 (kind) => (

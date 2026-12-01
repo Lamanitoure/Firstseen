@@ -74,7 +74,7 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [analysisMode, setAnalysisMode] = useState<GraphAnalysisMode>("explore");
+  const [analysisMode, setAnalysisMode] = useState<GraphAnalysisMode>("hubs");
   const [kindFilter, setKindFilter] = useState<"all" | GlobalNodeKind>("all");
   const [selectedNodeKey, setSelectedNodeKey] = useState<string | null>(null);
 
@@ -187,6 +187,12 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
       setHubsLoading(false);
     }
   }, [hubs.length, hubsLoading, fixtureTrendIds, executeQuery]);
+
+  useEffect(() => {
+    if (analysisMode === "hubs" && snapshot) {
+      void loadHubs();
+    }
+  }, [analysisMode, snapshot, loadHubs]);
 
   const handleChangeMode = (nextMode: GraphAnalysisMode) => {
     setAnalysisMode(nextMode);
@@ -320,9 +326,15 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
     <div className="fs-stage-shell text-stage-ink">
       <div className="fs-container py-12 sm:py-[4.5rem]">
         <header className="max-w-3xl">
+          <p className="font-mono-tabular text-xs font-semibold uppercase tracking-[0.16em] text-lapis-bright">
+            {t(strings, "global_graph.kicker")}
+          </p>
           <h1 className="font-display text-5xl font-semibold leading-[0.98] tracking-tight text-stage-ink sm:text-6xl">
             {t(strings, "global_graph.title")}
           </h1>
+          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-stage-muted">
+            {t(strings, "global_graph.subtitle")}
+          </p>
         </header>
 
         <GraphAnalysisPanel

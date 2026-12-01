@@ -295,6 +295,7 @@
   "contribute.prefill_banner": "Pré-preenchido a partir do registo existente:",
   "contribute.prefill_failed": "Não foi possível carregar o registo existente. Tenta novamente.",
   "contribute.back_to_dossier": "Voltar à ficha",
+  "contribute.unsaved_changes": "Tem alterações não enviadas. Sair desta correção?",
   "contribute.technical_preview_toggle": "Pré-visualização técnica (YAML e esquema)",
   "contribute.human_creator_label": "Criador",
   "contribute.human_identity_source": "Link público que comprove a identidade entre contas (opcional salvo várias contas)",

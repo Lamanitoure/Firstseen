@@ -295,6 +295,7 @@
   "contribute.prefill_banner": "Fiche pré-remplie à partir de :",
   "contribute.prefill_failed": "Impossible de charger la fiche existante. Veuillez réessayer.",
   "contribute.back_to_dossier": "Retour à la fiche",
+  "contribute.unsaved_changes": "Vous avez des modifications non envoyées. Quitter cette correction ?",
   "contribute.technical_preview_toggle": "Aperçu technique (YAML et schéma)",
   "contribute.human_creator_label": "Créateur",
   "contribute.human_identity_source": "Lien public prouvant que plusieurs comptes appartiennent à la même personne (optionnel sauf multi-comptes)",

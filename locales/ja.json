@@ -295,6 +295,7 @@
   "contribute.prefill_banner": "既存の記録から入力済み:",
   "contribute.prefill_failed": "既存の記録を読み込めませんでした。もう一度お試しください。",
   "contribute.back_to_dossier": "記録に戻る",
+  "contribute.unsaved_changes": "未送信の変更があります。この修正を離れますか？",
   "contribute.technical_preview_toggle": "技術プレビュー（YAMLとスキーマコード）",
   "contribute.human_creator_label": "クリエイター",
   "contribute.human_identity_source": "複数アカウントの同一人物性を示す公開リンク（複数アカウントの場合のみ必須）",

@@ -295,6 +295,7 @@
   "contribute.prefill_banner": "Pre-filled from existing record:",
   "contribute.prefill_failed": "Could not load the existing record. Please refresh and try again.",
   "contribute.back_to_dossier": "Back to record",
+  "contribute.unsaved_changes": "You have unsent changes. Leave this correction?",
   "contribute.technical_preview_toggle": "Technical preview (YAML & schema codes)",
   "contribute.human_creator_label": "Creator",
   "contribute.human_identity_source": "Public link proving identity across accounts (optional unless using multiple handles)",

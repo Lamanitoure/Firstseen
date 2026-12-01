@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type {
   ContributeLane,
@@ -77,6 +77,16 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
     onNavigate,
   });
 
+  useEffect(() => {
+    if (!dossier.isExistingTrend || !dossier.hasChanges) return;
+    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeUnload);
+    return () => window.removeEventListener("beforeunload", warnBeforeUnload);
+  }, [dossier.hasChanges, dossier.isExistingTrend]);
+
   if (dossier.submittedResult) {
     return (
       <SubmissionConfirmation
@@ -101,6 +111,22 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
         : dossier.mode === "correction"
           ? t(strings, "contribute.title_correction")
           : t(strings, "contribute.title");
+
+  const returnToDossier = () => {
+    if (
+      dossier.hasChanges &&
+      !window.confirm(t(strings, "contribute.unsaved_changes"))
+    ) {
+      return;
+    }
+    if (dossier.effectiveTargetTrendId) {
+      onNavigate?.({
+        view: "trend",
+        lang,
+        trendId: dossier.effectiveTargetTrendId,
+      });
+    }
+  };
 
   return (
     <div className="fs-container py-12 sm:py-[4.5rem]">
@@ -139,13 +165,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() =>
-                  onNavigate?.({
-                    view: "trend",
-                    lang,
-                    trendId: dossier.effectiveTargetTrendId!,
-                  })
-                }
+                onClick={returnToDossier}
                 className="cursor-pointer font-medium text-lapis-ink underline underline-offset-4 hover:text-ink"
               >
                 {t(strings, "contribute.back_to_dossier")}

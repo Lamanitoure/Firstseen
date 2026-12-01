@@ -295,6 +295,7 @@
   "contribute.prefill_banner": "مُعبّأ مسبقاً من السجل الحالي:",
   "contribute.prefill_failed": "تعذّر تحميل السجل الحالي. حاول مرة أخرى.",
   "contribute.back_to_dossier": "العودة إلى الملف",
+  "contribute.unsaved_changes": "لديك تغييرات لم تُرسل. هل تريد مغادرة هذا التصحيح؟",
   "contribute.technical_preview_toggle": "معاينة تقنية (YAML ورموز المخطط)",
   "contribute.human_creator_label": "المنشئ",
   "contribute.human_identity_source": "رابط عام يثبت الهوية عبر عدة حسابات (اختياري إلا عند تعدد الحسابات)",

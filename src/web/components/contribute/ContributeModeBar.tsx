@@ -29,34 +29,36 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
 
   if (mode === "new") {
     return (
-      <details className="mt-6 border-s-2 border-hairline bg-paper px-4 py-3">
-        <summary className="cursor-pointer text-xs font-medium text-lapis-ink hover:underline">
-          {t(strings, "contribute.modify_existing_toggle")}
-        </summary>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="max-w-xl text-xs leading-relaxed text-ink-muted">
+      <section className="fs-surface mt-6 p-4">
+        <div>
+          <h2 className="text-sm font-semibold text-ink">
+            {t(strings, "contribute.modify_existing_toggle")}
+          </h2>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-muted">
             {t(strings, "contribute.modify_existing_help")}
           </p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              disabled={!hasExisting}
-              onClick={() => onSelectMode("earlier_trace")}
-              className="fs-button-secondary cursor-pointer px-3 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {t(strings, "contribute.mode_earlier_short")}
-            </button>
-            <button
-              type="button"
-              disabled={!hasExisting}
-              onClick={() => onSelectMode("correction")}
-              className="fs-button-secondary cursor-pointer px-3 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {t(strings, "contribute.mode_correction_short")}
-            </button>
-          </div>
         </div>
-      </details>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={!hasExisting}
+            onClick={() => onSelectMode("earlier_trace")}
+            className="fs-button-secondary inline-flex cursor-pointer items-center gap-1.5 px-3.5 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            {t(strings, "contribute.mode_earlier_short")}
+          </button>
+          <button
+            type="button"
+            disabled={!hasExisting}
+            onClick={() => onSelectMode("correction")}
+            className="fs-button-secondary inline-flex cursor-pointer items-center gap-1.5 px-3.5 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
+            {t(strings, "contribute.mode_correction_short")}
+          </button>
+        </div>
+      </section>
     );
   }
 

@@ -35,7 +35,14 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
     Extract<ContributionMode, "correction" | "earlier_trace"> | null
   >(null);
   const [selectedTrendId, setSelectedTrendId] = useState("");
+  const [recordSearch, setRecordSearch] = useState("");
   const selectingEarlierTrace = pendingMode === "earlier_trace";
+  const normalizedSearch = recordSearch.trim().toLocaleLowerCase();
+  const matchingOptions = normalizedSearch
+    ? options.filter((option) =>
+        `${option.title} ${option.id}`.toLocaleLowerCase().includes(normalizedSearch)
+      )
+    : options;
 
   if (mode === "new") {
     return (
@@ -81,22 +88,41 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
               </p>
             </div>
             <label className="min-w-[220px] flex-1 text-xs font-medium text-ink">
+              {t(strings, "contribute.search_existing_trend")}
+              <input
+                type="search"
+                value={recordSearch}
+                onChange={(e) => {
+                  setRecordSearch(e.target.value);
+                  setSelectedTrendId("");
+                }}
+                placeholder={t(strings, "contribute.search_existing_placeholder")}
+                className="fs-control mt-1.5 w-full bg-paper px-2.5 py-1.5 text-xs text-ink"
+              />
+            </label>
+            <label className="min-w-[220px] flex-1 text-xs font-medium text-ink">
               {t(strings, "contribute.select_existing_trend")}
               <select
                 value={selectedTrendId}
                 onChange={(e) => setSelectedTrendId(e.target.value)}
+                disabled={!matchingOptions.length}
                 className="fs-control mt-1.5 w-full bg-paper px-2.5 py-1.5 text-xs text-ink"
               >
                 <option value="" disabled>
                   {t(strings, "contribute.select_existing_placeholder")}
                 </option>
-                {options.map((opt) => (
+                {matchingOptions.map((opt) => (
                   <option key={opt.id} value={opt.id}>
                     {opt.title}
                   </option>
                 ))}
               </select>
             </label>
+            {!matchingOptions.length && (
+              <p className="w-full text-xs text-ink-muted" role="status">
+                {t(strings, "contribute.no_matching_existing_trends")}
+              </p>
+            )}
             <button
               type="button"
               disabled={!selectedTrendId}

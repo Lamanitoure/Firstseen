@@ -187,7 +187,9 @@ export function createEmptyStep(
     platform: resolvedPlatform,
     account: "",
     creator: creatorId,
-    published: todayIso(),
+    // A date must be supplied deliberately. Pre-filling today can turn an
+    // unfinished contribution into a plausible but false archive record.
+    published: "",
     date_precision: config.taxonomy.date_precision[0]?.id ?? "day",
     country: "",
     country_meaning: config.taxonomy.country_meaning[0]?.id ?? "documented_in",
@@ -201,7 +203,9 @@ export function createEmptyStep(
     mediaDurationSec: "",
     derives_from: [],
     certainty: config.taxonomy.certainty_levels[0]?.id ?? "documented",
-    sources: [createEmptySource(config)],
+    // The content URL is its primary public evidence. Supplemental sources
+    // are opt-in and are materialized at export time (see buildTraceSources).
+    sources: [],
   };
 }
 
@@ -366,7 +370,7 @@ export function hydrateDraftFromSignal(
   const slug = slugifyTrendName(signal.trendTitle, existingTrendIds);
   const step = createEmptyStep(1, "p1", config, signal.evidenceUrl);
   step.platform = resolvedPlatform;
-  step.published = published || todayIso();
+  step.published = published;
   step.date_precision = published ? datePrecision : "day";
   step.country = signal.country ?? "";
   step.title = signal.trendTitle ? { [locale]: signal.trendTitle } : {};
@@ -412,7 +416,7 @@ function buildLocalizedRecord(
 }
 
 function serializeSources(sources: SourceDraft[]): Array<Record<string, unknown>> {
-  return sources.map((src) => {
+  return sources.filter((src) => src.url.trim()).map((src) => {
     const out: Record<string, unknown> = {
       url: src.url.trim(),
       retrieved: src.retrieved.trim(),
@@ -422,6 +426,25 @@ function serializeSources(sources: SourceDraft[]): Array<Record<string, unknown>
     if (src.kind) out.kind = src.kind;
     return out;
   });
+}
+
+function buildTraceSources(
+  sources: SourceDraft[],
+  contentUrl: string
+): Array<Record<string, unknown>> {
+  const supplementalSources = serializeSources(sources);
+  if (supplementalSources.length > 0) return supplementalSources;
+
+  const url = contentUrl.trim();
+  return url
+    ? [
+        {
+          url,
+          kind: "platform_post",
+          retrieved: todayIso(),
+        },
+      ]
+    : [];
 }
 
 export function buildCandidateTrendObject(input: {
@@ -495,7 +518,7 @@ export function buildCandidateTrendObject(input: {
         .filter((d) => d.id.trim().length > 0)
         .map((d) => ({ id: d.id.trim(), type: d.type }));
       out.certainty = step.certainty;
-      out.sources = serializeSources(step.sources);
+      out.sources = buildTraceSources(step.sources, step.url);
       return out;
     }),
     claims: input.claims.map((cl) => ({

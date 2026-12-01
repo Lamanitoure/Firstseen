@@ -40,9 +40,11 @@ export const SourceListEditor: React.FC<SourceListEditorProps> = ({
   return (
     <div className="space-y-3 border-t border-hairline pt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-ink">
-          {t(strings, "contribute.sources")}
-        </span>
+        {sources.length > 0 && (
+          <span className="text-xs font-semibold text-ink">
+            {t(strings, "contribute.sources")}
+          </span>
+        )}
         <button
           type="button"
           onClick={() => onChange([...sources, createEmptySource(config)])}

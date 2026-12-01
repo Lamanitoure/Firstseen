@@ -389,6 +389,8 @@ test("contributeDraft auto-detects URL platforms, counts issues by wizard step, 
   );
   assert.equal(prefilled.platform, "instagram");
   assert.equal(prefilled.url, "https://www.instagram.com/reel/CxExample123/");
+  assert.equal(prefilled.published, "");
+  assert.deepEqual(prefilled.sources, []);
 
   const invalidObj = buildCandidateTrendObject({
     trendId: "INVALID ID",
@@ -453,6 +455,40 @@ test("contributeDraft auto-detects URL platforms, counts issues by wizard step, 
 
   const validResult = validateTrendObject(validCandidate, config);
   assert.equal(validResult.valid, true);
+
+  const primaryLinkOnlyCandidate = buildCandidateTrendObject({
+    trendId: "primary-link-only",
+    kind: "dance",
+    names: { en: "Primary Link Only" },
+    nameOriginLocale: "en",
+    aliasesRaw: "",
+    motifsRaw: "",
+    summaries: { en: "A valid record whose publication link is its primary evidence." },
+    creators: [{ id: "p1", display: "Creator One", ref: "", identity_source: "" }],
+    contents: [
+      {
+        ...prefilled,
+        title: { en: "Earliest Clip" },
+        account: "@creatorone",
+        published: "2024-03-10",
+        country: "gh",
+        sources: [],
+      },
+    ],
+    claims: [],
+    defaultLocale: config.default_locale,
+  });
+  assert.equal(validateTrendObject(primaryLinkOnlyCandidate, config).valid, true);
+  assert.deepEqual(
+    (primaryLinkOnlyCandidate.contents as Array<Record<string, unknown>>)[0].sources,
+    [
+      {
+        url: "https://www.instagram.com/reel/CxExample123/",
+        kind: "platform_post",
+        retrieved: new Date().toISOString().slice(0, 10),
+      },
+    ]
+  );
 
   const frenchContributionWithEnglishName = buildCandidateTrendObject({
     trendId: "contribution-francaise-nom-anglais",

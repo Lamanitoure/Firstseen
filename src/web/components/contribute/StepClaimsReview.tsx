@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
@@ -39,13 +39,36 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
   onUpdateClaim,
   onRemoveClaim,
 }) => {
+  const [claimsOpen, setClaimsOpen] = useState(() => claims.length > 0);
+
+  useEffect(() => {
+    if (claims.length > 0) setClaimsOpen(true);
+  }, [claims.length]);
+
   return (
     <section className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
+      <div className="border-b border-hairline pb-3">
         <h2 className="font-display text-xl font-semibold text-ink">
-          {t(strings, "contribute.section_claims")}
+          {t(strings, "contribute.review_title")}
         </h2>
-        <div className="flex flex-wrap items-center gap-3">
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-muted">
+          {t(strings, "contribute.review_help")}
+        </p>
+      </div>
+
+      <details
+        className="border-s-2 border-hairline bg-paper px-4 py-3"
+        open={claimsOpen}
+        onToggle={(event) => setClaimsOpen(event.currentTarget.open)}
+      >
+        <summary className="cursor-pointer text-sm font-medium text-ink hover:text-lapis-ink">
+          {t(strings, "contribute.claims_optional_toggle")}
+        </summary>
+        <div className="mt-4 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-xl text-xs leading-relaxed text-ink-muted">
+              {t(strings, "contribute.claims_optional_help")}
+            </p>
           <button
             type="button"
             onClick={onAddClaim}
@@ -54,14 +77,9 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(strings, "contribute.add_claim")}</span>
           </button>
-        </div>
-      </div>
+          </div>
 
-      {claims.length === 0 ? (
-        <p className="border-s-2 border-hairline bg-paper px-4 py-3 text-sm text-ink-muted">
-          {t(strings, "contribute.claims_empty")}
-        </p>
-      ) : (
+      {claims.length > 0 && (
         <div className="space-y-8">
           {claims.map((claim, cIdx) => {
             return (
@@ -199,6 +217,8 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
           })}
         </div>
       )}
+        </div>
+      </details>
     </section>
   );
 };

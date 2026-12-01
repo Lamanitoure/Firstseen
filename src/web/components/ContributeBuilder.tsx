@@ -109,6 +109,12 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
           {headingTitle}
         </h1>
 
+        {lane === "dossier" && !isFocusedWorkflow && (
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted">
+            {t(strings, "contribute.human_subtitle")}
+          </p>
+        )}
+
         {dossier.activeSignalId && lane === "dossier" && (
           <div className="mt-5 flex flex-wrap items-center gap-3 border-s-2 border-lapis ps-3 text-xs">
             <span className="text-ink">

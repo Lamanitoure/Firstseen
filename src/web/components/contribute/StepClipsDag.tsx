@@ -69,12 +69,19 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
-        <h2 className="font-display text-xl font-semibold text-ink">
-          {showTechnical
-            ? t(strings, "contribute.section_steps")
-            : t(strings, "contribute.human_section_steps")}
-        </h2>
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-3">
+        <div>
+          <h2 className="font-display text-xl font-semibold text-ink">
+            {showTechnical
+              ? t(strings, "contribute.section_steps")
+              : t(strings, "contribute.human_section_steps")}
+          </h2>
+          {!showTechnical && (
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-muted">
+              {t(strings, "contribute.trace_intro")}
+            </p>
+          )}
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -121,158 +128,29 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                 )}
               </div>
 
-              <div
-                className={`grid gap-3 ${
-                  showTechnical ? "sm:grid-cols-3" : "sm:grid-cols-2"
-                }`}
-              >
-                {showTechnical && (
-                  <label className="block text-xs font-medium text-ink">
-                    {t(strings, "contribute.step_id")}
-                    <input
-                      type="text"
-                      value={step.id}
-                      onChange={(e) => onUpdateStep(sIdx, { id: e.target.value })}
-                      className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
-                    />
-                  </label>
-                )}
-
-                <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.step_creator")}
-                  <select
-                    value={step.creator}
-                    onChange={(e) => onUpdateStep(sIdx, { creator: e.target.value })}
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
-                  >
-                    {creators.map((c, cIdx) => (
-                      <option key={c.id} value={c.id}>
-                        {showTechnical
-                          ? c.display
-                            ? `${c.display} (${c.id})`
-                            : c.id
-                          : c.display ||
-                            `${t(strings, "contribute.human_creator_label")} ${cIdx + 1}`}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.certainty")}
-                  <select
-                    value={step.certainty}
-                    onChange={(e) => onUpdateStep(sIdx, { certainty: e.target.value })}
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
-                  >
-                    {config.taxonomy.certainty_levels.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {t(strings, `certainty.${c.id}`, c.id)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-
               <label className="block text-xs font-medium text-ink">
-                {t(strings, "contribute.step_title")}
+                {t(strings, "contribute.url")}
                 <input
-                  type="text"
-                  value={step.title[contributionLocale] ?? ""}
-                  onChange={(e) =>
-                    onUpdateStep(sIdx, {
-                      title: { ...step.title, [contributionLocale]: e.target.value },
-                    })
-                  }
-                  className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                  type="url"
+                  value={step.url}
+                  onChange={(e) => {
+                    const nextUrl = e.target.value;
+                    const nextPlatform = resolvePlatformForUrlInput(
+                      nextUrl,
+                      step.platform,
+                      config.platforms
+                    );
+                    onUpdateStep(sIdx, { url: nextUrl, platform: nextPlatform });
+                    onScheduleUrlCheck?.(nextUrl);
+                  }}
+                  onBlur={() => onBlurUrlCheck?.(step.url)}
+                  placeholder="https://"
+                  className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
                 />
-              </label>
-
-              <label className="block text-xs font-medium text-ink">
-                {t(strings, "contribute.step_description")}
-                <textarea
-                  rows={2}
-                  value={step.description[contributionLocale] ?? ""}
-                  onChange={(e) =>
-                    onUpdateStep(sIdx, {
-                      description: {
-                        ...step.description,
-                        [contributionLocale]: e.target.value,
-                      },
-                    })
-                  }
-                  className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
-                />
+                <UrlHealthBadge entry={getUrlEntry?.(step.url) ?? null} strings={strings} />
               </label>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.url")}
-                  <input
-                    type="url"
-                    value={step.url}
-                    onChange={(e) => {
-                      const nextUrl = e.target.value;
-                      const nextPlatform = resolvePlatformForUrlInput(
-                        nextUrl,
-                        step.platform,
-                        config.platforms
-                      );
-                      onUpdateStep(sIdx, {
-                        url: nextUrl,
-                        platform: nextPlatform,
-                      });
-                      onScheduleUrlCheck?.(nextUrl);
-                    }}
-                    onBlur={() => onBlurUrlCheck?.(step.url)}
-                    placeholder="https://"
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
-                  />
-                  <UrlHealthBadge
-                    entry={getUrlEntry?.(step.url) ?? null}
-                    strings={strings}
-                  />
-                </label>
-
-                <label className="block text-xs font-medium text-ink">
-                  {showTechnical
-                    ? t(strings, "contribute.country")
-                    : t(strings, "contribute.human_country")}
-                  <select
-                    value={step.country}
-                    onChange={(e) =>
-                      onUpdateStep(sIdx, { country: e.target.value })
-                    }
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
-                  >
-                    <option value="">
-                      {t(strings, "contribute.country_unspecified")}
-                    </option>
-                    {countryOptions.map((item) => (
-                      <option key={item.code} value={item.code}>
-                        {showTechnical ? `${item.name} (${item.code})` : item.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.platform")}
-                  <select
-                    value={step.platform}
-                    onChange={(e) => onUpdateStep(sIdx, { platform: e.target.value })}
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
-                  >
-                    {sortedPlatforms.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {getPlatformDisplayName(p.id, config.platforms, strings)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
                 <label className="block text-xs font-medium text-ink">
                   {t(strings, "contribute.account")}
                   <input
@@ -295,26 +173,152 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                 </label>
               </div>
 
-              <ArchiveDetailsDrawer
-                step={step}
-                candidateParents={candidateParents}
-                stepLabels={stepLabels}
-                config={config}
-                strings={strings}
-                showTechnical={showTechnical}
-                onUpdateStep={(patch) => onUpdateStep(sIdx, patch)}
-              />
+              <label className="block text-xs font-medium text-ink">
+                {t(strings, "contribute.step_title")}
+                <input
+                  type="text"
+                  value={step.title[contributionLocale] ?? ""}
+                  onChange={(e) =>
+                    onUpdateStep(sIdx, {
+                      title: { ...step.title, [contributionLocale]: e.target.value },
+                    })
+                  }
+                  className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                />
+              </label>
 
-              <SourceListEditor
-                idPrefix={step.id}
-                sources={step.sources}
-                config={config}
-                strings={strings}
-                getUrlEntry={getUrlEntry}
-                onScheduleUrlCheck={onScheduleUrlCheck}
-                onBlurUrlCheck={onBlurUrlCheck}
-                onChange={(next) => onUpdateStep(sIdx, { sources: next })}
-              />
+              <details className="border-t border-hairline pt-3">
+                <summary className="cursor-pointer text-xs font-medium text-lapis-ink hover:underline">
+                  {t(strings, "contribute.trace_optional_details")}
+                </summary>
+                <div className="mt-3 space-y-4">
+                  <p className="text-xs leading-relaxed text-ink-muted">
+                    {t(strings, "contribute.trace_optional_details_help")}
+                  </p>
+
+                  <label className="block text-xs font-medium text-ink">
+                    {t(strings, "contribute.step_description")}
+                    <textarea
+                      rows={2}
+                      value={step.description[contributionLocale] ?? ""}
+                      onChange={(e) =>
+                        onUpdateStep(sIdx, {
+                          description: {
+                            ...step.description,
+                            [contributionLocale]: e.target.value,
+                          },
+                        })
+                      }
+                      className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                    />
+                  </label>
+
+                  <div className={`grid gap-3 ${showTechnical ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+                    {showTechnical && (
+                      <label className="block text-xs font-medium text-ink">
+                        {t(strings, "contribute.step_id")}
+                        <input
+                          type="text"
+                          value={step.id}
+                          onChange={(e) => onUpdateStep(sIdx, { id: e.target.value })}
+                          className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
+                        />
+                      </label>
+                    )}
+                    <label className="block text-xs font-medium text-ink">
+                      {t(strings, "contribute.step_creator")}
+                      <select
+                        value={step.creator}
+                        onChange={(e) => onUpdateStep(sIdx, { creator: e.target.value })}
+                        className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                      >
+                        {creators.map((c, cIdx) => (
+                          <option key={c.id} value={c.id}>
+                            {showTechnical
+                              ? c.display ? `${c.display} (${c.id})` : c.id
+                              : c.display || `${t(strings, "contribute.human_creator_label")} ${cIdx + 1}`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block text-xs font-medium text-ink">
+                      {t(strings, "contribute.certainty")}
+                      <select
+                        value={step.certainty}
+                        onChange={(e) => onUpdateStep(sIdx, { certainty: e.target.value })}
+                        className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                      >
+                        {config.taxonomy.certainty_levels.map((c) => (
+                          <option key={c.id} value={c.id}>{t(strings, `certainty.${c.id}`, c.id)}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="block text-xs font-medium text-ink">
+                      {showTechnical ? t(strings, "contribute.country") : t(strings, "contribute.human_country")}
+                      <select
+                        value={step.country}
+                        onChange={(e) => onUpdateStep(sIdx, { country: e.target.value })}
+                        className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                      >
+                        <option value="">{t(strings, "contribute.country_unspecified")}</option>
+                        {countryOptions.map((item) => (
+                          <option key={item.code} value={item.code}>
+                            {showTechnical ? `${item.name} (${item.code})` : item.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block text-xs font-medium text-ink">
+                      {t(strings, "contribute.platform")}
+                      <select
+                        value={step.platform}
+                        onChange={(e) => onUpdateStep(sIdx, { platform: e.target.value })}
+                        className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                      >
+                        {sortedPlatforms.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {getPlatformDisplayName(p.id, config.platforms, strings)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <ArchiveDetailsDrawer
+                    step={step}
+                    candidateParents={candidateParents}
+                    stepLabels={stepLabels}
+                    config={config}
+                    strings={strings}
+                    showTechnical={showTechnical}
+                    onUpdateStep={(patch) => onUpdateStep(sIdx, patch)}
+                  />
+
+                  <details className="border-t border-hairline pt-3">
+                    <summary className="cursor-pointer text-xs font-medium text-lapis-ink hover:underline">
+                      {t(strings, "contribute.additional_sources")}
+                    </summary>
+                    <div className="mt-3 space-y-3">
+                      <p className="text-xs leading-relaxed text-ink-muted">
+                        {t(strings, "contribute.additional_sources_help")}
+                      </p>
+                      <SourceListEditor
+                        idPrefix={step.id}
+                        sources={step.sources}
+                        config={config}
+                        strings={strings}
+                        getUrlEntry={getUrlEntry}
+                        onScheduleUrlCheck={onScheduleUrlCheck}
+                        onBlurUrlCheck={onBlurUrlCheck}
+                        onChange={(next) => onUpdateStep(sIdx, { sources: next })}
+                      />
+                    </div>
+                  </details>
+                </div>
+              </details>
             </div>
           );
         })}

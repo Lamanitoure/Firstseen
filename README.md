@@ -91,7 +91,8 @@ Copy `.env.example` to `.env` (or configure environment variables in your host s
 | `GITHUB_TOKEN` | GitHub PAT (`contents` & `pull_requests` write) | Omit for local queue mode; set to open/merge PRs on GitHub |
 | `GITHUB_REPO` | Target `owner/repo` slug | Parsed from `data/config.yaml` `repo_url` if omitted |
 | `GITHUB_BASE_BRANCH` | Target branch for submission PRs | Repository default branch |
-| `MODERATION_ADMIN_SECRET` | Static moderator passcode | If unset, first-run UI claim sets a local passcode |
+| `MODERATION_ADMIN_SECRET` | Static moderator passcode | Required in production; development may use the first-run local claim flow |
+| `MODERATION_SESSION_SECRET` | Stable key used to sign moderator sessions | Required in production; use a long random secret |
 | `TURNSTILE_SITE_KEY` | Cloudflare Turnstile public site key | Optional; falls back to honeypot + rate limiting |
 | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile server secret | Required alongside `TURNSTILE_SITE_KEY` |
 | `FIRSTSEEN_FIXTURES` | Set `1` to include `demo-dance` fixture | Excluded from public views by default |

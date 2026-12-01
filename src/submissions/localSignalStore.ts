@@ -1,5 +1,5 @@
-import fs from "node:fs";
 import path from "node:path";
+import { readPersistedArray, writePersistedArray } from "./persistence";
 import type { SignalRepository, SignalStatusUpdate } from "./repositories";
 import type { SignalRecord } from "./types";
 
@@ -17,26 +17,15 @@ export class LocalSignalStore implements SignalRepository {
   }
 
   private readAll(): SignalRecord[] {
-    if (!fs.existsSync(this.storeFilePath)) return [];
-    try {
-      const parsed = JSON.parse(fs.readFileSync(this.storeFilePath, "utf-8"));
-      return Array.isArray(parsed) ? (parsed as SignalRecord[]) : [];
-    } catch {
-      return [];
-    }
+    return readPersistedArray<SignalRecord>(this.storeFilePath);
   }
 
   private writeAll(items: SignalRecord[]): void {
-    fs.mkdirSync(this.storeDir, { recursive: true });
-    const tempPath = path.resolve(
-      this.storeDir,
-      `signals.${process.pid}.${Date.now()}.tmp`
-    );
-    if (!tempPath.startsWith(this.storeDir + path.sep)) {
-      throw new Error("Invalid temp signal store path");
-    }
-    fs.writeFileSync(tempPath, JSON.stringify(items, null, 2), "utf-8");
-    fs.renameSync(tempPath, this.storeFilePath);
+    writePersistedArray({
+      storeDir: this.storeDir,
+      fileName: "signals.json",
+      items,
+    });
   }
 
   list(): SignalRecord[] {

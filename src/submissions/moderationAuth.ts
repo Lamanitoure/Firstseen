@@ -13,11 +13,13 @@ export class ModerationAuthManager {
   private readonly authFilePath: string;
   private readonly sessionSecret: Buffer;
   private readonly envPasscode: string;
+  private readonly allowInitialSetup: boolean;
 
   constructor(options: {
     storageDir: string;
     envPasscode?: string;
     sessionKey?: string;
+    allowInitialSetup?: boolean;
   }) {
     const baseDir = path.resolve(options.storageDir);
     const candidate = path.resolve(baseDir, "moderation-auth.json");
@@ -30,6 +32,7 @@ export class ModerationAuthManager {
     this.sessionSecret = rawKey
       ? crypto.createHash("sha256").update(rawKey).digest()
       : crypto.randomBytes(32);
+    this.allowInitialSetup = options.allowInitialSetup ?? true;
   }
 
   private readClaimedCredential(): StoredAdminCredential | null {
@@ -67,6 +70,9 @@ export class ModerationAuthManager {
   }
 
   claimInitialPasscode(passcode: string): { ok: boolean; error?: string } {
+    if (!this.allowInitialSetup) {
+      return { ok: false, error: "setup_disabled" };
+    }
     const status = this.getStatus();
     if (status.configured) {
       return { ok: false, error: "already_configured" };

@@ -20,6 +20,7 @@ import {
 import { LocalSignalStore } from "./src/submissions/localSignalStore";
 import { LocalSubmissionStore } from "./src/submissions/localStore";
 import { ModerationAuthManager } from "./src/submissions/moderationAuth";
+import { resolveModerationRuntimeConfig } from "./src/submissions/moderationConfig";
 import { createSubmissionsRouter } from "./src/submissions/routes";
 import { SubmissionService } from "./src/submissions/service";
 import { SignalService } from "./src/submissions/signalService";
@@ -86,10 +87,16 @@ async function startServer(): Promise<void> {
       }
     },
   });
+  const moderationConfig = resolveModerationRuntimeConfig({
+    nodeEnv: process.env.NODE_ENV,
+    adminSecret: process.env.MODERATION_ADMIN_SECRET,
+    sessionSecret: process.env.MODERATION_SESSION_SECRET,
+  });
   const moderationAuth = new ModerationAuthManager({
     storageDir,
-    envPasscode: process.env.MODERATION_ADMIN_SECRET,
-    sessionKey: process.env.MODERATION_SESSION_SECRET,
+    envPasscode: moderationConfig.adminSecret,
+    sessionKey: moderationConfig.sessionSecret,
+    allowInitialSetup: moderationConfig.allowInitialSetup,
   });
 
   const app = express();

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ID_REGEX } from "../schema/trend.schema";
+import { readPersistedArray, writePersistedArray } from "./persistence";
 import { ArchiveProposalSchema } from "./proposal";
 import type { SubmissionRepository } from "./repositories";
 import type { StoredSubmission, SubmissionStatus } from "./types";
@@ -49,30 +50,17 @@ export class LocalSubmissionStore implements SubmissionRepository {
   }
 
   private readAll(): StoredSubmission[] {
-    if (!fs.existsSync(this.storeFilePath)) return [];
-    try {
-      const parsed = JSON.parse(fs.readFileSync(this.storeFilePath, "utf-8"));
-      return Array.isArray(parsed)
-        ? parsed
-            .map((record) => this.migrateRecord(record))
-            .filter((record): record is StoredSubmission => record !== null)
-        : [];
-    } catch {
-      return [];
-    }
+    return readPersistedArray<unknown>(this.storeFilePath)
+      .map((record) => this.migrateRecord(record))
+      .filter((record): record is StoredSubmission => record !== null);
   }
 
   private writeAll(items: StoredSubmission[]): void {
-    fs.mkdirSync(this.storeDir, { recursive: true });
-    const tempPath = path.resolve(
-      this.storeDir,
-      `submissions.${process.pid}.${Date.now()}.tmp`
-    );
-    if (!tempPath.startsWith(this.storeDir + path.sep)) {
-      throw new Error("Invalid temp submission path");
-    }
-    fs.writeFileSync(tempPath, JSON.stringify(items, null, 2), "utf-8");
-    fs.renameSync(tempPath, this.storeFilePath);
+    writePersistedArray({
+      storeDir: this.storeDir,
+      fileName: "submissions.json",
+      items,
+    });
   }
 
   list(): StoredSubmission[] {

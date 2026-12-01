@@ -9,6 +9,8 @@ import type { Trend } from "../src/schema/trend.schema";
 import { buildSubmissionDiffSummary } from "../src/submissions/diffSummary";
 import { LocalSubmissionStore } from "../src/submissions/localStore";
 import { ModerationAuthManager } from "../src/submissions/moderationAuth";
+import { resolveModerationRuntimeConfig } from "../src/submissions/moderationConfig";
+import { PersistentStoreCorruptionError } from "../src/submissions/persistence";
 import { createSlidingWindowLimiter } from "../src/submissions/rateLimit";
 import { SubmissionService, SubmissionServiceError } from "../src/submissions/service";
 import {
@@ -237,6 +239,74 @@ test("ModerationAuthManager supports first-run setup claim, passcode verificatio
 
     const expired = auth.issueToken(-1000);
     assert.equal(auth.verifyBearerToken(`Bearer ${expired}`), false);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("production moderation configuration requires stable secrets and disables public setup", () => {
+  assert.throws(
+    () => resolveModerationRuntimeConfig({ nodeEnv: "production" }),
+    /MODERATION_ADMIN_SECRET/
+  );
+  assert.throws(
+    () =>
+      resolveModerationRuntimeConfig({
+        nodeEnv: "production",
+        adminSecret: "moderator-secret",
+      }),
+    /MODERATION_SESSION_SECRET/
+  );
+
+  const production = resolveModerationRuntimeConfig({
+    nodeEnv: "production",
+    adminSecret: "moderator-secret",
+    sessionSecret: "stable-session-secret",
+  });
+  assert.equal(production.allowInitialSetup, false);
+
+  const sessionDir = fs.mkdtempSync(path.join(os.tmpdir(), "fs-auth-session-"));
+  try {
+    const firstProcess = new ModerationAuthManager({
+      storageDir: sessionDir,
+      sessionKey: production.sessionSecret,
+      allowInitialSetup: false,
+    });
+    const stableToken = firstProcess.issueToken(60_000);
+    const restartedProcess = new ModerationAuthManager({
+      storageDir: sessionDir,
+      sessionKey: production.sessionSecret,
+      allowInitialSetup: false,
+    });
+    assert.equal(restartedProcess.verifyBearerToken(`Bearer ${stableToken}`), true);
+  } finally {
+    fs.rmSync(sessionDir, { recursive: true, force: true });
+  }
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fs-auth-disabled-"));
+  try {
+    const auth = new ModerationAuthManager({
+      storageDir: tmpDir,
+      allowInitialSetup: false,
+    });
+    assert.deepEqual(auth.claimInitialPasscode("moderator-secret-2026"), {
+      ok: false,
+      error: "setup_disabled",
+    });
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("LocalSubmissionStore surfaces corrupted data instead of hiding the moderation queue", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fs-store-corrupt-"));
+  try {
+    fs.writeFileSync(path.join(tmpDir, "submissions.json"), "{not-json", "utf-8");
+    const store = new LocalSubmissionStore({
+      storageDir: tmpDir,
+      trendsDir: path.join(tmpDir, "trends"),
+    });
+    assert.throws(() => store.list(), PersistentStoreCorruptionError);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

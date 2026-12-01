@@ -286,6 +286,8 @@
   "contribute.select_existing_trend": "Ficha existente",
   "contribute.select_existing_placeholder": "Selecionar uma ficha",
   "contribute.continue_to_existing": "Continuar",
+  "contribute.select_existing_for_earlier_trace": "Escolha a ficha à qual pertence este registo anterior.",
+  "contribute.select_existing_for_correction": "Escolha a ficha que quer corrigir.",
   "contribute.title_correction": "Propor uma correção",
   "contribute.title_earlier_trace": "Sinalizar registo mais antigo",
   "contribute.mode_kicker_new": "Nova proposta",

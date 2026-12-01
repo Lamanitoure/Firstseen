@@ -35,6 +35,7 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
     Extract<ContributionMode, "correction" | "earlier_trace"> | null
   >(null);
   const [selectedTrendId, setSelectedTrendId] = useState("");
+  const selectingEarlierTrace = pendingMode === "earlier_trace";
 
   if (mode === "new") {
     return (
@@ -64,6 +65,21 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
         </div>
         {pendingMode && (
           <div className="fs-surface mt-3 flex flex-wrap items-end gap-3 p-3">
+            <div className="w-full" aria-live="polite">
+              <p className="text-sm font-semibold text-ink">
+                {selectingEarlierTrace
+                  ? t(strings, "contribute.title_earlier_trace")
+                  : t(strings, "contribute.title_correction")}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                {t(
+                  strings,
+                  selectingEarlierTrace
+                    ? "contribute.select_existing_for_earlier_trace"
+                    : "contribute.select_existing_for_correction"
+                )}
+              </p>
+            </div>
             <label className="min-w-[220px] flex-1 text-xs font-medium text-ink">
               {t(strings, "contribute.select_existing_trend")}
               <select
@@ -87,7 +103,12 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
               onClick={() => onSelectExistingMode(pendingMode, selectedTrendId)}
               className="fs-button-primary inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {t(strings, "contribute.continue_to_existing")}
+              {t(
+                strings,
+                selectingEarlierTrace
+                  ? "contribute.mode_earlier_short"
+                  : "contribute.mode_correction_short"
+              )}
             </button>
           </div>
         )}

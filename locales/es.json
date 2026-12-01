@@ -286,6 +286,8 @@
   "contribute.select_existing_trend": "Ficha existente",
   "contribute.select_existing_placeholder": "Selecciona una ficha",
   "contribute.continue_to_existing": "Continuar",
+  "contribute.select_existing_for_earlier_trace": "Elige la ficha a la que pertenece esta traza anterior.",
+  "contribute.select_existing_for_correction": "Elige la ficha que quieres corregir.",
   "contribute.title_correction": "Proponer una corrección",
   "contribute.title_earlier_trace": "Informar de una traza anterior",
   "contribute.mode_kicker_new": "Nueva propuesta",

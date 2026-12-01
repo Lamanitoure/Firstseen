@@ -286,6 +286,8 @@
   "contribute.select_existing_trend": "السجل الحالي",
   "contribute.select_existing_placeholder": "اختر سجلاً",
   "contribute.continue_to_existing": "متابعة",
+  "contribute.select_existing_for_earlier_trace": "اختر السجل الذي ينتمي إليه هذا الأثر الأقدم.",
+  "contribute.select_existing_for_correction": "اختر السجل الذي تريد تصحيحه.",
   "contribute.title_correction": "اقتراح تصحيح",
   "contribute.title_earlier_trace": "الإبلاغ عن أثر أقدم",
   "contribute.mode_kicker_new": "مقترح جديد",

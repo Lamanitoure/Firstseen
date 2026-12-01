@@ -286,6 +286,8 @@
   "contribute.select_existing_trend": "Existing record",
   "contribute.select_existing_placeholder": "Select a record",
   "contribute.continue_to_existing": "Continue",
+  "contribute.select_existing_for_earlier_trace": "Choose the record this earlier trace belongs to.",
+  "contribute.select_existing_for_correction": "Choose the record you want to correct.",
   "contribute.title_correction": "Propose a correction",
   "contribute.title_earlier_trace": "Report an earlier trace",
   "contribute.mode_kicker_new": "New submission",

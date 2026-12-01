@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft, CheckCircle2, ExternalLink, FileSpreadsheet, Plus } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileSpreadsheet, Plus } from "lucide-react";
 import type { SignalCreateResult } from "../../../submissions/types";
 import { t } from "../../i18n";
 import type { RouteState } from "../../types";
@@ -34,6 +34,9 @@ export const SignalConfirmation: React.FC<SignalConfirmationProps> = ({
         <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink">
           {t(strings, "signal.confirm_title")}
         </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
+          {t(strings, "signal.confirm_next_steps")}
+        </p>
 
         <dl className="mt-6 grid gap-4 border-y border-hairline py-5 sm:grid-cols-2">
           <div>
@@ -76,22 +79,6 @@ export const SignalConfirmation: React.FC<SignalConfirmationProps> = ({
                 </a>
               ))}
             </div>
-          </div>
-        )}
-
-        {result.issueUrl && (
-          <div className="mt-5">
-            <a
-              href={result.issueUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-lapis-ink underline underline-offset-4 hover:text-ink"
-            >
-              <span>
-                {t(strings, "signal.confirm_view_issue")} #{result.issueNumber}
-              </span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
           </div>
         )}
 

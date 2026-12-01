@@ -170,8 +170,6 @@ export class SignalService {
       origin: baseRecord.origin,
       matchedTrendIds: baseRecord.matchedTrendIds,
       urlCheck: baseRecord.urlCheck,
-      ...(baseRecord.issueNumber ? { issueNumber: baseRecord.issueNumber } : {}),
-      ...(baseRecord.issueUrl ? { issueUrl: baseRecord.issueUrl } : {}),
     };
   }
 

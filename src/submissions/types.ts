@@ -144,8 +144,6 @@ export interface SignalCreateResult {
   origin: SubmissionOrigin;
   matchedTrendIds: string[];
   urlCheck: UrlCheckResult;
-  issueNumber?: number;
-  issueUrl?: string;
 }
 
 export interface PublicServerFeatures {

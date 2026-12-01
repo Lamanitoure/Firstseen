@@ -9,6 +9,7 @@ import { t } from "../../i18n";
 import type { RouteState } from "../../types";
 import type { DraftCrossCheckReport } from "../../utils/relateCrossCheckPure";
 import type { ExistingTrendOption } from "./ContributeModeBar";
+import { ExistingTrendPicker } from "./ExistingTrendPicker";
 import {
   buildSignalCrossCheckInput,
   buildSignalSubmitPayload,
@@ -199,8 +200,7 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
                 setDraft((d) => ({
                   ...d,
                   mode: "earlier_trace",
-                  targetTrendId:
-                    d.targetTrendId || existingTrendOptions[0]?.id || "",
+                  targetTrendId: "",
                 }))
               }
               className={`cursor-pointer px-3 py-1.5 transition-colors disabled:opacity-45 ${
@@ -214,27 +214,24 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
           </div>
 
           {draft.mode === "earlier_trace" ? (
-            <label className="block text-xs font-medium text-ink">
-              {t(strings, "contribute.select_existing_trend")}
-              <select
+            <div>
+              <ExistingTrendPicker
+                options={existingTrendOptions}
                 value={draft.targetTrendId}
-                onChange={(e) =>
-                  setDraft((d) => ({ ...d, targetTrendId: e.target.value }))
+                strings={strings}
+                onChange={(targetTrendId) =>
+                  setDraft((d) => ({ ...d, targetTrendId }))
                 }
-                className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
-              >
-                {existingTrendOptions.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.title}
-                  </option>
-                ))}
-              </select>
+                className="grid gap-4 sm:grid-cols-2"
+                fieldClassName="block"
+                controlClassName="px-3 py-2 text-sm"
+              />
               {touched && validation.errors.targetTrendId && (
                 <span className="mt-1 block text-xs text-ochre-ink">
                   {t(strings, validation.errors.targetTrendId)}
                 </span>
               )}
-            </label>
+            </div>
           ) : (
             <label className="block text-xs font-medium text-ink">
               {t(strings, "signal.field_title_label")}

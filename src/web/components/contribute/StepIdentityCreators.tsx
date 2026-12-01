@@ -138,6 +138,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
         {!isExistingTrend && (
           <OriginalNameLocaleOverride
             lang={lang}
+            contributionLocale={contributionLocale}
             nameOriginLocale={nameOriginLocale}
             supportedContributionLocales={supportedContributionLocales}
             strings={strings}

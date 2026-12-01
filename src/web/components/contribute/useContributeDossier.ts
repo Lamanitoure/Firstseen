@@ -67,13 +67,6 @@ export function useContributeDossier({
   signalPrefill,
   onNavigate,
 }: UseContributeDossierInput) {
-  const orderedLocales = useMemo(() => {
-    const rest = locales.filter(
-      (code) => code !== lang && code !== config.default_locale
-    );
-    return Array.from(new Set([lang, config.default_locale, ...rest]));
-  }, [locales, lang, config.default_locale]);
-
   const effectiveTargetTrendId =
     targetTrendId ??
     (signalPrefill?.mode === "earlier_trace"
@@ -105,6 +98,7 @@ export function useContributeDossier({
   const [kind, setKind] = useState(config.taxonomy.kinds[0]?.id ?? "");
   const [names, setNames] = useState<Record<string, string>>({});
   const [nameOriginLocale, setNameOriginLocale] = useState(lang);
+  const [contributionLocale, setContributionLocale] = useState(lang);
   const [aliasesRaw, setAliasesRaw] = useState("");
   const [motifsRaw, setMotifsRaw] = useState("");
   const [summaries, setSummaries] = useState<Record<string, string>>({});
@@ -491,6 +485,16 @@ export function useContributeDossier({
     ]);
   };
 
+  const changeContributionLocale = useCallback(
+    (locale: string) => {
+      setContributionLocale(locale);
+      if (!isExistingTrend) {
+        setNameOriginLocale(locale);
+      }
+    },
+    [isExistingTrend]
+  );
+
   const handleApplyCreatorRef = (creatorLocalId: string, ref: string) => {
     setCreators((prev) =>
       prev.map((c) => (c.id === creatorLocalId ? { ...c, ref } : c))
@@ -557,7 +561,9 @@ export function useContributeDossier({
   };
 
   return {
-    orderedLocales,
+    contributionLocale,
+    changeContributionLocale,
+    supportedContributionLocales: locales,
     mode,
     effectiveTargetTrendId,
     isExistingTrend,

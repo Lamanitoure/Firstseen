@@ -243,6 +243,7 @@
   "contribute.wizard_step3": "الادعاءات والمراجعة",
   "contribute.wizard_prev": "الخطوة السابقة",
   "contribute.wizard_next": "الخطوة التالية",
+  "contribute.content_locale": "لغة المساهمة",
   "contribute.show_all_locales": "كل اللغات",
   "contribute.hide_extra_locales": "اللغات النشطة فقط",
   "contribute.claims_empty": "لم يُضف أي ادعاء أصل متنافس بعد. اختياري — أضف واحداً فقط إذا كانت الملكية موضع نزاع.",

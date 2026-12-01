@@ -243,6 +243,7 @@
   "contribute.wizard_step3": "Versiones y revisión",
   "contribute.wizard_prev": "Paso anterior",
   "contribute.wizard_next": "Siguiente paso",
+  "contribute.content_locale": "Idioma de contribución",
   "contribute.show_all_locales": "Todos los idiomas",
   "contribute.hide_extra_locales": "Solo idiomas activos",
   "contribute.claims_empty": "No se ha añadido ninguna atribución en conflicto. Opcional — añádela solo si la autoría está en disputa.",

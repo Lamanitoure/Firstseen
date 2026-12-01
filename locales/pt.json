@@ -243,6 +243,7 @@
   "contribute.wizard_step3": "Reivindicações e revisão",
   "contribute.wizard_prev": "Passo anterior",
   "contribute.wizard_next": "Próximo passo",
+  "contribute.content_locale": "Idioma da contribuição",
   "contribute.show_all_locales": "Todos os idiomas",
   "contribute.hide_extra_locales": "Apenas idiomas ativos",
   "contribute.claims_empty": "Nenhuma reivindicação concorrente adicionada. Opcional — adiciona apenas se a autoria for disputada.",

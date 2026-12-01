@@ -243,6 +243,7 @@
   "contribute.wizard_step3": "Claims & Review",
   "contribute.wizard_prev": "Previous step",
   "contribute.wizard_next": "Next step",
+  "contribute.content_locale": "Contribution language",
   "contribute.show_all_locales": "All languages",
   "contribute.hide_extra_locales": "Active languages only",
   "contribute.claims_empty": "No competing origin claim added yet. Optional — add one only if authorship is disputed.",

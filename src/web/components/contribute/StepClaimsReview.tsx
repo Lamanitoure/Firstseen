@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { getLanguageName } from "../../../core/iso";
 import { t } from "../../i18n";
@@ -9,7 +9,7 @@ import type { UrlCheckEntry } from "./useUrlChecker";
 
 interface StepClaimsReviewProps {
   lang: string;
-  orderedLocales: string[];
+  contributionLocale: string;
   config: AppConfig;
   strings: Record<string, string>;
   creators: CreatorDraft[];
@@ -27,7 +27,7 @@ interface StepClaimsReviewProps {
 
 export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
   lang,
-  orderedLocales,
+  contributionLocale,
   config,
   strings,
   creators,
@@ -42,18 +42,6 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
   onUpdateClaim,
   onRemoveClaim,
 }) => {
-  const [showAllLocales, setShowAllLocales] = useState(false);
-
-  const localeTag = (code: string) => {
-    if (code === lang) {
-      return t(strings, "contribute.active_locale_tag");
-    }
-    if (code === config.default_locale) {
-      return t(strings, "contribute.pivot_locale_tag");
-    }
-    return t(strings, "contribute.optional_tag");
-  };
-
   return (
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
@@ -61,17 +49,6 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
           {t(strings, "contribute.section_claims")}
         </h2>
         <div className="flex flex-wrap items-center gap-3">
-          {orderedLocales.length > 2 && claims.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setShowAllLocales((v) => !v)}
-              className="cursor-pointer text-xs text-lapis-ink hover:underline"
-            >
-              {showAllLocales
-                ? t(strings, "contribute.hide_extra_locales")
-                : `${t(strings, "contribute.show_all_locales")} (${orderedLocales.length})`}
-            </button>
-          )}
           <button
             type="button"
             onClick={onAddClaim}
@@ -90,15 +67,6 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
       ) : (
         <div className="space-y-8">
           {claims.map((claim, cIdx) => {
-            const visibleLocales = showAllLocales
-              ? orderedLocales
-              : orderedLocales.filter(
-                  (code) =>
-                    code === config.default_locale ||
-                    code === lang ||
-                    Boolean((claim.text[code] ?? "").trim())
-                );
-
             return (
               <div
                 key={`claim-card-${cIdx}`}
@@ -174,27 +142,20 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
                   </label>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {visibleLocales.map((code) => (
-                    <label
-                      key={`claim-${cIdx}-text-${code}`}
-                      className="block text-xs font-medium text-ink"
-                    >
-                      {t(strings, "contribute.claim_text")} —{" "}
-                      {getLanguageName(code, lang)} ({localeTag(code)})
-                      <textarea
-                        rows={2}
-                        value={claim.text[code] ?? ""}
-                        onChange={(e) =>
-                          onUpdateClaim(cIdx, {
-                            text: { ...claim.text, [code]: e.target.value },
-                          })
-                        }
-                        className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
-                      />
-                    </label>
-                  ))}
-                </div>
+                <label className="block text-xs font-medium text-ink">
+                  {t(strings, "contribute.claim_text")} —{" "}
+                  {getLanguageName(contributionLocale, lang)}
+                  <textarea
+                    rows={2}
+                    value={claim.text[contributionLocale] ?? ""}
+                    onChange={(e) =>
+                      onUpdateClaim(cIdx, {
+                        text: { ...claim.text, [contributionLocale]: e.target.value },
+                      })
+                    }
+                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                  />
+                </label>
 
                 {stepIds.length > 0 && (
                   <div>

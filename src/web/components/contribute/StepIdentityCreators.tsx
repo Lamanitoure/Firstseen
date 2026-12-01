@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { getLanguageName } from "../../../core/iso";
 import { formatMotifLabel } from "../../../core/motifs";
@@ -13,7 +13,8 @@ import {
 
 interface StepIdentityCreatorsProps {
   lang: string;
-  orderedLocales: string[];
+  contributionLocale: string;
+  supportedContributionLocales: string[];
   config: AppConfig;
   strings: Record<string, string>;
   archiveMotifs: ArchiveMotifSuggestion[];
@@ -22,15 +23,14 @@ interface StepIdentityCreatorsProps {
   trendId: string;
   kind: string;
   names: Record<string, string>;
-  nameOriginLocale: string;
   aliasesRaw: string;
   motifsRaw: string;
   summaries: Record<string, string>;
   creators: CreatorDraft[];
   onChangeTrendId: (v: string) => void;
+  onChangeContributionLocale: (v: string) => void;
   onChangeKind: (v: string) => void;
   onChangeNames: (v: Record<string, string>) => void;
-  onChangeNameOriginLocale: (v: string) => void;
   onChangeAliases: (v: string) => void;
   onChangeMotifs: (v: string) => void;
   onChangeSummaries: (v: Record<string, string>) => void;
@@ -41,7 +41,8 @@ interface StepIdentityCreatorsProps {
 
 export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
   lang,
-  orderedLocales,
+  contributionLocale,
+  supportedContributionLocales,
   config,
   strings,
   archiveMotifs,
@@ -50,15 +51,14 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
   trendId,
   kind,
   names,
-  nameOriginLocale,
   aliasesRaw,
   motifsRaw,
   summaries,
   creators,
   onChangeTrendId,
+  onChangeContributionLocale,
   onChangeKind,
   onChangeNames,
-  onChangeNameOriginLocale,
   onChangeAliases,
   onChangeMotifs,
   onChangeSummaries,
@@ -66,55 +66,29 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
   onUpdateCreator,
   onRemoveCreator,
 }) => {
-  const [showAllLocales, setShowAllLocales] = useState(false);
-
-  const availableLocales = Array.from(
-    new Set([
-      ...orderedLocales,
-      ...Object.keys(names),
-      ...Object.keys(summaries),
-      nameOriginLocale,
-    ])
-  );
-  const visibleLocales = showAllLocales
-    ? availableLocales
-    : availableLocales.filter(
-        (code) =>
-          code === config.default_locale ||
-          code === lang ||
-          Boolean((names[code] ?? "").trim()) ||
-          Boolean((summaries[code] ?? "").trim())
-      );
-
-  const localeTag = (code: string) => {
-    if (code === lang) {
-      return t(strings, "contribute.active_locale_tag");
-    }
-    if (code === config.default_locale) {
-      return t(strings, "contribute.pivot_locale_tag");
-    }
-    return t(strings, "contribute.optional_tag");
-  };
-
   return (
     <div className="space-y-10">
       <section className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
+        <div className="border-b border-hairline pb-3">
           <h2 className="font-display text-xl font-semibold text-ink">
             {t(strings, "contribute.section_trend")}
           </h2>
-          {orderedLocales.length > visibleLocales.length || showAllLocales ? (
-            <button
-              type="button"
-              onClick={() => setShowAllLocales((v) => !v)}
-              className="cursor-pointer text-xs text-lapis-ink hover:underline"
-            >
-              {showAllLocales
-                ? t(strings, "contribute.hide_extra_locales")
-                : `${t(strings, "contribute.show_all_locales")} (${orderedLocales.length})`}
-            </button>
-          ) : null}
         </div>
+
+        <label className="block max-w-sm text-xs font-medium text-ink">
+          {t(strings, "contribute.content_locale")}
+          <select
+            value={contributionLocale}
+            onChange={(e) => onChangeContributionLocale(e.target.value)}
+            className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
+          >
+            {supportedContributionLocales.map((code) => (
+              <option key={code} value={code}>
+                {getLanguageName(code, lang)}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <div className={`grid gap-4 ${showTechnical ? "sm:grid-cols-2" : ""}`}>
           {showTechnical && (
@@ -146,34 +120,16 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
           </label>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          {visibleLocales.map((code) => (
-            <label key={`name-${code}`} className="block text-xs font-medium text-ink">
-              {t(strings, "contribute.trend_name")} — {getLanguageName(code, lang)} (
-              {localeTag(code)})
-              <input
-                type="text"
-                value={names[code] ?? ""}
-                onChange={(e) => onChangeNames({ ...names, [code]: e.target.value })}
-                className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
-              />
-            </label>
-          ))}
-        </div>
-
-        <label className="block max-w-sm text-xs font-medium text-ink">
-          {t(strings, "contribute.name_origin_locale")}
-          <select
-            value={nameOriginLocale}
-            onChange={(e) => onChangeNameOriginLocale(e.target.value)}
+        <label className="block text-xs font-medium text-ink">
+          {t(strings, "contribute.trend_name")} — {getLanguageName(contributionLocale, lang)}
+          <input
+            type="text"
+            value={names[contributionLocale] ?? ""}
+            onChange={(e) =>
+              onChangeNames({ ...names, [contributionLocale]: e.target.value })
+            }
             className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
-          >
-            {visibleLocales.map((code) => (
-              <option key={code} value={code}>
-                {getLanguageName(code, lang)}
-              </option>
-            ))}
-          </select>
+          />
         </label>
 
         <div className={`grid gap-4 ${showTechnical ? "sm:grid-cols-2" : ""}`}>
@@ -233,22 +189,17 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          {visibleLocales.map((code) => (
-            <label key={`summary-${code}`} className="block text-xs font-medium text-ink">
-              {t(strings, "contribute.summary")} — {getLanguageName(code, lang)} (
-              {localeTag(code)})
-              <textarea
-                rows={2}
-                value={summaries[code] ?? ""}
-                onChange={(e) =>
-                  onChangeSummaries({ ...summaries, [code]: e.target.value })
-                }
-                className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
-              />
-            </label>
-          ))}
-        </div>
+        <label className="block text-xs font-medium text-ink">
+          {t(strings, "contribute.summary")} — {getLanguageName(contributionLocale, lang)}
+          <textarea
+            rows={2}
+            value={summaries[contributionLocale] ?? ""}
+            onChange={(e) =>
+              onChangeSummaries({ ...summaries, [contributionLocale]: e.target.value })
+            }
+            className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
+          />
+        </label>
       </section>
 
       <section className="space-y-4 border-t border-hairline pt-8">

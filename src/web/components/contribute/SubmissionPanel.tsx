@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertCircle, CheckCircle2, Info, Loader2, Send } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import type { ContributionMode } from "../../../submissions/types";
 import { t } from "../../i18n";
 import type { HumanDiagnostic, WizardStep } from "./contributeDraft";
@@ -10,7 +10,6 @@ interface SubmissionPanelProps {
   strings: Record<string, string>;
   diagnostics: HumanDiagnostic[];
   isValid: boolean;
-  missingPivotLocales?: string[];
   sourceSignalId?: string;
   contributorNote: string;
   honeypot: string;
@@ -30,7 +29,6 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
   strings,
   diagnostics,
   isValid,
-  missingPivotLocales = [],
   sourceSignalId,
   contributorNote,
   honeypot,
@@ -64,12 +62,6 @@ export const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
             <span className="font-medium">{t(strings, "contribute.human_ready")}</span>
           </div>
 
-          {missingPivotLocales.length > 0 && (
-            <div className="flex items-start gap-2 border border-hairline bg-paper p-3 text-xs text-lapis-ink">
-              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t(strings, "contribute.missing_pivot_notice")}</span>
-            </div>
-          )}
         </div>
       ) : (
         <div className="space-y-2 border border-hairline bg-paper p-3">

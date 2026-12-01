@@ -3,7 +3,11 @@ import test from "node:test";
 import { discoverLocales, loadConfig } from "../src/core/config";
 import { buildIndex, buildTrendJson, type IndexEntry } from "../src/core/export";
 import { loadRawTrendFiles } from "../src/core/loader";
-import { validateTrendObject, validateTrendsCollection } from "../src/core/validator";
+import {
+  validateDraftSubmission,
+  validateTrendObject,
+  validateTrendsCollection,
+} from "../src/core/validator";
 import { RelateBackend } from "../src/graph/queries";
 import {
   buildCandidateTrendObject,
@@ -449,6 +453,39 @@ test("contributeDraft auto-detects URL platforms, counts issues by wizard step, 
 
   const validResult = validateTrendObject(validCandidate, config);
   assert.equal(validResult.valid, true);
+
+  const frenchOnlyCandidate = buildCandidateTrendObject({
+    trendId: "contribution-francaise",
+    kind: "dance",
+    names: { fr: "Contribution française" },
+    nameOriginLocale: "fr",
+    aliasesRaw: "",
+    motifsRaw: "hand-clap",
+    summaries: { fr: "Une contribution saisie dans une seule langue prise en charge." },
+    creators: [{ id: "p1", display: "Créateur", ref: "", identity_source: "" }],
+    contents: [
+      {
+        ...prefilled,
+        title: { fr: "Première trace" },
+        account: "@createur",
+        published: "2024-03-10",
+        country: "gh",
+        sources: [
+          {
+            url: "https://example.com/source-francaise",
+            title: "Source",
+            publisher: "Presse",
+            kind: "press",
+            retrieved: "2024-03-15",
+          },
+        ],
+      },
+    ],
+    claims: [],
+    defaultLocale: config.default_locale,
+  });
+  assert.equal(validateDraftSubmission(frenchOnlyCandidate, config).valid, true);
+  assert.equal(validateTrendObject(frenchOnlyCandidate, config).valid, false);
 
   const webStep = createEmptyStep(
     1,

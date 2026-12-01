@@ -243,6 +243,7 @@
   "contribute.wizard_step3": "Revendications & Export",
   "contribute.wizard_prev": "Étape précédente",
   "contribute.wizard_next": "Étape suivante",
+  "contribute.content_locale": "Langue de contribution",
   "contribute.show_all_locales": "Toutes les langues",
   "contribute.hide_extra_locales": "Langues actives",
   "contribute.claims_empty": "Aucune revendication concurrente ajoutée. Optionnel — ajoutez-en une uniquement si la paternité est contestée.",

@@ -243,6 +243,7 @@
   "contribute.wizard_step3": "主張と確認",
   "contribute.wizard_prev": "前のステップ",
   "contribute.wizard_next": "次のステップ",
+  "contribute.content_locale": "投稿する言語",
   "contribute.show_all_locales": "すべての言語",
   "contribute.hide_extra_locales": "使用中の言語のみ",
   "contribute.claims_empty": "競合する起源の主張はまだ追加されていません。任意 — 発祥について見解が分かれている場合のみ追加してください。",

@@ -250,7 +250,8 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
               {dossier.activeStep === 1 && (
                 <StepIdentityCreators
                   lang={lang}
-                  orderedLocales={dossier.orderedLocales}
+                  contributionLocale={dossier.contributionLocale}
+                  supportedContributionLocales={dossier.supportedContributionLocales}
                   config={config}
                   strings={strings}
                   archiveMotifs={dossier.archiveMotifs}
@@ -259,7 +260,6 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                   trendId={dossier.trendId}
                   kind={dossier.kind}
                   names={dossier.names}
-                  nameOriginLocale={dossier.nameOriginLocale}
                   aliasesRaw={dossier.aliasesRaw}
                   motifsRaw={dossier.motifsRaw}
                   summaries={dossier.summaries}
@@ -268,9 +268,9 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                     dossier.setManualTrendIdOverride(true);
                     dossier.setTrendId(next);
                   }}
+                  onChangeContributionLocale={dossier.changeContributionLocale}
                   onChangeKind={dossier.setKind}
                   onChangeNames={dossier.setNames}
-                  onChangeNameOriginLocale={dossier.setNameOriginLocale}
                   onChangeAliases={dossier.setAliasesRaw}
                   onChangeMotifs={dossier.setMotifsRaw}
                   onChangeSummaries={dossier.setSummaries}
@@ -293,7 +293,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
               {dossier.activeStep === 2 && (
                 <StepClipsDag
                   lang={lang}
-                  orderedLocales={dossier.orderedLocales}
+                  contributionLocale={dossier.contributionLocale}
                   config={config}
                   strings={strings}
                   creators={dossier.creators}
@@ -323,7 +323,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
               {dossier.activeStep === 3 && (
                 <StepClaimsReview
                   lang={lang}
-                  orderedLocales={dossier.orderedLocales}
+                  contributionLocale={dossier.contributionLocale}
                   config={config}
                   strings={strings}
                   creators={dossier.creators}
@@ -403,7 +403,6 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                     strings={strings}
                     diagnostics={dossier.humanDiagnostics}
                     isValid={dossier.validation.valid}
-                    missingPivotLocales={dossier.validation.missingPivotLocales}
                     sourceSignalId={dossier.activeSignalId}
                     contributorNote={dossier.contributorNote}
                     honeypot={dossier.honeypot}

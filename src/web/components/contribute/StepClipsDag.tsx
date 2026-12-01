@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { getLanguageName, getLocalizedCountryOptions } from "../../../core/iso";
 import { t } from "../../i18n";
@@ -16,7 +16,7 @@ import type { UrlCheckEntry } from "./useUrlChecker";
 
 interface StepClipsDagProps {
   lang: string;
-  orderedLocales: string[];
+  contributionLocale: string;
   config: AppConfig;
   strings: Record<string, string>;
   creators: CreatorDraft[];
@@ -33,7 +33,7 @@ interface StepClipsDagProps {
 
 export const StepClipsDag: React.FC<StepClipsDagProps> = ({
   lang,
-  orderedLocales,
+  contributionLocale,
   config,
   strings,
   creators,
@@ -47,7 +47,6 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
   onUpdateStep,
   onRemoveStep,
 }) => {
-  const [showAllLocales, setShowAllLocales] = useState(false);
   const stepIds = contents.map((c) => c.id).filter(Boolean);
   const sortedPlatforms = useMemo(
     () => sortPlatformsForContribution(config.platforms),
@@ -59,24 +58,14 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
     const map = new Map<string, string>();
     contents.forEach((step, idx) => {
       const title =
-        (step.title[lang] ?? step.title[config.default_locale] ?? "").trim();
+        (step.title[contributionLocale] ?? step.title[config.default_locale] ?? "").trim();
       const label = title
         ? `${t(strings, "contribute.human_step_prefix")} ${idx + 1} · ${title}`
         : `${t(strings, "contribute.human_step_prefix")} ${idx + 1}`;
       map.set(step.id, showTechnical ? `${label} (${step.id})` : label);
     });
     return map;
-  }, [contents, lang, config.default_locale, strings, showTechnical]);
-
-  const localeTag = (code: string) => {
-    if (code === lang) {
-      return t(strings, "contribute.active_locale_tag");
-    }
-    if (code === config.default_locale) {
-      return t(strings, "contribute.pivot_locale_tag");
-    }
-    return t(strings, "contribute.optional_tag");
-  };
+  }, [contents, contributionLocale, config.default_locale, strings, showTechnical]);
 
   return (
     <section className="space-y-5">
@@ -87,17 +76,6 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
             : t(strings, "contribute.human_section_steps")}
         </h2>
         <div className="flex flex-wrap items-center gap-3">
-          {orderedLocales.length > 2 && (
-            <button
-              type="button"
-              onClick={() => setShowAllLocales((v) => !v)}
-              className="cursor-pointer text-xs text-lapis-ink hover:underline"
-            >
-              {showAllLocales
-                ? t(strings, "contribute.hide_extra_locales")
-                : `${t(strings, "contribute.show_all_locales")} (${orderedLocales.length})`}
-            </button>
-          )}
           <button
             type="button"
             onClick={onAddStep}
@@ -113,15 +91,6 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
         {contents.map((step, sIdx) => {
           const candidateParents = stepIds.filter((id) => id !== step.id);
           const isFocusedNewTrace = focusedStepIndex === sIdx;
-          const visibleLocales = showAllLocales
-            ? orderedLocales
-            : orderedLocales.filter(
-                (code) =>
-                  code === config.default_locale ||
-                  code === lang ||
-                  Boolean((step.title[code] ?? "").trim())
-              );
-
           return (
             <div
               key={`step-card-${step.id}-${sIdx}`}
@@ -205,52 +174,38 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                 </label>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                {visibleLocales.map((code) => (
-                  <label
-                    key={`step-${sIdx}-title-${code}`}
-                    className="block text-xs font-medium text-ink"
-                  >
-                    {t(strings, "contribute.step_title")} —{" "}
-                    {getLanguageName(code, lang)} ({localeTag(code)})
-                    <input
-                      type="text"
-                      value={step.title[code] ?? ""}
-                      onChange={(e) =>
-                        onUpdateStep(sIdx, {
-                          title: { ...step.title, [code]: e.target.value },
-                        })
-                      }
-                      className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
-                    />
-                  </label>
-                ))}
-              </div>
+              <label className="block text-xs font-medium text-ink">
+                {t(strings, "contribute.step_title")} —{" "}
+                {getLanguageName(contributionLocale, lang)}
+                <input
+                  type="text"
+                  value={step.title[contributionLocale] ?? ""}
+                  onChange={(e) =>
+                    onUpdateStep(sIdx, {
+                      title: { ...step.title, [contributionLocale]: e.target.value },
+                    })
+                  }
+                  className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                />
+              </label>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                {visibleLocales.map((code) => (
-                  <label
-                    key={`step-${sIdx}-desc-${code}`}
-                    className="block text-xs font-medium text-ink"
-                  >
-                    {t(strings, "contribute.step_description")} —{" "}
-                    {getLanguageName(code, lang)}
-                    <textarea
-                      rows={2}
-                      value={step.description[code] ?? ""}
-                      onChange={(e) =>
-                        onUpdateStep(sIdx, {
-                          description: {
-                            ...step.description,
-                            [code]: e.target.value,
-                          },
-                        })
-                      }
-                      className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
-                    />
-                  </label>
-                ))}
-              </div>
+              <label className="block text-xs font-medium text-ink">
+                {t(strings, "contribute.step_description")} —{" "}
+                {getLanguageName(contributionLocale, lang)}
+                <textarea
+                  rows={2}
+                  value={step.description[contributionLocale] ?? ""}
+                  onChange={(e) =>
+                    onUpdateStep(sIdx, {
+                      description: {
+                        ...step.description,
+                        [contributionLocale]: e.target.value,
+                      },
+                    })
+                  }
+                  className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink"
+                />
+              </label>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block text-xs font-medium text-ink">

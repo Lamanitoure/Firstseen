@@ -17,6 +17,7 @@ export type {
 export type RouteState =
   | { view: "home"; lang: string }
   | { view: "graph"; lang: string }
+  | { view: "signal-status"; lang: string; trackingId: string; accessToken?: string }
   | { view: "trend"; lang: string; trendId: string }
   | { view: "trend-analysis"; lang: string; trendId: string }
   | {

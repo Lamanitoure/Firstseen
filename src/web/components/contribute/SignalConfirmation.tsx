@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle2, FileSpreadsheet, Plus } from "lucide-react";
 import type { SignalCreateResult } from "../../../submissions/types";
 import { t } from "../../i18n";
 import type { RouteState } from "../../types";
+import { buildRoutePath } from "../../utils/localePreference";
 
 interface SignalConfirmationProps {
   lang: string;
@@ -23,6 +24,12 @@ export const SignalConfirmation: React.FC<SignalConfirmationProps> = ({
   onOpenDossier,
   onNavigate,
 }) => {
+  const statusRoute: RouteState = {
+    view: "signal-status",
+    lang,
+    trackingId: result.trackingId,
+    accessToken: result.trackingAccessToken,
+  };
   return (
     <div className="mx-auto max-w-3xl px-5 py-14 sm:px-8">
       <div className="border border-hairline bg-surface p-8">
@@ -36,6 +43,19 @@ export const SignalConfirmation: React.FC<SignalConfirmationProps> = ({
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
           {t(strings, "signal.confirm_next_steps")}
+        </p>
+        <a
+          href={buildRoutePath(statusRoute)}
+          onClick={(event) => {
+            event.preventDefault();
+            onNavigate(statusRoute);
+          }}
+          className="mt-3 inline-flex text-xs font-semibold text-lapis-ink underline underline-offset-4"
+        >
+          {t(strings, "signal.confirm_view_status")}
+        </a>
+        <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+          {t(strings, "signal.confirm_private_link")}
         </p>
 
         <dl className="mt-6 grid gap-4 border-y border-hairline py-5 sm:grid-cols-2">

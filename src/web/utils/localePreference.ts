@@ -145,6 +145,19 @@ export function parsePathname(
   if (section === "graph") {
     return { route: { view: "graph", lang }, hasExplicitLocale };
   }
+  if (section === "signal" && slug) {
+    const params = new URLSearchParams(options?.search ?? "");
+    const accessToken = params.get("access")?.trim() || undefined;
+    return {
+      route: {
+        view: "signal-status",
+        lang,
+        trackingId: decodeURIComponent(slug),
+        ...(accessToken ? { accessToken } : {}),
+      },
+      hasExplicitLocale,
+    };
+  }
   if (section === "moderation") {
     return { route: { view: "moderation", lang }, hasExplicitLocale };
   }
@@ -175,6 +188,12 @@ export function buildRoutePath(route: RouteState): string {
   }
   if (route.view === "graph") {
     return `/${route.lang}/graph/`;
+  }
+  if (route.view === "signal-status") {
+    const access = route.accessToken
+      ? `?access=${encodeURIComponent(route.accessToken)}`
+      : "";
+    return `/${route.lang}/signal/${encodeURIComponent(route.trackingId)}/${access}`;
   }
   if (route.view === "moderation") {
     return `/${route.lang}/moderation/`;

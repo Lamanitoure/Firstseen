@@ -303,6 +303,23 @@ test("single-language draft validates via validateDraftSubmission and end-to-end
       origin: "human",
     });
     assert.match(sigRes.trackingId, /^SIG-\d{4}-[0-9A-F]{4}$/);
+    assert.match(sigRes.trackingAccessToken, /^[A-Za-z0-9_-]{43}$/);
+    assert.deepEqual(
+      signalService.getPublicStatus(sigRes.trackingId, sigRes.trackingAccessToken),
+      {
+        trackingId: sigRes.trackingId,
+        status: "pending",
+        createdAt: signalService.getSignalById(sigRes.trackingId)!.createdAt,
+      }
+    );
+    assert.notEqual(
+      signalService.getSignalById(sigRes.trackingId)!.accessTokenHash,
+      sigRes.trackingAccessToken
+    );
+    assert.throws(
+      () => signalService.getPublicStatus(sigRes.trackingId, "not-the-private-token"),
+      (err: unknown) => err instanceof SignalServiceError && err.statusCode === 404
+    );
 
     // Hydrate into French-only candidate (no English strings)
     const frCandidateObj = buildCandidateTrendObject({

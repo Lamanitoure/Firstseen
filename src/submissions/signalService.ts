@@ -12,6 +12,11 @@ import type {
   UrlCheckResult,
 } from "./types";
 import { probeUrlReachability } from "./urlProber";
+import {
+  createSignalAccessToken,
+  hashSignalAccessToken,
+  matchesSignalAccessToken,
+} from "./signalAccess";
 
 export class SignalServiceError extends Error {
   readonly statusCode: number;
@@ -132,6 +137,7 @@ export class SignalService {
       trackingId = generateSignalId();
     }
 
+    const trackingAccessToken = createSignalAccessToken();
     const baseRecord: SignalRecord = {
       id: trackingId,
       mode: input.mode,
@@ -152,6 +158,7 @@ export class SignalService {
       matchedTrendIds: Array.from(matchedTrendIds).sort(),
       status: "pending",
       provider: this.remote ? "github" : "local",
+      accessTokenHash: hashSignalAccessToken(trackingAccessToken),
       createdAt: new Date().toISOString(),
     };
 
@@ -170,6 +177,20 @@ export class SignalService {
       origin: baseRecord.origin,
       matchedTrendIds: baseRecord.matchedTrendIds,
       urlCheck: baseRecord.urlCheck,
+      trackingAccessToken,
+    };
+  }
+
+  getPublicStatus(id: string, accessToken: string) {
+    const signal = this.repository.getById(id);
+    if (!signal || !matchesSignalAccessToken(accessToken, signal.accessTokenHash)) {
+      throw new SignalServiceError("Signal not found", 404);
+    }
+    return {
+      trackingId: signal.id,
+      status: signal.status,
+      createdAt: signal.createdAt,
+      ...(signal.promotedTrendId ? { promotedTrendId: signal.promotedTrendId } : {}),
     };
   }
 

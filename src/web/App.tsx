@@ -27,6 +27,9 @@ const StoryAnalysisView = React.lazy(async () => ({
 const ContributeBuilder = React.lazy(async () => ({
   default: (await import("./components/ContributeBuilder")).ContributeBuilder,
 }));
+const SignalStatusView = React.lazy(async () => ({
+  default: (await import("./components/contribute/SignalStatusView")).SignalStatusView,
+}));
 const ModerationView = React.lazy(async () => ({
   default: (await import("./components/moderation/ModerationView")).ModerationView,
 }));
@@ -138,6 +141,8 @@ export const App: React.FC = () => {
       document.title = `${t(strings, "global_graph.title")} — ${appName}`;
     } else if (route.view === "contribute") {
       document.title = `${t(strings, "contribute.title")} — ${appName}`;
+    } else if (route.view === "signal-status") {
+      document.title = `${t(strings, "signal.status_title")} — ${appName}`;
     } else if (route.view === "moderation") {
       document.title = `${t(strings, "moderation.title")} — ${appName}`;
     }
@@ -286,6 +291,16 @@ export const App: React.FC = () => {
                 targetTrendId={route.trendId}
                 signalId={route.signalId}
                 signalPrefill={route.signalPrefill}
+                onNavigate={navigate}
+              />
+            )}
+
+            {route.view === "signal-status" && (
+              <SignalStatusView
+                lang={route.lang}
+                strings={strings}
+                trackingId={route.trackingId}
+                accessToken={route.accessToken}
                 onNavigate={navigate}
               />
             )}

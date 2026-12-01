@@ -130,6 +130,8 @@ export interface SignalRecord {
   provider: SubmissionProvider;
   issueNumber?: number;
   issueUrl?: string;
+  /** Hash of the capability token used by the contributor's private status link. */
+  accessTokenHash?: string;
   createdAt: string;
   reviewedAt?: string;
   reviewNote?: string;
@@ -144,6 +146,16 @@ export interface SignalCreateResult {
   origin: SubmissionOrigin;
   matchedTrendIds: string[];
   urlCheck: UrlCheckResult;
+  /** Returned once after submission; never persisted in plaintext. */
+  trackingAccessToken: string;
+}
+
+/** The only signal information available through a contributor's private link. */
+export interface PublicSignalStatus {
+  trackingId: string;
+  status: SignalStatus;
+  createdAt: string;
+  promotedTrendId?: string;
 }
 
 export interface PublicServerFeatures {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { pickOriginalText } from "../../../core/iso";
 import { validateDraftSubmission } from "../../../core/validator";
-import { TrendSchema, type Trend } from "../../../schema/trend.schema";
+import type { Trend } from "../../../schema/trend.schema";
 import { compileTrendProposal } from "../../../submissions/proposal";
 import type {
   ContributionMode,
@@ -11,20 +11,22 @@ import { t } from "../../i18n";
 import type {
   AppConfig,
   ArchiveIndexPayload,
-  ExportedTrendPayload,
   RouteState,
 } from "../../types";
-import {
-  runDraftCrossCheckInRelate,
-  type DraftCrossCheckReport,
-} from "../../utils/relateCrossCheck";
 import type { ExistingTrendOption } from "./ContributeModeBar";
 import { buildHumanValidationDiagnostics, countIssuesByStep } from "./draftDiagnostics";
 import { createEmptySource, createEmptyStep, nextSequentialId, slugifyTrendName } from "./draftFactories";
-import { hydrateDraftFromSignal, hydrateDraftFromTrend } from "./draftHydration";
 import { collectArchiveMotifs } from "./draftMotifs";
 import { buildCandidateTrendObject, serializeTrendYaml } from "./draftSerialization";
-import type { ClaimDraft, ContentDraft, CreatorDraft, WizardStep } from "./draftTypes";
+import type {
+  ClaimDraft,
+  ContentDraft,
+  CreatorDraft,
+  HydratedContributeDraft,
+  WizardStep,
+} from "./draftTypes";
+import { useDossierCrossCheck } from "./useDossierCrossCheck";
+import { useDossierHydration } from "./useDossierHydration";
 import { useDossierSubmission } from "./useDossierSubmission";
 import { useSubmissionFeatures } from "./useSubmissionFeatures";
 import { useUrlChecker } from "./useUrlChecker";
@@ -100,10 +102,6 @@ export function useContributeDossier({
   ]);
   const [claims, setClaims] = useState<ClaimDraft[]>([]);
   const [focusedStepIndex, setFocusedStepIndex] = useState<number | null>(null);
-  const [hydrateLoading, setHydrateLoading] = useState(
-    () => isExistingTrend || Boolean(signalPrefill)
-  );
-  const [hydrateError, setHydrateError] = useState<string | null>(null);
   const [baseTrend, setBaseTrend] = useState<Trend | null>(null);
 
   const [copied, setCopied] = useState(false);
@@ -114,12 +112,6 @@ export function useContributeDossier({
   const [turnstileToken, setTurnstileToken] = useState("");
   const features = useSubmissionFeatures();
 
-  const [crossCheckEnabled, setCrossCheckEnabled] = useState(false);
-  const [crossCheckLoading, setCrossCheckLoading] = useState(false);
-  const [crossCheckError, setCrossCheckError] = useState<string | null>(null);
-  const [crossCheckReport, setCrossCheckReport] =
-    useState<DraftCrossCheckReport | null>(null);
-
   const urlChecker = useUrlChecker();
   const { scheduleCheck, checkNow, getEntry, collectDoneResults } = urlChecker;
 
@@ -128,17 +120,25 @@ export function useContributeDossier({
     [indexData?.trends]
   );
 
-  useEffect(() => {
-    if (!isExistingTrend && !signalPrefill) {
-      setBaseTrend(null);
-      return;
-    }
-    let cancelled = false;
+  const fixtureTrendIds = useMemo(
+    () =>
+      new Set(
+        (indexData?.trends ?? []).filter((e) => e.fixture).map((e) => e.id)
+      ),
+    [indexData?.trends]
+  );
 
-    const applyHydrated = (
-      hydrated: ReturnType<typeof hydrateDraftFromTrend>,
-      note?: string
-    ) => {
+  const crossCheck = useDossierCrossCheck({
+    trendId,
+    motifsRaw,
+    creators,
+    contents,
+    platforms: config.platforms,
+    excludedTrendIds: fixtureTrendIds,
+  });
+
+  const applyHydrated = useCallback(
+    (hydrated: HydratedContributeDraft, note?: string) => {
       setTrendId(hydrated.trendId);
       setKind(hydrated.kind);
       setNames(hydrated.names);
@@ -150,80 +150,25 @@ export function useContributeDossier({
       setContents(hydrated.contents);
       setClaims(hydrated.claims);
       setFocusedStepIndex(hydrated.focusedStepIndex);
-      if (note !== undefined) {
-        setContributorNote(note);
-      }
+      if (note !== undefined) setContributorNote(note);
       setActiveStep(mode === "earlier_trace" ? 2 : 1);
-      setCrossCheckEnabled(true);
-    };
+      crossCheck.setCrossCheckEnabled(true);
+    },
+    [mode, crossCheck.setCrossCheckEnabled]
+  );
 
-    if (signalPrefill && (!isExistingTrend || !effectiveTargetTrendId)) {
-      const dossier = hydrateDraftFromSignal(
-        signalPrefill,
-        config,
-        null,
-        existingTrendIds
-      );
-      applyHydrated(dossier.draft, dossier.contributorNote);
-      setBaseTrend(null);
-      setHydrateLoading(false);
-      if (signalPrefill.evidenceUrl) {
-        scheduleCheck(signalPrefill.evidenceUrl);
-      }
-      return;
-    }
-
-    if (!effectiveTargetTrendId) return;
-    setHydrateLoading(true);
-    setHydrateError(null);
-
-    fetch(`/data/${encodeURIComponent(effectiveTargetTrendId)}.json`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json() as Promise<ExportedTrendPayload>;
-      })
-      .then((payload) => {
-        if (cancelled) return;
-        const parsedBaseTrend = TrendSchema.safeParse(payload);
-        setBaseTrend(parsedBaseTrend.success ? parsedBaseTrend.data : null);
-        if (signalPrefill) {
-          const dossier = hydrateDraftFromSignal(
-            signalPrefill,
-            config,
-            payload,
-            existingTrendIds
-          );
-          applyHydrated(dossier.draft, dossier.contributorNote);
-          if (signalPrefill.evidenceUrl) {
-            scheduleCheck(signalPrefill.evidenceUrl);
-          }
-        } else {
-          const hydrated = hydrateDraftFromTrend(payload, mode, config);
-          applyHydrated(hydrated);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setHydrateError(t(strings, "contribute.prefill_failed"));
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setHydrateLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
+  const { hydrateLoading, hydrateError } = useDossierHydration({
     isExistingTrend,
-    effectiveTargetTrendId,
+    targetTrendId: effectiveTargetTrendId,
     mode,
-    config,
-    strings,
     signalPrefill,
+    config,
     existingTrendIds,
-    scheduleCheck,
-  ]);
+    strings,
+    onBaseTrend: setBaseTrend,
+    onHydrated: applyHydrated,
+    onEvidenceUrl: scheduleCheck,
+  });
 
   // Auto-generate clean kebab-case trend ID when adding a new trend unless manually edited
   useEffect(() => {
@@ -238,14 +183,6 @@ export function useContributeDossier({
     nameOriginLocale,
     existingTrendIds,
   ]);
-
-  const fixtureTrendIds = useMemo(
-    () =>
-      new Set(
-        (indexData?.trends ?? []).filter((e) => e.fixture).map((e) => e.id)
-      ),
-    [indexData?.trends]
-  );
 
   const publicTrendCount = useMemo(
     () => (indexData?.trends ?? []).filter((e) => !e.fixture).length,
@@ -318,64 +255,14 @@ export function useContributeDossier({
     ]
   );
 
-  const crossCheckDraft = useMemo(
-    () => ({
-      trendId,
-      motifs: motifsRaw
-        .split(",")
-        .map((m) => m.trim())
-        .filter(Boolean),
-      creators: creators.map((c) => ({
-        id: c.id,
-        display: c.display,
-        ...(c.ref.trim() ? { ref: c.ref.trim() } : {}),
-      })),
-      contents: contents.map((c) => ({
-        id: c.id,
-        platform: c.platform,
-        account: c.account,
-        published: c.published,
-        url: c.url,
-      })),
-    }),
-    [trendId, motifsRaw, creators, contents]
-  );
-
-  const executeCrossCheck = useCallback(async () => {
-    setCrossCheckLoading(true);
-    setCrossCheckError(null);
-    try {
-      const report = await runDraftCrossCheckInRelate(
-        crossCheckDraft,
-        config.platforms,
-        fixtureTrendIds
-      );
-      setCrossCheckReport(report);
-    } catch (err) {
-      setCrossCheckError(
-        err instanceof Error ? err.message : "Relate cross-check failed"
-      );
-    } finally {
-      setCrossCheckLoading(false);
-    }
-  }, [crossCheckDraft, config.platforms, fixtureTrendIds]);
-
-  useEffect(() => {
-    if (!crossCheckEnabled) return;
-    const timer = window.setTimeout(() => {
-      void executeCrossCheck();
-    }, 280);
-    return () => window.clearTimeout(timer);
-  }, [crossCheckEnabled, executeCrossCheck]);
-
   const handleScheduleUrlCheck = useCallback(
     (url: string) => {
       scheduleCheck(url);
       if (url.trim().startsWith("https://")) {
-        setCrossCheckEnabled(true);
+        crossCheck.setCrossCheckEnabled(true);
       }
     },
-    [scheduleCheck]
+    [scheduleCheck, crossCheck.setCrossCheckEnabled]
   );
 
   const handleBlurUrlCheck = useCallback(
@@ -556,11 +443,7 @@ export function useContributeDossier({
     submitting: submission.submitting,
     submitError: submission.submitError,
     submittedResult: submission.submittedResult,
-    crossCheckEnabled,
-    setCrossCheckEnabled,
-    crossCheckLoading,
-    crossCheckError,
-    crossCheckReport,
+    ...crossCheck,
     publicTrendCount,
     trendTitleById,
     existingTrendOptions,
@@ -575,7 +458,6 @@ export function useContributeDossier({
     getUrlEntry: getEntry,
     handleScheduleUrlCheck,
     handleBlurUrlCheck,
-    executeCrossCheck,
     handleCopy,
     addCreator,
     addStep,

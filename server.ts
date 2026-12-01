@@ -24,6 +24,7 @@ import { resolveModerationRuntimeConfig } from "./src/submissions/moderationConf
 import { createSubmissionsRouter } from "./src/submissions/routes";
 import { SubmissionService } from "./src/submissions/service";
 import { SignalService } from "./src/submissions/signalService";
+import { resolveSubmissionStorageDir } from "./src/submissions/storageConfig";
 
 async function startServer(): Promise<void> {
   const isProd = process.env.NODE_ENV === "production";
@@ -49,12 +50,6 @@ async function startServer(): Promise<void> {
   // Ensure /data/*.json, rules.json, cypher-seed.json, llms.txt, sitemap.xml, and robots.txt are fresh
   rebuildArtifacts();
 
-  const storageDir = path.join(ROOT, ".firstseen-data");
-  const localStore = new LocalSubmissionStore({
-    storageDir,
-    trendsDir: TRENDS_DIR,
-  });
-  const signalStore = new LocalSignalStore({ storageDir });
   const ghConfig = resolveGitHubConfig({
     token: process.env.GITHUB_TOKEN,
     repoSlug: process.env.GITHUB_REPO,
@@ -62,6 +57,17 @@ async function startServer(): Promise<void> {
     baseBranch: process.env.GITHUB_BASE_BRANCH,
   });
   const githubAdapter = ghConfig ? new GitHubSubmissionAdapter(ghConfig) : null;
+  const storageDir = resolveSubmissionStorageDir({
+    rootDir: ROOT,
+    configuredDir: process.env.FIRSTSEEN_STORAGE_DIR,
+    nodeEnv: process.env.NODE_ENV,
+    githubConfigured: Boolean(githubAdapter),
+  });
+  const localStore = new LocalSubmissionStore({
+    storageDir,
+    trendsDir: TRENDS_DIR,
+  });
+  const signalStore = new LocalSignalStore({ storageDir });
   const archiveRuntime = {
     getTrends: archive.getTrends,
     reloadArchive: archive.reloadArchive,

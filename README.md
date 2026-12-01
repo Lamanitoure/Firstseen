@@ -96,6 +96,7 @@ Copy `.env.example` to `.env` (or configure environment variables in your host s
 | `TURNSTILE_SITE_KEY` | Cloudflare Turnstile public site key | Optional; falls back to honeypot + rate limiting |
 | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile server secret | Required alongside `TURNSTILE_SITE_KEY` |
 | `FIRSTSEEN_FIXTURES` | Set `1` to include `demo-dance` fixture | Excluded from public views by default |
+| `FIRSTSEEN_STORAGE_DIR` | Local moderation queue directory | Required for local queue mode in production; mount persistent storage here |
 
 > **Zero-cost cloud persistence pattern:** Running `server.ts` on a free Node container (e.g. Render) with `GITHUB_TOKEN` configured keeps submissions durable as Pull Requests in GitHub without relying on ephemeral container disk storage.
 

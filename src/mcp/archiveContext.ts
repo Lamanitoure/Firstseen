@@ -1,4 +1,3 @@
-import path from "node:path";
 import { createArchiveRuntime } from "../archive/runtime";
 import { ROOT } from "../core/config";
 import { TRENDS_DIR } from "../core/loader";
@@ -13,6 +12,7 @@ import { LocalSignalStore } from "../submissions/localSignalStore";
 import { LocalSubmissionStore } from "../submissions/localStore";
 import { SubmissionService } from "../submissions/service";
 import { SignalService } from "../submissions/signalService";
+import { resolveSubmissionStorageDir } from "../submissions/storageConfig";
 
 export interface ArchiveMcpContext {
   config: AppConfig;
@@ -32,12 +32,6 @@ export function createStandaloneMcpContext(): ArchiveMcpContext {
   const archive = createArchiveRuntime({ includeFixtures });
   const { config, locales } = archive;
 
-  const storageDir = path.join(ROOT, ".firstseen-data");
-  const localStore = new LocalSubmissionStore({
-    storageDir,
-    trendsDir: TRENDS_DIR,
-  });
-  const signalStore = new LocalSignalStore({ storageDir });
   const ghConfig = resolveGitHubConfig({
     token: process.env.GITHUB_TOKEN,
     repoSlug: process.env.GITHUB_REPO,
@@ -45,6 +39,17 @@ export function createStandaloneMcpContext(): ArchiveMcpContext {
     baseBranch: process.env.GITHUB_BASE_BRANCH,
   });
   const githubAdapter = ghConfig ? new GitHubSubmissionAdapter(ghConfig) : null;
+  const storageDir = resolveSubmissionStorageDir({
+    rootDir: ROOT,
+    configuredDir: process.env.FIRSTSEEN_STORAGE_DIR,
+    nodeEnv: process.env.NODE_ENV,
+    githubConfigured: Boolean(githubAdapter),
+  });
+  const localStore = new LocalSubmissionStore({
+    storageDir,
+    trendsDir: TRENDS_DIR,
+  });
+  const signalStore = new LocalSignalStore({ storageDir });
 
   const runtime = {
     getTrends: archive.getTrends,

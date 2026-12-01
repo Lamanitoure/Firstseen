@@ -13,6 +13,7 @@ import { resolveModerationRuntimeConfig } from "../src/submissions/moderationCon
 import { PersistentStoreCorruptionError } from "../src/submissions/persistence";
 import { createSlidingWindowLimiter } from "../src/submissions/rateLimit";
 import { SubmissionService, SubmissionServiceError } from "../src/submissions/service";
+import { resolveSubmissionStorageDir } from "../src/submissions/storageConfig";
 import {
   ArchiveProposalSchema,
   compileTrendProposal,
@@ -296,6 +297,35 @@ test("production moderation configuration requires stable secrets and disables p
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("production local queue requires an explicit storage directory", () => {
+  assert.throws(
+    () =>
+      resolveSubmissionStorageDir({
+        rootDir: "/archive",
+        nodeEnv: "production",
+        githubConfigured: false,
+      }),
+    /FIRSTSEEN_STORAGE_DIR/
+  );
+  assert.equal(
+    resolveSubmissionStorageDir({
+      rootDir: "/archive",
+      nodeEnv: "production",
+      githubConfigured: false,
+      configuredDir: "/mounted/queue",
+    }),
+    "/mounted/queue"
+  );
+  assert.equal(
+    resolveSubmissionStorageDir({
+      rootDir: "/archive",
+      nodeEnv: "production",
+      githubConfigured: true,
+    }),
+    "/archive/.firstseen-data"
+  );
 });
 
 test("LocalSubmissionStore surfaces corrupted data instead of hiding the moderation queue", () => {

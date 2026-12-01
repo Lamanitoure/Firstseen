@@ -1,6 +1,5 @@
 import React from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { getLanguageName } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
 import type { ClaimDraft, CreatorDraft } from "./contributeDraft";
@@ -8,7 +7,6 @@ import { SourceListEditor } from "./SourceListEditor";
 import type { UrlCheckEntry } from "./useUrlChecker";
 
 interface StepClaimsReviewProps {
-  lang: string;
   contributionLocale: string;
   config: AppConfig;
   strings: Record<string, string>;
@@ -26,7 +24,6 @@ interface StepClaimsReviewProps {
 }
 
 export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
-  lang,
   contributionLocale,
   config,
   strings,
@@ -143,8 +140,7 @@ export const StepClaimsReview: React.FC<StepClaimsReviewProps> = ({
                 </div>
 
                 <label className="block text-xs font-medium text-ink">
-                  {t(strings, "contribute.claim_text")} —{" "}
-                  {getLanguageName(contributionLocale, lang)}
+                  {t(strings, "contribute.claim_text")}
                   <textarea
                     rows={2}
                     value={claim.text[contributionLocale] ?? ""}

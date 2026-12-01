@@ -324,7 +324,6 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
 
               {dossier.activeStep === 3 && (
                 <StepClaimsReview
-                  lang={lang}
                   contributionLocale={dossier.contributionLocale}
                   config={config}
                   strings={strings}

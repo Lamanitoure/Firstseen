@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { getLanguageName, getLocalizedCountryOptions } from "../../../core/iso";
+import { getLocalizedCountryOptions } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
 import {
@@ -175,8 +175,7 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
               </div>
 
               <label className="block text-xs font-medium text-ink">
-                {t(strings, "contribute.step_title")} —{" "}
-                {getLanguageName(contributionLocale, lang)}
+                {t(strings, "contribute.step_title")}
                 <input
                   type="text"
                   value={step.title[contributionLocale] ?? ""}
@@ -190,8 +189,7 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
               </label>
 
               <label className="block text-xs font-medium text-ink">
-                {t(strings, "contribute.step_description")} —{" "}
-                {getLanguageName(contributionLocale, lang)}
+                {t(strings, "contribute.step_description")}
                 <textarea
                   rows={2}
                   value={step.description[contributionLocale] ?? ""}

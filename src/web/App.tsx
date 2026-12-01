@@ -15,11 +15,13 @@ import {
 } from "./utils/localePreference";
 import { AppFooter } from "./components/AppFooter";
 import { HomeExplorer } from "./components/HomeExplorer";
-import { StoryView } from "./components/StoryView";
 import { TopBar } from "./components/TopBar";
 
 const GlobalGraphExplorer = React.lazy(async () => ({
   default: (await import("./components/GlobalGraphExplorer")).GlobalGraphExplorer,
+}));
+const StoryView = React.lazy(async () => ({
+  default: (await import("./components/StoryView")).StoryView,
 }));
 const StoryAnalysisView = React.lazy(async () => ({
   default: (await import("./components/StoryAnalysisView")).StoryAnalysisView,
@@ -257,17 +259,17 @@ export const App: React.FC = () => {
             />
           )}
 
-          {route.view === "trend" && (
-            <StoryView
-              trendId={route.trendId}
-              lang={route.lang}
-              config={config}
-              strings={strings}
-              onNavigate={navigate}
-            />
-          )}
-
           <React.Suspense fallback={<RouteLoading />}>
+            {route.view === "trend" && (
+              <StoryView
+                trendId={route.trendId}
+                lang={route.lang}
+                config={config}
+                strings={strings}
+                onNavigate={navigate}
+              />
+            )}
+
             {route.view === "graph" && (
               <GlobalGraphExplorer
                 lang={route.lang}

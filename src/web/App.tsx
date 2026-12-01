@@ -319,7 +319,7 @@ export const App: React.FC = () => {
         </div>
       </main>
 
-      <AppFooter config={config} strings={strings} />
+      <AppFooter strings={strings} />
     </div>
   );
 };

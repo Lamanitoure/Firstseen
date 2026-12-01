@@ -21,23 +21,12 @@ import {
   type DraftCrossCheckReport,
 } from "../../utils/relateCrossCheck";
 import type { ExistingTrendOption } from "./ContributeModeBar";
-import {
-  buildCandidateTrendObject,
-  buildHumanValidationDiagnostics,
-  collectArchiveMotifs,
-  countIssuesByStep,
-  createEmptySource,
-  createEmptyStep,
-  hydrateDraftFromSignal,
-  hydrateDraftFromTrend,
-  nextSequentialId,
-  serializeTrendYaml,
-  slugifyTrendName,
-  type ClaimDraft,
-  type ContentDraft,
-  type CreatorDraft,
-  type WizardStep,
-} from "./contributeDraft";
+import { buildHumanValidationDiagnostics, countIssuesByStep } from "./draftDiagnostics";
+import { createEmptySource, createEmptyStep, nextSequentialId, slugifyTrendName } from "./draftFactories";
+import { hydrateDraftFromSignal, hydrateDraftFromTrend } from "./draftHydration";
+import { collectArchiveMotifs } from "./draftMotifs";
+import { buildCandidateTrendObject, serializeTrendYaml } from "./draftSerialization";
+import type { ClaimDraft, ContentDraft, CreatorDraft, WizardStep } from "./draftTypes";
 import { useUrlChecker } from "./useUrlChecker";
 
 export interface UseContributeDossierInput {

@@ -9,7 +9,7 @@ import {
   sortPlatformsForContribution,
 } from "../../utils/platformMeta";
 import { ArchiveDetailsDrawer } from "./ArchiveDetailsDrawer";
-import type { ContentDraft, CreatorDraft } from "./contributeDraft";
+import type { ContentDraft, CreatorDraft } from "./draftTypes";
 import { SourceListEditor } from "./SourceListEditor";
 import { UrlHealthBadge } from "./UrlHealthBadge";
 import type { UrlCheckEntry } from "./useUrlChecker";

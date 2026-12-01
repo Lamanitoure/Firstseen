@@ -4,7 +4,7 @@ import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
 import { ClipDerivationEditor } from "./ClipDerivationEditor";
 import { ClipMediaFields } from "./ClipMediaFields";
-import type { ContentDraft } from "./contributeDraft";
+import type { ContentDraft } from "./draftTypes";
 
 interface ArchiveDetailsDrawerProps {
   step: ContentDraft;

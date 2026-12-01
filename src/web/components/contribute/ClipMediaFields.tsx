@@ -1,6 +1,6 @@
 import React from "react";
 import { t } from "../../i18n";
-import type { ContentDraft } from "./contributeDraft";
+import type { ContentDraft } from "./draftTypes";
 
 interface ClipMediaFieldsProps {
   step: ContentDraft;

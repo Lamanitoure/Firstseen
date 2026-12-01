@@ -1,11 +1,8 @@
 import React from "react";
 import { formatMotifLabel } from "../../../core/motifs";
 import { t } from "../../i18n";
-import {
-  parseMotifsCsv,
-  toggleMotifInCsv,
-  type ArchiveMotifSuggestion,
-} from "./contributeDraft";
+import { parseMotifsCsv, toggleMotifInCsv } from "./draftMotifs";
+import type { ArchiveMotifSuggestion } from "./draftTypes";
 
 interface OptionalTrendDetailsProps {
   strings: Record<string, string>;

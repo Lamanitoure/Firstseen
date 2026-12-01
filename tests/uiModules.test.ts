@@ -11,7 +11,6 @@ import {
 import { RelateBackend } from "../src/graph/queries";
 import {
   buildCandidateTrendObject,
-  buildContributionIssueHref,
   collectArchiveMotifs,
   countIssuesByStep,
   createEmptyStep,
@@ -565,12 +564,6 @@ test("contributeDraft auto-detects URL platforms, counts issues by wizard step, 
 
   const yaml = serializeTrendYaml(validCandidate);
   assert.ok(yaml.includes("id: sample-step-test"));
-  const issueHref = buildContributionIssueHref(
-    "https://github.com/example/firstseen/",
-    "Sample Step Test",
-    yaml
-  );
-  assert.ok(issueHref?.startsWith("https://github.com/example/firstseen/issues/new?"));
 });
 
 test("carousel helpers wrap indices, detect YouTube letterboxing, and locate country slides", async () => {

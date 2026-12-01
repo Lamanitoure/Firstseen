@@ -2,7 +2,7 @@ import React from "react";
 import { Plus } from "lucide-react";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
-import type { DerivationDraft } from "./contributeDraft";
+import type { DerivationDraft } from "./draftTypes";
 
 interface ClipDerivationEditorProps {
   stepId: string;

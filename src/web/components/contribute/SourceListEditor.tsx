@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
-import { createEmptySource, type SourceDraft } from "./contributeDraft";
+import { createEmptySource } from "./draftFactories";
+import type { SourceDraft } from "./draftTypes";
 import { UrlHealthBadge } from "./UrlHealthBadge";
 import type { UrlCheckEntry } from "./useUrlChecker";
 

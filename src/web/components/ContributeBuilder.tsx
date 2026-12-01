@@ -10,10 +10,8 @@ import type { AppConfig, ArchiveIndexPayload, RouteState } from "../types";
 import { ContributeLaneSwitch } from "./contribute/ContributeLaneSwitch";
 import { ContributeModeBar } from "./contribute/ContributeModeBar";
 import { CrossCheckPanel } from "./contribute/CrossCheckPanel";
-import {
-  resolveContributeLane,
-  type WizardStep,
-} from "./contribute/contributeDraft";
+import type { WizardStep } from "./contribute/draftTypes";
+import { resolveContributeLane } from "./contribute/draftWorkflow";
 import { ExportValidationAside } from "./contribute/ExportValidationAside";
 import { SignalExpressForm } from "./contribute/SignalExpressForm";
 import { StepClaimsReview } from "./contribute/StepClaimsReview";

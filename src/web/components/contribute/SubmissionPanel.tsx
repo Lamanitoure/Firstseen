@@ -2,7 +2,7 @@ import React from "react";
 import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import type { ContributionMode } from "../../../submissions/types";
 import { t } from "../../i18n";
-import type { HumanDiagnostic, WizardStep } from "./contributeDraft";
+import type { HumanDiagnostic, WizardStep } from "./draftTypes";
 import { TurnstileField } from "./TurnstileField";
 
 interface SubmissionPanelProps {

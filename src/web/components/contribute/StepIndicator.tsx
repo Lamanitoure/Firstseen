@@ -1,6 +1,6 @@
 import React from "react";
 import { t } from "../../i18n";
-import type { WizardStep } from "./contributeDraft";
+import type { WizardStep } from "./draftTypes";
 
 interface StepIndicatorProps {
   activeStep: WizardStep;

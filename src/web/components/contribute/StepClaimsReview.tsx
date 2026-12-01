@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
-import type { ClaimDraft, CreatorDraft } from "./contributeDraft";
+import type { ClaimDraft, CreatorDraft } from "./draftTypes";
 import { SourceListEditor } from "./SourceListEditor";
 import type { UrlCheckEntry } from "./useUrlChecker";
 

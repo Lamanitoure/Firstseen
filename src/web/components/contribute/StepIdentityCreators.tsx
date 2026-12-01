@@ -3,10 +3,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { getLanguageName } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig } from "../../types";
-import {
-  type ArchiveMotifSuggestion,
-  type CreatorDraft,
-} from "./contributeDraft";
+import type { ArchiveMotifSuggestion, CreatorDraft } from "./draftTypes";
 import { OptionalTrendDetails } from "./OptionalTrendDetails";
 import { OriginalNameLocaleOverride } from "./OriginalNameLocaleOverride";
 

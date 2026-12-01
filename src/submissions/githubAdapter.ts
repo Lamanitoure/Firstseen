@@ -100,7 +100,7 @@ function buildPrBodyMarkdown(input: {
   ];
   if (summary.earliestBefore && summary.earliestAfter) {
     lines.push(
-      `- **Earliest trace**: ${summary.earliestBefore} → **${summary.earliestAfter}**${summary.isEarlierTrace ? " (earlier trace found)" : ""}`
+      `- **Earliest trace**: ${summary.earliestBefore} to **${summary.earliestAfter}**${summary.isEarlierTrace ? " (earlier trace found)" : ""}`
     );
   } else if (summary.earliestAfter) {
     lines.push(`- **Earliest trace**: ${summary.earliestAfter}`);

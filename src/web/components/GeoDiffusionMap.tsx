@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { ArrowRight } from "lucide-react";
 import { getCountryName } from "../../core/iso";
 import { t } from "../i18n";
 import type { ExportedTrendPayload } from "../types";
@@ -111,8 +112,15 @@ export const GeoDiffusionMap: React.FC<GeoDiffusionMapProps> = ({
   return (
     <div className="border border-stage-border bg-stage p-5 text-stage-ink">
       <div className="mb-4 flex flex-wrap items-center justify-end gap-2 text-xs text-stage-muted">
-        <span className="font-mono-tabular text-lapis-bright">
-          {points.map((p) => p.code).join(" → ")}
+        <span className="inline-flex flex-wrap items-center gap-1 font-mono-tabular text-lapis-bright">
+          {points.map((point, index) => (
+            <React.Fragment key={point.code}>
+              <span>{point.code}</span>
+              {index < points.length - 1 && (
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              )}
+            </React.Fragment>
+          ))}
         </span>
       </div>
 

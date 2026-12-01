@@ -142,16 +142,18 @@ export const StoryConnections: React.FC<StoryConnectionsProps> = ({
                         />
                         <span>{b.to_country ?? b.to_id.toUpperCase()}</span>
                       </div>
-                      <p className="mt-0.5 truncate text-[11px] text-ink-muted">
-                        {b.from_country ? getCountryName(b.from_country, lang) : "—"} →{" "}
-                        {b.to_country ? getCountryName(b.to_country, lang) : "—"}
+                      <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-ink-muted">
+                        <span>{b.from_country ? getCountryName(b.from_country, lang) : "—"}</span>
+                        <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span>{b.to_country ? getCountryName(b.to_country, lang) : "—"}</span>
                       </p>
                     </div>
 
                     <div className="shrink-0 text-end font-mono-tabular text-[11px] text-ink-muted">
-                      <p className="text-ink">
-                        {getPlatformDisplayName(b.from_platform, config.platforms, strings)} →{" "}
-                        {getPlatformDisplayName(b.to_platform, config.platforms, strings)}
+                      <p className="flex items-center justify-end gap-1 text-ink">
+                        <span>{getPlatformDisplayName(b.from_platform, config.platforms, strings)}</span>
+                        <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span>{getPlatformDisplayName(b.to_platform, config.platforms, strings)}</span>
                       </p>
                       <p dir="ltr">{b.published}</p>
                     </div>

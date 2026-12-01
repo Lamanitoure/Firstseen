@@ -1,5 +1,5 @@
 import React from "react";
-import { ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { getCountryName, pickLocalizedText } from "../../../core/iso";
 import { t } from "../../i18n";
 import type { AppConfig, ExportedTrendPayload } from "../../types";
@@ -108,9 +108,10 @@ export const StoryStepCard: React.FC<StoryStepCardProps> = ({
                 key={`${d.id}-${d.type}`}
                 type="button"
                 onClick={() => onSelectStep(d.id)}
-                className="cursor-pointer rounded-md border border-white/20 bg-white/10 px-2 py-0.5 font-mono-tabular text-[11px] text-white transition-colors hover:bg-white/20"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-white/20 bg-white/10 px-2 py-0.5 font-mono-tabular text-[11px] text-white transition-colors hover:bg-white/20"
               >
-                ← {t(strings, `derive.${d.type}`, d.type)}
+                <ArrowLeft className="h-3 w-3 rtl:rotate-180" aria-hidden="true" />
+                {t(strings, `derive.${d.type}`, d.type)}
               </button>
             ))}
           </div>

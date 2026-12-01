@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import {
   Bot,
+  ArrowRight,
   Check,
   ChevronDown,
   ChevronUp,
@@ -172,8 +173,9 @@ export const ModerationCard: React.FC<ModerationCardProps> = ({
               {t(strings, "moderation.earliest_trace")}:{" "}
             </span>
             {item.summary.earliestBefore ? (
-              <span className="font-mono-tabular">
-                {item.summary.earliestBefore} →{" "}
+              <span className="inline-flex items-center gap-1 font-mono-tabular">
+                <span>{item.summary.earliestBefore}</span>
+                <ArrowRight className="h-3 w-3 text-lapis-ink" aria-hidden="true" />
                 <strong className="text-lapis-ink">
                   {item.summary.earliestAfter}
                 </strong>

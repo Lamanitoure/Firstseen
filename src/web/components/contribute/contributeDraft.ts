@@ -25,7 +25,7 @@ export function resolveContributeLane(options: {
   ) {
     return "dossier";
   }
-  return "express";
+  return "dossier";
 }
 
 export function parseApproxPublishedDate(raw?: string): {

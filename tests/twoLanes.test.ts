@@ -122,7 +122,7 @@ test("signalDraft validates express signal fields and builds submission & cross-
 });
 
 test("resolveContributeLane, parseApproxPublishedDate, and formatMotifLabel behave cleanly", () => {
-  assert.equal(resolveContributeLane({}), "express");
+  assert.equal(resolveContributeLane({}), "dossier");
   assert.equal(resolveContributeLane({ initialLane: "dossier" }), "dossier");
   assert.equal(
     resolveContributeLane({ mode: "earlier_trace", targetTrendId: "renegade-dance" }),

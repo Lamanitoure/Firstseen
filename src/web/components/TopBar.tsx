@@ -90,10 +90,10 @@ export const TopBar: React.FC<TopBarProps> = ({
             {t(strings, "nav.graph")}
           </a>
           <a
-            href={`/${lang}/contribute/`}
+            href={`/${lang}/contribute/?lane=dossier`}
             onClick={(e) => {
               e.preventDefault();
-              onNavigate({ view: "contribute", lang });
+              onNavigate({ view: "contribute", lang, lane: "dossier" });
             }}
             className={`shrink-0 whitespace-nowrap transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis sm:hidden ${
               route.view === "contribute"
@@ -116,10 +116,10 @@ export const TopBar: React.FC<TopBarProps> = ({
             onChangeLocale={onChangeLocale}
           />
           <a
-            href={`/${lang}/contribute/`}
+            href={`/${lang}/contribute/?lane=dossier`}
             onClick={(e) => {
               e.preventDefault();
-              onNavigate({ view: "contribute", lang });
+              onNavigate({ view: "contribute", lang, lane: "dossier" });
             }}
             className="fs-button-primary hidden shrink-0 whitespace-nowrap px-4 py-2 text-xs tracking-wide sm:inline-block"
           >

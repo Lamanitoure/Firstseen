@@ -253,6 +253,16 @@ test("localePreference defaults to English, honors stored overrides, and preserv
     buildRoutePath(analysisParsed.route),
     "/fr/trend/renegade-dance/analysis/"
   );
+
+  const contributeParsed = parsePathname("/fr/contribute/", localesWithArFirst, "en");
+  assert.deepEqual(contributeParsed.route, {
+    view: "contribute",
+    lang: "fr",
+  });
+  assert.equal(
+    buildRoutePath({ view: "contribute", lang: "fr", lane: "dossier" }),
+    "/fr/contribute/?lane=dossier"
+  );
 });
 
 test("getLocaleDirection detects RTL for Arabic and LTR for other locales", () => {

@@ -73,6 +73,8 @@
   "global_graph.path_desc": "احسب أقصر مسار openCypher يربط أي كيانين عبر الاتجاهات والسمات والمنشئين والدول والمنصات.",
   "global_graph.path_from": "كيان البداية",
   "global_graph.path_to": "كيان الهدف",
+  "global_graph.path_search": "ابحث بالاسم أو البلد أو المنصة…",
+  "global_graph.path_no_matches": "لا يوجد كيان رسم بياني مطابق.",
   "global_graph.path_find": "إيجاد المسار",
   "global_graph.path_clear": "مسح المسار",
   "global_graph.path_hops": "خطوات",

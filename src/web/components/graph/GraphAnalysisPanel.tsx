@@ -8,6 +8,10 @@ import type {
   EntityPathResult,
 } from "../../utils/relateAnalysis";
 import type { GlobalGraphNode, GlobalGraphSnapshot } from "../../utils/relateRuntime";
+import {
+  GraphNodeSearchPicker,
+  type GraphNodeSearchOption,
+} from "./GraphNodeSearchPicker";
 
 export type GraphAnalysisMode = "explore" | "hubs" | "path";
 
@@ -75,6 +79,19 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
       return formatNodeLabel(a).localeCompare(formatNodeLabel(b));
     });
   }, [snapshot, formatNodeLabel]);
+
+  const pathNodeOptions = useMemo<GraphNodeSearchOption[]>(
+    () =>
+      sortedNodes.map((node) => ({
+        key: node.key,
+        label: `[${t(
+          strings,
+          `global_graph.node_${node.kind.toLowerCase()}`,
+          node.kind
+        )}] ${formatNodeLabel(node)}`,
+      })),
+    [sortedNodes, strings, formatNodeLabel]
+  );
 
   const nodeLabelByKey = useMemo(() => {
     const map = new Map<string, string>();
@@ -227,41 +244,25 @@ export const GraphAnalysisPanel: React.FC<GraphAnalysisPanelProps> = ({
       {mode === "path" && (
         <div className="border-t border-stage-border py-4 sm:py-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-            <label className="min-w-0 sm:col-span-5">
-              <span className="mb-1 block font-mono-tabular text-[11px] text-stage-muted">
-                {t(strings, "global_graph.path_from")}
-              </span>
-              <select
-                value={pathSourceKey}
-                onChange={(e) => onChangePathSource(e.target.value)}
-                className="fs-stage-control w-full min-w-0 bg-stage px-3 py-2 text-xs text-stage-ink"
-              >
-                {sortedNodes.map((node) => (
-                  <option key={node.key} value={node.key}>
-                    [{t(strings, `global_graph.node_${node.kind.toLowerCase()}`, node.kind)}]{" "}
-                    {formatNodeLabel(node)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="min-w-0 sm:col-span-5">
+              <GraphNodeSearchPicker
+                label={t(strings, "global_graph.path_from")}
+                strings={strings}
+                options={pathNodeOptions}
+                selectedKey={pathSourceKey}
+                onSelect={onChangePathSource}
+              />
+            </div>
 
-            <label className="min-w-0 sm:col-span-5">
-              <span className="mb-1 block font-mono-tabular text-[11px] text-stage-muted">
-                {t(strings, "global_graph.path_to")}
-              </span>
-              <select
-                value={pathTargetKey}
-                onChange={(e) => onChangePathTarget(e.target.value)}
-                className="fs-stage-control w-full min-w-0 bg-stage px-3 py-2 text-xs text-stage-ink"
-              >
-                {sortedNodes.map((node) => (
-                  <option key={node.key} value={node.key}>
-                    [{t(strings, `global_graph.node_${node.kind.toLowerCase()}`, node.kind)}]{" "}
-                    {formatNodeLabel(node)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="min-w-0 sm:col-span-5">
+              <GraphNodeSearchPicker
+                label={t(strings, "global_graph.path_to")}
+                strings={strings}
+                options={pathNodeOptions}
+                selectedKey={pathTargetKey}
+                onSelect={onChangePathTarget}
+              />
+            </div>
 
             <div className="flex items-end sm:col-span-2">
               <button

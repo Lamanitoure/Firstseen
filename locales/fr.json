@@ -73,6 +73,8 @@
   "global_graph.path_desc": "Calculez le plus court chemin openCypher reliant deux entités à travers tendances, motifs, créateurs, pays ou plateformes.",
   "global_graph.path_from": "Entité d’origine",
   "global_graph.path_to": "Entité cible",
+  "global_graph.path_search": "Rechercher par nom, pays, plateforme…",
+  "global_graph.path_no_matches": "Aucune entité du graphe correspondante.",
   "global_graph.path_find": "Tracer le chemin",
   "global_graph.path_clear": "Effacer le chemin",
   "global_graph.path_hops": "sauts",

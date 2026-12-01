@@ -73,6 +73,8 @@
   "global_graph.path_desc": "トレンド、モチーフ、クリエイター、国、プラットフォームを横断して任意の2要素間の最短 openCypher 経路を計算します。",
   "global_graph.path_from": "起点エンティティ",
   "global_graph.path_to": "終点エンティティ",
+  "global_graph.path_search": "名前、国、プラットフォームで検索…",
+  "global_graph.path_no_matches": "一致するグラフ要素がありません。",
   "global_graph.path_find": "経路を検索",
   "global_graph.path_clear": "経路をクリア",
   "global_graph.path_hops": "ホップ",

@@ -73,6 +73,8 @@
   "global_graph.path_desc": "Compute the shortest openCypher semantic path linking any two entities across trends, motifs, creators, countries, or platforms.",
   "global_graph.path_from": "Origin entity",
   "global_graph.path_to": "Target entity",
+  "global_graph.path_search": "Search by name, country, platform…",
+  "global_graph.path_no_matches": "No matching graph entity.",
   "global_graph.path_find": "Find path",
   "global_graph.path_clear": "Clear path",
   "global_graph.path_hops": "hops",

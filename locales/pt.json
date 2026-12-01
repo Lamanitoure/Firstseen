@@ -73,6 +73,8 @@
   "global_graph.path_desc": "Calcula o caminho semântico mais curto em openCypher ligando duas entidades entre tendências, motivos, criadores, países ou plataformas.",
   "global_graph.path_from": "Entidade de origem",
   "global_graph.path_to": "Entidade de destino",
+  "global_graph.path_search": "Pesquise por nome, país ou plataforma…",
+  "global_graph.path_no_matches": "Nenhuma entidade do grafo encontrada.",
   "global_graph.path_find": "Encontrar percurso",
   "global_graph.path_clear": "Limpar percurso",
   "global_graph.path_hops": "saltos",

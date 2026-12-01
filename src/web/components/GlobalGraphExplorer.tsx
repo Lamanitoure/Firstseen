@@ -38,6 +38,7 @@ import {
   collectNeighborKeys,
   excludeFixtureGraphNodes,
   filterGlobalGraph,
+  focusGlobalGraph,
   NODE_KIND_ORDER,
 } from "./graph/globalGraphUtils";
 
@@ -77,6 +78,7 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
   const [analysisMode, setAnalysisMode] = useState<GraphAnalysisMode>("hubs");
   const [kindFilter, setKindFilter] = useState<"all" | GlobalNodeKind>("all");
   const [selectedNodeKey, setSelectedNodeKey] = useState<string | null>(null);
+  const [focusNodeKey, setFocusNodeKey] = useState<string | null>(null);
 
   const [hubs, setHubs] = useState<CrossTrendHubResult[]>([]);
   const [hubsLoading, setHubsLoading] = useState(false);
@@ -180,7 +182,14 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
     setHubsLoading(true);
     try {
       const { hubs: rawHubs, cypher } = await queryCrossTrendHubsInRelate();
-      setHubs(filterHubsByKind(rawHubs, "all", fixtureTrendIds));
+      const publicHubs = filterHubsByKind(rawHubs, "all", fixtureTrendIds);
+      setHubs(publicHubs);
+      const strongestHub = publicHubs[0];
+      if (strongestHub) {
+        const strongestHubKey = hubToNodeKey(strongestHub);
+        setFocusNodeKey(strongestHubKey);
+        setSelectedNodeKey(strongestHubKey);
+      }
       setQueryText(cypher);
       await executeQuery(cypher);
     } finally {
@@ -197,10 +206,18 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
   const handleChangeMode = (nextMode: GraphAnalysisMode) => {
     setAnalysisMode(nextMode);
     if (nextMode === "hubs") {
-      void loadHubs();
+      const strongestHub = hubs[0];
+      if (strongestHub) {
+        const strongestHubKey = hubToNodeKey(strongestHub);
+        setFocusNodeKey(strongestHubKey);
+        setSelectedNodeKey(strongestHubKey);
+      } else {
+        void loadHubs();
+      }
     }
-    if (nextMode === "path") {
+    if (nextMode === "path" || nextMode === "explore") {
       setKindFilter("all");
+      setFocusNodeKey(null);
     }
   };
 
@@ -224,8 +241,8 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
   );
 
   const visibleGraph = useMemo(
-    () => filterGlobalGraph(snapshot, kindFilter),
-    [snapshot, kindFilter]
+    () => focusGlobalGraph(filterGlobalGraph(snapshot, kindFilter), focusNodeKey),
+    [snapshot, kindFilter, focusNodeKey]
   );
 
   const selectedNode = useMemo(
@@ -263,6 +280,7 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
     if (node) {
       setKindFilter("all");
       setPathResult(null);
+      setFocusNodeKey(key);
       handleSelectNode(node);
     }
   };
@@ -271,6 +289,7 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
     if (!snapshot || !pathSourceKey || !pathTargetKey) return;
     setPathLoading(true);
     setKindFilter("all");
+    setFocusNodeKey(null);
     try {
       const result = await findEntityPathInRelate(
         pathSourceKey,
@@ -369,7 +388,10 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
             </span>
             <button
               type="button"
-              onClick={() => setKindFilter("all")}
+              onClick={() => {
+                setKindFilter("all");
+                setFocusNodeKey(null);
+              }}
               aria-pressed={kindFilter === "all"}
               className={`cursor-pointer whitespace-nowrap border px-2.5 py-1 transition-colors ${
                 kindFilter === "all"
@@ -383,7 +405,10 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
               <button
                 key={kind}
                 type="button"
-                onClick={() => setKindFilter(kind)}
+                onClick={() => {
+                  setKindFilter(kind);
+                  setFocusNodeKey(null);
+                }}
                 aria-pressed={kindFilter === kind}
                 className={`cursor-pointer whitespace-nowrap border px-2.5 py-1 transition-colors ${
                   kindFilter === kind
@@ -401,6 +426,19 @@ export const GlobalGraphExplorer: React.FC<GlobalGraphExplorerProps> = ({
             {visibleGraph.edges.length} {t(strings, "global_graph.stats_edges")}
           </p>
         </div>
+
+        {focusNodeKey && (
+          <div className="flex items-center justify-between gap-3 border-b border-stage-border py-3 text-xs">
+            <p className="text-stage-muted">{t(strings, "global_graph.focus_active")}</p>
+            <button
+              type="button"
+              onClick={() => setFocusNodeKey(null)}
+              className="fs-stage-control cursor-pointer px-2.5 py-1 text-stage-ink"
+            >
+              {t(strings, "global_graph.focus_clear")}
+            </button>
+          </div>
+        )}
 
         {loading ? (
           <div className="fs-stage-surface mt-6 p-12 text-center font-mono-tabular text-sm text-stage-muted">

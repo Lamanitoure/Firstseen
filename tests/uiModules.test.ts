@@ -24,6 +24,7 @@ import {
   computeGlobalGraphLayout,
   excludeFixtureGraphNodes,
   filterGlobalGraph,
+  focusGlobalGraph,
 } from "../src/web/components/graph/globalGraphUtils";
 import {
   buildArchiveSearchEngine,
@@ -333,6 +334,14 @@ test("globalGraphUtils filters snapshots by node kind, computes 3-column layout,
     ["trend:t1", "country:ZA"]
   );
   assert.equal(countryFiltered.edges.length, 1);
+
+  const focused = focusGlobalGraph(snapshot, "trend:t1");
+  assert.deepEqual(
+    focused.nodes.map((n) => n.key),
+    ["motif:dance", "trend:t1", "country:ZA"]
+  );
+  assert.equal(focused.edges.length, 2);
+  assert.equal(focusGlobalGraph(snapshot, "missing").nodes.length, snapshot.nodes.length);
 
   const neighbors = collectNeighborKeys(snapshot.edges, "trend:t1");
   assert.deepEqual(Array.from(neighbors).sort(), ["country:ZA", "motif:dance"]);

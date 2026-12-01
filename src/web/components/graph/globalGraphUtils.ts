@@ -107,6 +107,25 @@ export function filterGlobalGraph(
   };
 }
 
+/** Keeps one entity and its immediate evidence relationships for focused reading. */
+export function focusGlobalGraph(
+  snapshot: GlobalGraphSnapshot,
+  focusNodeKey: string | null
+): GlobalGraphSnapshot {
+  if (!focusNodeKey || !snapshot.nodes.some((node) => node.key === focusNodeKey)) {
+    return snapshot;
+  }
+
+  const includedKeys = collectNeighborKeys(snapshot.edges, focusNodeKey);
+  includedKeys.add(focusNodeKey);
+  return {
+    nodes: snapshot.nodes.filter((node) => includedKeys.has(node.key)),
+    edges: snapshot.edges.filter(
+      (edge) => includedKeys.has(edge.from) && includedKeys.has(edge.to)
+    ),
+  };
+}
+
 export function computeGlobalGraphLayout(nodes: GlobalGraphNode[]): {
   width: number;
   height: number;

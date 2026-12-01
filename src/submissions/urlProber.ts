@@ -1,6 +1,7 @@
 import dns from "node:dns/promises";
 import net from "node:net";
 import type { UrlCheckResult } from "./types";
+import { requestPinnedUrl } from "./pinnedHttpClient";
 
 const BLOCKED_HOSTNAMES = new Set([
   "localhost",
@@ -116,13 +117,14 @@ export async function probeUrlReachability(
   const maxRedirects = options?.maxRedirects ?? 3;
   const lookupFn =
     options?.lookupFn ?? ((hostname: string) => dns.lookup(hostname, { all: true }));
-  const fetchFn = options?.fetchFn ?? fetch;
+  const fetchFn = options?.fetchFn;
 
   let currentUrl = initial;
   let redirected = false;
 
   for (let hop = 0; hop <= maxRedirects; hop += 1) {
     const host = currentUrl.hostname.toLowerCase();
+    let address: string;
     if (net.isIP(host) !== 0) {
       if (isBlockedIpAddress(host)) {
         return {
@@ -133,6 +135,7 @@ export async function probeUrlReachability(
           checkedAt,
         };
       }
+      address = host;
     } else {
       let resolved: Array<{ address: string }>;
       try {
@@ -155,6 +158,7 @@ export async function probeUrlReachability(
           checkedAt,
         };
       }
+      address = resolved[0]!.address;
     }
 
     const controller = new AbortController();
@@ -169,17 +173,22 @@ export async function probeUrlReachability(
         },
       };
 
-      let response = await fetchFn(currentUrl.toString(), {
-        ...commonInit,
-        method: "HEAD",
-      });
+      const request = async (method: "HEAD" | "GET") =>
+        fetchFn
+          ? fetchFn(currentUrl.toString(), { ...commonInit, method })
+          : requestPinnedUrl({
+              url: currentUrl,
+              address,
+              method,
+              signal: controller.signal,
+              headers: commonInit.headers as Record<string, string>,
+            });
+
+      let response = await request("HEAD");
 
       if (response.status === 405 || response.status === 501) {
         await response.body?.cancel();
-        response = await fetchFn(currentUrl.toString(), {
-          ...commonInit,
-          method: "GET",
-        });
+        response = await request("GET");
       }
 
       const location = response.headers.get("location");

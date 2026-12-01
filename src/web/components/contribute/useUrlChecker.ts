@@ -6,9 +6,9 @@ export type UrlCheckEntry =
   | { state: "done"; result: UrlCheckResult }
   | { state: "error" };
 
-function looksLikeHttpUrl(raw: string): boolean {
+function looksLikeHttpsUrl(raw: string): boolean {
   const trimmed = raw.trim();
-  if (!trimmed.startsWith("https://") && !trimmed.startsWith("http://")) {
+  if (!trimmed.startsWith("https://")) {
     return false;
   }
   try {
@@ -37,7 +37,7 @@ export function useUrlChecker() {
 
   const checkNow = useCallback(async (rawUrl: string) => {
     const url = rawUrl.trim();
-    if (!looksLikeHttpUrl(url)) return;
+    if (!looksLikeHttpsUrl(url)) return;
 
     const existing = entriesRef.current[url];
     if (existing && (existing.state === "checking" || existing.state === "done")) {
@@ -65,7 +65,7 @@ export function useUrlChecker() {
   const scheduleCheck = useCallback(
     (rawUrl: string) => {
       const url = rawUrl.trim();
-      if (!looksLikeHttpUrl(url)) return;
+      if (!looksLikeHttpsUrl(url)) return;
       const existing = entriesRef.current[url];
       if (existing?.state === "done") return;
 

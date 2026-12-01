@@ -1,8 +1,13 @@
 import { ID_REGEX } from "../schema/trend.schema";
 import { load as loadYaml } from "js-yaml";
-import { z } from "zod";
-import { ArchiveProposalSchema, type ArchiveProposal } from "./proposal";
+import type { ArchiveProposal } from "./proposal";
 import { TrendSchema } from "../schema/trend.schema";
+import type { GitHubRepoConfig } from "./githubConfig";
+import { buildSignalIssueBody } from "./githubSignalIssue";
+import {
+  buildSubmissionPullRequestBody,
+  parseGitHubSubmissionManifest,
+} from "./githubSubmissionManifest";
 import type {
   PullRequestTrendSnapshot,
   RemoteSignalGateway,
@@ -14,149 +19,9 @@ import type {
   StoredSubmission,
   SubmissionDiffSummary,
 } from "./types";
-
-export interface GitHubRepoConfig {
-  token: string;
-  owner: string;
-  repo: string;
-  baseBranch?: string;
-}
-
-export function resolveGitHubConfig(options: {
-  token?: string;
-  repoSlug?: string;
-  repoUrl?: string;
-  baseBranch?: string;
-}): GitHubRepoConfig | null {
-  const token = (options.token ?? "").trim();
-  if (!token) return null;
-
-  const slug = (options.repoSlug ?? "").trim();
-  if (slug && slug.includes("/")) {
-    const [owner, repo] = slug.split("/").map((s) => s.trim());
-    if (owner && repo) {
-      return { token, owner, repo, baseBranch: options.baseBranch?.trim() || undefined };
-    }
-  }
-
-  const rawUrl = (options.repoUrl ?? "").trim();
-  if (rawUrl) {
-    try {
-      const parsed = new URL(rawUrl);
-      const parts = parsed.pathname.split("/").filter(Boolean);
-      if (parsed.hostname.includes("github.com") && parts.length >= 2) {
-        return {
-          token,
-          owner: parts[0],
-          repo: parts[1].replace(/\.git$/, ""),
-          baseBranch: options.baseBranch?.trim() || undefined,
-        };
-      }
-    } catch {
-      return null;
-    }
-  }
-
-  return null;
-}
-
-const GitHubSubmissionManifestSchema = z.object({
-  version: z.literal(1),
-  mode: z.enum(["new", "correction", "earlier_trace"]),
-  proposal: ArchiveProposalSchema,
-});
-
-type GitHubSubmissionManifest = z.infer<typeof GitHubSubmissionManifestSchema>;
-
-function submissionManifestComment(manifest: GitHubSubmissionManifest): string {
-  return `<!-- firstseen-proposal\n${JSON.stringify(manifest)}\n-->`;
-}
-
-/** Reads only the machine manifest that First Seen embeds in its own PRs. */
-export function parseGitHubSubmissionManifest(
-  body: string | null | undefined
-): GitHubSubmissionManifest | null {
-  const match = (body ?? "").match(/<!--\s*firstseen-proposal\s*\n([\s\S]*?)\n\s*-->/i);
-  if (!match) return null;
-  try {
-    const parsed = GitHubSubmissionManifestSchema.safeParse(JSON.parse(match[1]));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
-}
-
-function buildPrBodyMarkdown(input: {
-  trackingId: string;
-  summary: SubmissionDiffSummary;
-  proposal: ArchiveProposal;
-}): string {
-  const { trackingId, summary, proposal } = input;
-  const lines: string[] = [
-    `### ${summary.trendTitle} (\`${summary.trendId}\`)`,
-    "",
-    `- **Tracking ID**: \`${trackingId}\``,
-    `- **Type**: \`${summary.mode}\``,
-  ];
-  if (summary.earliestBefore && summary.earliestAfter) {
-    lines.push(
-      `- **Earliest trace**: ${summary.earliestBefore} to **${summary.earliestAfter}**${summary.isEarlierTrace ? " (earlier trace found)" : ""}`
-    );
-  } else if (summary.earliestAfter) {
-    lines.push(`- **Earliest trace**: ${summary.earliestAfter}`);
-  }
-  if (summary.addedSteps.length > 0) {
-    lines.push("", "#### Added steps");
-    for (const s of summary.addedSteps) {
-      lines.push(`- \`${s.id}\` (${s.published}) — ${s.title} (<${s.url}>)`);
-    }
-  }
-  if (summary.modifiedSteps.length > 0) {
-    lines.push("", "#### Modified steps");
-    for (const s of summary.modifiedSteps) {
-      lines.push(`- \`${s.id}\` (${s.published}) — ${s.title}`);
-    }
-  }
-  if (summary.contributorNote) {
-    lines.push("", "#### Contributor note", summary.contributorNote);
-  }
-  lines.push(
-    "",
-    submissionManifestComment({
-      version: 1,
-      mode: summary.mode,
-      proposal,
-    })
-  );
-  return lines.join("\n");
-}
-
-function buildSignalIssueBodyMarkdown(signal: SignalRecord): string {
-  const lines: string[] = [
-    `### Express Signal: ${signal.trendTitle}`,
-    "",
-    `- **Tracking ID**: \`${signal.id}\``,
-    `- **Mode**: \`${signal.mode}\``,
-    `- **Origin**: \`${signal.origin}\`${signal.agentName ? ` (${signal.agentName})` : ""}`,
-    `- **Locale**: \`${signal.locale}\``,
-    `- **Evidence URL**: <${signal.evidenceUrl}>`,
-    `- **Platform**: \`${signal.platform}\``,
-  ];
-  if (signal.targetTrendId) {
-    lines.push(`- **Target trend**: \`${signal.targetTrendId}\``);
-  }
-  if (signal.publishedApprox) {
-    lines.push(`- **Approximate date**: \`${signal.publishedApprox}\``);
-  }
-  if (signal.country) {
-    lines.push(`- **Country**: \`${signal.country}\``);
-  }
-  if (signal.matchedTrendIds.length > 0) {
-    lines.push(`- **Archive matches**: ${signal.matchedTrendIds.map((id) => `\`${id}\``).join(", ")}`);
-  }
-  lines.push("", "#### Note", signal.note);
-  return lines.join("\n");
-}
+export { resolveGitHubConfig } from "./githubConfig";
+export type { GitHubRepoConfig } from "./githubConfig";
+export { parseGitHubSubmissionManifest } from "./githubSubmissionManifest";
 
 export class GitHubSubmissionAdapter
   implements RemoteSubmissionGateway, RemoteSignalGateway
@@ -268,7 +133,7 @@ export class GitHubSubmissionAdapter
           title: prTitle,
           head: branchName,
           base: baseBranch,
-          body: buildPrBodyMarkdown(input),
+          body: buildSubmissionPullRequestBody(input),
         }),
       }
     );
@@ -422,7 +287,7 @@ export class GitHubSubmissionAdapter
         method: "POST",
         body: JSON.stringify({
           title: `${titlePrefix} ${signal.trendTitle} (${signal.id})`,
-          body: buildSignalIssueBodyMarkdown(signal),
+          body: buildSignalIssueBody(signal),
           labels: ["signal"],
         }),
       }

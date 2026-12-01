@@ -454,11 +454,11 @@ test("contributeDraft auto-detects URL platforms, counts issues by wizard step, 
   const validResult = validateTrendObject(validCandidate, config);
   assert.equal(validResult.valid, true);
 
-  const frenchOnlyCandidate = buildCandidateTrendObject({
-    trendId: "contribution-francaise",
+  const frenchContributionWithEnglishName = buildCandidateTrendObject({
+    trendId: "contribution-francaise-nom-anglais",
     kind: "dance",
-    names: { fr: "Contribution française" },
-    nameOriginLocale: "fr",
+    names: { en: "English Challenge Name" },
+    nameOriginLocale: "en",
     aliasesRaw: "",
     motifsRaw: "hand-clap",
     summaries: { fr: "Une contribution saisie dans une seule langue prise en charge." },
@@ -484,8 +484,8 @@ test("contributeDraft auto-detects URL platforms, counts issues by wizard step, 
     claims: [],
     defaultLocale: config.default_locale,
   });
-  assert.equal(validateDraftSubmission(frenchOnlyCandidate, config).valid, true);
-  assert.equal(validateTrendObject(frenchOnlyCandidate, config).valid, false);
+  assert.equal(validateDraftSubmission(frenchContributionWithEnglishName, config).valid, true);
+  assert.equal(validateTrendObject(frenchContributionWithEnglishName, config).valid, false);
 
   const webStep = createEmptyStep(
     1,

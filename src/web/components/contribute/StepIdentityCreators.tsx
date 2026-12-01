@@ -8,6 +8,7 @@ import {
   type CreatorDraft,
 } from "./contributeDraft";
 import { OptionalTrendDetails } from "./OptionalTrendDetails";
+import { OriginalNameLocaleOverride } from "./OriginalNameLocaleOverride";
 
 interface StepIdentityCreatorsProps {
   lang: string;
@@ -21,6 +22,7 @@ interface StepIdentityCreatorsProps {
   trendId: string;
   kind: string;
   names: Record<string, string>;
+  nameOriginLocale: string;
   aliasesRaw: string;
   motifsRaw: string;
   summaries: Record<string, string>;
@@ -29,6 +31,7 @@ interface StepIdentityCreatorsProps {
   onChangeContributionLocale: (v: string) => void;
   onChangeKind: (v: string) => void;
   onChangeNames: (v: Record<string, string>) => void;
+  onChangeNameOriginLocale: (v: string) => void;
   onChangeAliases: (v: string) => void;
   onChangeMotifs: (v: string) => void;
   onChangeSummaries: (v: Record<string, string>) => void;
@@ -49,6 +52,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
   trendId,
   kind,
   names,
+  nameOriginLocale,
   aliasesRaw,
   motifsRaw,
   summaries,
@@ -57,6 +61,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
   onChangeContributionLocale,
   onChangeKind,
   onChangeNames,
+  onChangeNameOriginLocale,
   onChangeAliases,
   onChangeMotifs,
   onChangeSummaries,
@@ -122,13 +127,23 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
           {t(strings, "contribute.trend_name")}
           <input
             type="text"
-            value={names[contributionLocale] ?? ""}
+            value={names[nameOriginLocale] ?? ""}
             onChange={(e) =>
-              onChangeNames({ ...names, [contributionLocale]: e.target.value })
+              onChangeNames({ ...names, [nameOriginLocale]: e.target.value })
             }
             className="fs-control mt-1.5 w-full bg-paper px-3 py-2 text-sm text-ink"
           />
         </label>
+
+        {!isExistingTrend && (
+          <OriginalNameLocaleOverride
+            lang={lang}
+            nameOriginLocale={nameOriginLocale}
+            supportedContributionLocales={supportedContributionLocales}
+            strings={strings}
+            onChange={onChangeNameOriginLocale}
+          />
+        )}
 
         <label className="block text-xs font-medium text-ink">
           {t(strings, "contribute.summary")}

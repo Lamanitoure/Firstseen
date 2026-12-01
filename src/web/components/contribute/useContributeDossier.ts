@@ -488,11 +488,8 @@ export function useContributeDossier({
   const changeContributionLocale = useCallback(
     (locale: string) => {
       setContributionLocale(locale);
-      if (!isExistingTrend) {
-        setNameOriginLocale(locale);
-      }
     },
-    [isExistingTrend]
+    []
   );
 
   const handleApplyCreatorRef = (creatorLocalId: string, ref: string) => {

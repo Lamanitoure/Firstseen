@@ -57,7 +57,7 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
             className={`min-h-36 rounded-xl border p-5 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
               pendingMode === "earlier_trace"
                 ? "border-lapis bg-lapis text-paper shadow-sm"
-                : "border-hairline bg-surface text-ink hover:border-lapis"
+                : "border-lapis/45 bg-lapis/10 text-ink hover:border-lapis hover:bg-lapis/15"
             }`}
           >
             <span className="flex items-center gap-2 text-sm font-semibold">
@@ -84,7 +84,7 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
             className={`min-h-36 rounded-xl border p-5 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
               pendingMode === "correction"
                 ? "border-lapis bg-lapis text-paper shadow-sm"
-                : "border-hairline bg-surface text-ink hover:border-lapis"
+                : "border-hairline bg-stone-warm text-ink hover:border-lapis hover:bg-surface"
             }`}
           >
             <span className="flex items-center gap-2 text-sm font-semibold">

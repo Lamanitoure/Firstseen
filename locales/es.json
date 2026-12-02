@@ -291,6 +291,7 @@
   "contribute.mode_correction_short": "Proponer una corrección",
   "contribute.mode_earlier_description": "Añade una publicación fechada antes de la primera traza conocida de esta ficha.",
   "contribute.mode_correction_description": "Corrige un dato existente con una fuente verificable.",
+  "contribute.existing_alternative_eyebrow": "Trabajar en una ficha existente",
   "contribute.existing_alternative_prompt": "¿Prefieres intervenir en una tendencia existente?",
   "contribute.select_existing_trend": "Ficha existente",
   "contribute.select_existing_placeholder": "Selecciona una ficha",

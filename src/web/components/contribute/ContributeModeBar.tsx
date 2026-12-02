@@ -40,24 +40,40 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
 
   if (mode === "new") {
     return (
-      <section className="mt-6">
-        <p className="text-sm leading-relaxed text-ink-muted">
-          {t(strings, "contribute.existing_alternative_prompt")}
-        </p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <section className="fs-surface mt-6 overflow-hidden">
+        <div className="border-b border-hairline bg-stone-warm/70 px-5 py-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-lapis-ink">
+            {t(strings, "contribute.existing_alternative_eyebrow")}
+          </p>
+          <p className="mt-1 font-display text-xl font-semibold text-ink">
+            {t(strings, "contribute.existing_alternative_prompt")}
+          </p>
+        </div>
+        <div className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5">
           <button
             type="button"
             disabled={!hasExisting}
             onClick={() => setPendingMode("earlier_trace")}
-            className={`fs-surface cursor-pointer p-4 text-start transition-colors hover:border-lapis disabled:cursor-not-allowed disabled:opacity-40 ${
-              pendingMode === "earlier_trace" ? "border-lapis" : ""
+            className={`min-h-36 rounded-xl border p-5 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+              pendingMode === "earlier_trace"
+                ? "border-lapis bg-lapis text-paper shadow-sm"
+                : "border-hairline bg-surface text-ink hover:border-lapis"
             }`}
           >
-            <span className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <Clock className="h-4 w-4 text-lapis-ink" aria-hidden="true" />
+            <span className="flex items-center gap-2 text-sm font-semibold">
+              <Clock
+                className={`h-4 w-4 ${
+                  pendingMode === "earlier_trace" ? "text-paper" : "text-lapis-ink"
+                }`}
+                aria-hidden="true"
+              />
               {t(strings, "contribute.mode_earlier_short")}
             </span>
-            <span className="mt-2 block text-xs leading-relaxed text-ink-muted">
+            <span
+              className={`mt-2 block text-xs leading-relaxed ${
+                pendingMode === "earlier_trace" ? "text-paper/80" : "text-ink-muted"
+              }`}
+            >
               {t(strings, "contribute.mode_earlier_description")}
             </span>
           </button>
@@ -65,15 +81,26 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
             type="button"
             disabled={!hasExisting}
             onClick={() => setPendingMode("correction")}
-            className={`fs-surface cursor-pointer p-4 text-start transition-colors hover:border-lapis disabled:cursor-not-allowed disabled:opacity-40 ${
-              pendingMode === "correction" ? "border-lapis" : ""
+            className={`min-h-36 rounded-xl border p-5 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+              pendingMode === "correction"
+                ? "border-lapis bg-lapis text-paper shadow-sm"
+                : "border-hairline bg-surface text-ink hover:border-lapis"
             }`}
           >
-            <span className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <PencilLine className="h-4 w-4 text-lapis-ink" aria-hidden="true" />
+            <span className="flex items-center gap-2 text-sm font-semibold">
+              <PencilLine
+                className={`h-4 w-4 ${
+                  pendingMode === "correction" ? "text-paper" : "text-lapis-ink"
+                }`}
+                aria-hidden="true"
+              />
               {t(strings, "contribute.mode_correction_short")}
             </span>
-            <span className="mt-2 block text-xs leading-relaxed text-ink-muted">
+            <span
+              className={`mt-2 block text-xs leading-relaxed ${
+                pendingMode === "correction" ? "text-paper/80" : "text-ink-muted"
+              }`}
+            >
               {t(strings, "contribute.mode_correction_description")}
             </span>
           </button>

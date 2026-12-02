@@ -291,6 +291,7 @@
   "contribute.mode_correction_short": "修正を提案",
   "contribute.mode_earlier_description": "この記録で確認されている最初の痕跡より前の日付の投稿を追加します。",
   "contribute.mode_correction_description": "検証可能な根拠を添えて、既存の情報を修正します。",
+  "contribute.existing_alternative_eyebrow": "既存の記録を編集する",
   "contribute.existing_alternative_prompt": "既存のトレンドを編集しますか？",
   "contribute.select_existing_trend": "対象の記録",
   "contribute.select_existing_placeholder": "記録を選択",

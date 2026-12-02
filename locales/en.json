@@ -291,6 +291,7 @@
   "contribute.mode_correction_short": "Propose a correction",
   "contribute.mode_earlier_description": "Add a post dated before this record’s earliest known trace.",
   "contribute.mode_correction_description": "Correct an existing fact with verifiable supporting evidence.",
+  "contribute.existing_alternative_eyebrow": "Work on an existing record",
   "contribute.existing_alternative_prompt": "Would you rather work on an existing trend?",
   "contribute.select_existing_trend": "Existing record",
   "contribute.select_existing_placeholder": "Select a record",

@@ -291,6 +291,7 @@
   "contribute.mode_correction_short": "اقتراح تصحيح",
   "contribute.mode_earlier_description": "أضف منشورًا مؤرخًا قبل أقدم أثر معروف في هذا السجل.",
   "contribute.mode_correction_description": "صحّح معلومة قائمة بمصدر قابل للتحقق.",
+  "contribute.existing_alternative_eyebrow": "العمل على سجل قائم",
   "contribute.existing_alternative_prompt": "هل تفضّل العمل على اتجاه موجود؟",
   "contribute.select_existing_trend": "السجل الحالي",
   "contribute.select_existing_placeholder": "اختر سجلاً",

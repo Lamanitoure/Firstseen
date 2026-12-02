@@ -24,7 +24,7 @@ export const ExistingRecordWorkflowContext: React.FC<
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lapis-pale text-lapis-ink">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lapis/10 text-lapis-ink">
             <Icon className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>

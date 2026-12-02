@@ -44,30 +44,47 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
         <p className="text-sm leading-relaxed text-ink-muted">
           {t(strings, "contribute.existing_alternative_prompt")}
         </p>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <button
             type="button"
             disabled={!hasExisting}
             onClick={() => setPendingMode("earlier_trace")}
-            className="fs-button-primary inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+            className={`fs-surface cursor-pointer p-4 text-start transition-colors hover:border-lapis disabled:cursor-not-allowed disabled:opacity-40 ${
+              pendingMode === "earlier_trace" ? "border-lapis" : ""
+            }`}
           >
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-            {t(strings, "contribute.mode_earlier_short")}
+            <span className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <Clock className="h-4 w-4 text-lapis-ink" aria-hidden="true" />
+              {t(strings, "contribute.mode_earlier_short")}
+            </span>
+            <span className="mt-2 block text-xs leading-relaxed text-ink-muted">
+              {t(strings, "contribute.mode_earlier_description")}
+            </span>
           </button>
           <button
             type="button"
             disabled={!hasExisting}
             onClick={() => setPendingMode("correction")}
-            className="fs-button-primary inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+            className={`fs-surface cursor-pointer p-4 text-start transition-colors hover:border-lapis disabled:cursor-not-allowed disabled:opacity-40 ${
+              pendingMode === "correction" ? "border-lapis" : ""
+            }`}
           >
-            <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
-            {t(strings, "contribute.mode_correction_short")}
+            <span className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <PencilLine className="h-4 w-4 text-lapis-ink" aria-hidden="true" />
+              {t(strings, "contribute.mode_correction_short")}
+            </span>
+            <span className="mt-2 block text-xs leading-relaxed text-ink-muted">
+              {t(strings, "contribute.mode_correction_description")}
+            </span>
           </button>
         </div>
         {pendingMode && (
-          <div className="fs-surface mt-3 flex flex-wrap items-end gap-3 p-3">
+          <div className="fs-surface mt-3 flex flex-wrap items-end gap-3 border-s-2 border-lapis p-4">
             <div className="w-full" aria-live="polite">
-              <p className="text-sm font-semibold text-ink">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-lapis-ink">
+                {t(strings, "contribute.workflow_select_record_label")}
+              </p>
+              <p className="mt-1 text-sm font-semibold text-ink">
                 {selectingEarlierTrace
                   ? t(strings, "contribute.title_earlier_trace")
                   : t(strings, "contribute.title_correction")}

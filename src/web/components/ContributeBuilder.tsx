@@ -12,6 +12,7 @@ import { ContributeModeBar } from "./contribute/ContributeModeBar";
 import { CrossCheckPanel } from "./contribute/CrossCheckPanel";
 import type { WizardStep } from "./contribute/draftTypes";
 import { resolveContributeLane } from "./contribute/draftWorkflow";
+import { ExistingRecordWorkflowContext } from "./contribute/ExistingRecordWorkflowContext";
 import { ExportValidationAside } from "./contribute/ExportValidationAside";
 import { SignalExpressForm } from "./contribute/SignalExpressForm";
 import { StepClaimsReview } from "./contribute/StepClaimsReview";
@@ -110,20 +111,19 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
           ? t(strings, "contribute.title_correction")
           : t(strings, "contribute.title");
 
-  const returnToDossier = () => {
+  const changeExistingRecord = () => {
     if (
       dossier.hasChanges &&
       !window.confirm(t(strings, "contribute.unsaved_changes"))
     ) {
       return;
     }
-    if (dossier.effectiveTargetTrendId) {
-      onNavigate?.({
-        view: "trend",
-        lang,
-        trendId: dossier.effectiveTargetTrendId,
-      });
-    }
+    onNavigate?.({
+      view: "contribute",
+      lang,
+      lane: "dossier",
+      mode: "new",
+    });
   };
 
   return (
@@ -150,26 +150,6 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
           </div>
         )}
 
-        {dossier.isExistingTrend &&
-          dossier.effectiveTargetTrendId &&
-          lane === "dossier" && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4 text-xs">
-              <span className="text-ink">
-                {t(strings, "contribute.prefill_banner")}{" "}
-                <strong className="font-semibold">
-                  {dossier.trendTitleById.get(dossier.effectiveTargetTrendId) ??
-                    dossier.effectiveTargetTrendId}
-                </strong>
-              </span>
-              <button
-                type="button"
-                onClick={returnToDossier}
-                className="cursor-pointer font-medium text-lapis-ink underline underline-offset-4 hover:text-ink"
-              >
-                {t(strings, "contribute.back_to_dossier")}
-              </button>
-            </div>
-          )}
       </div>
 
       {!isFocusedWorkflow && (
@@ -210,6 +190,21 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
 
           {!dossier.hydrateLoading && !dossier.hydrateError && (
             <>
+              {dossier.isExistingTrend &&
+                dossier.effectiveTargetTrendId &&
+                (dossier.mode === "correction" ||
+                  dossier.mode === "earlier_trace") && (
+                  <ExistingRecordWorkflowContext
+                    mode={dossier.mode}
+                    recordTitle={
+                      dossier.trendTitleById.get(dossier.effectiveTargetTrendId) ??
+                      dossier.effectiveTargetTrendId
+                    }
+                    strings={strings}
+                    onChangeRecord={changeExistingRecord}
+                  />
+                )}
+
               {!isFocusedWorkflow && (
                 <ContributeModeBar
                   mode={dossier.mode}

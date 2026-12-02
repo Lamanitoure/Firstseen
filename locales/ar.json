@@ -299,6 +299,7 @@
   "contribute.search_existing_placeholder": "ابحث بالاسم أو المعرّف",
   "contribute.no_matching_existing_trends": "لا توجد سجلات تطابق هذا البحث.",
   "contribute.continue_to_existing": "متابعة",
+  "contribute.collapse_existing_panel": "طي",
   "contribute.select_existing_for_earlier_trace": "اختر السجل الذي ينتمي إليه هذا الأثر الأقدم.",
   "contribute.select_existing_for_correction": "اختر السجل الذي تريد تصحيحه.",
   "contribute.workflow_select_record_label": "الخطوة 1 · اختر سجلاً",

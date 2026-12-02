@@ -299,6 +299,7 @@
   "contribute.search_existing_placeholder": "Procurar por nome ou ID",
   "contribute.no_matching_existing_trends": "Nenhuma ficha corresponde a esta pesquisa.",
   "contribute.continue_to_existing": "Continuar",
+  "contribute.collapse_existing_panel": "Recolher",
   "contribute.select_existing_for_earlier_trace": "Escolha a ficha à qual pertence este registo anterior.",
   "contribute.select_existing_for_correction": "Escolha a ficha que quer corrigir.",
   "contribute.workflow_select_record_label": "Passo 1 · escolher uma ficha",

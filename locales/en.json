@@ -299,6 +299,7 @@
   "contribute.search_existing_placeholder": "Search by name or ID",
   "contribute.no_matching_existing_trends": "No records match this search.",
   "contribute.continue_to_existing": "Continue",
+  "contribute.collapse_existing_panel": "Collapse",
   "contribute.select_existing_for_earlier_trace": "Choose the record this earlier trace belongs to.",
   "contribute.select_existing_for_correction": "Choose the record you want to correct.",
   "contribute.workflow_select_record_label": "Step 1 · choose a record",

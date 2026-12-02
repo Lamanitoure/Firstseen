@@ -19,9 +19,11 @@ import { SignalService, SignalServiceError } from "../src/submissions/signalServ
 import type { SignalRecord } from "../src/submissions/types";
 import {
   buildCandidateTrendObject,
+  filterExistingTrendOptions,
   hydrateDraftFromSignal,
   parseApproxPublishedDate,
   resolveContributeLane,
+  togglePendingExistingMode,
 } from "../src/web/components/contribute/contributeDraft";
 import {
   buildSignalCrossCheckInput,
@@ -154,6 +156,24 @@ test("resolveContributeLane, parseApproxPublishedDate, and formatMotifLabel beha
   assert.equal(
     formatMotifLabel("sound:custom-rhythm", {}),
     "Custom rhythm"
+  );
+  assert.equal(togglePendingExistingMode(null, "correction"), "correction");
+  assert.equal(togglePendingExistingMode("correction", "correction"), null);
+  assert.equal(togglePendingExistingMode("correction", "earlier_trace"), "earlier_trace");
+  assert.equal(togglePendingExistingMode("earlier_trace", "earlier_trace"), null);
+
+  const sampleOptions = [
+    { id: "renegade-dance", title: "Renegade Dance" },
+    { id: "jerusalema-dance-challenge", title: "Jerusalema Dance Challenge" },
+  ];
+  assert.equal(filterExistingTrendOptions(sampleOptions, "").length, 2);
+  assert.deepEqual(
+    filterExistingTrendOptions(sampleOptions, "renegade").map((o) => o.id),
+    ["renegade-dance"]
+  );
+  assert.deepEqual(
+    filterExistingTrendOptions(sampleOptions, "nonexistent"),
+    []
   );
 });
 

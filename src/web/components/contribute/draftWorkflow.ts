@@ -13,6 +13,28 @@ export function resolveContributeLane(options: {
   return "dossier";
 }
 
+export type PendingExistingMode = Extract<
+  ContributionMode,
+  "correction" | "earlier_trace"
+>;
+
+export function togglePendingExistingMode(
+  current: PendingExistingMode | null,
+  next: PendingExistingMode
+): PendingExistingMode | null {
+  return current === next ? null : next;
+}
+
+export function filterExistingTrendOptions<
+  T extends { id: string; title: string },
+>(options: T[], searchQuery: string): T[] {
+  const query = searchQuery.trim().toLocaleLowerCase();
+  if (!query) return options;
+  return options.filter((option) =>
+    `${option.title} ${option.id}`.toLocaleLowerCase().includes(query)
+  );
+}
+
 export function parseApproxPublishedDate(raw?: string): {
   published: string;
   datePrecision: "day" | "month" | "year";

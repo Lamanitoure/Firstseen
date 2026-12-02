@@ -1,7 +1,11 @@
-import React, { useState } from "react";
-import { Clock, PencilLine } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ArrowRight, ChevronUp, Clock, PencilLine } from "lucide-react";
 import type { ContributionMode } from "../../../submissions/types";
 import { t } from "../../i18n";
+import {
+  togglePendingExistingMode,
+  type PendingExistingMode,
+} from "./draftWorkflow";
 import {
   ExistingTrendPicker,
   type ExistingTrendOption,
@@ -16,7 +20,7 @@ interface ContributeModeBarProps {
   strings: Record<string, string>;
   onSelectMode: (nextMode: ContributionMode) => void;
   onSelectExistingMode: (
-    nextMode: Extract<ContributionMode, "correction" | "earlier_trace">,
+    nextMode: PendingExistingMode,
     trendId: string
   ) => void;
   onSelectTrend: (nextTrendId: string) => void;
@@ -32,91 +36,84 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
   onSelectTrend,
 }) => {
   const hasExisting = options.length > 0;
-  const [pendingMode, setPendingMode] = useState<
-    Extract<ContributionMode, "correction" | "earlier_trace"> | null
-  >(null);
+  const [pendingMode, setPendingMode] = useState<PendingExistingMode | null>(
+    null
+  );
   const [selectedTrendId, setSelectedTrendId] = useState("");
   const selectingEarlierTrace = pendingMode === "earlier_trace";
 
+  const handleTogglePendingMode = (nextMode: PendingExistingMode) => {
+    setPendingMode((current) => {
+      const resolved = togglePendingExistingMode(current, nextMode);
+      if (resolved === null) {
+        setSelectedTrendId("");
+      }
+      return resolved;
+    });
+  };
+
+  const handleCollapse = () => {
+    setPendingMode(null);
+    setSelectedTrendId("");
+  };
+
+  useEffect(() => {
+    if (!pendingMode) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPendingMode(null);
+        setSelectedTrendId("");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [pendingMode]);
+
   if (mode === "new") {
     return (
-      <section className="fs-surface mt-6 overflow-hidden">
-        <div className="border-b border-hairline bg-stone-warm/70 px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-lapis-ink">
-            {t(strings, "contribute.existing_alternative_eyebrow")}
-          </p>
-          <p className="mt-1 font-display text-xl font-semibold text-ink">
+      <section className="mt-7 max-w-4xl border-t border-hairline pt-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-ink-muted">
             {t(strings, "contribute.existing_alternative_prompt")}
           </p>
-        </div>
-        <div className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5">
-          <button
-            type="button"
-            disabled={!hasExisting}
-            onClick={() => setPendingMode("earlier_trace")}
-            className={`min-h-36 rounded-xl border p-5 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-              pendingMode === "earlier_trace"
-                ? "border-lapis bg-lapis text-paper shadow-sm"
-                : "border-lapis/45 bg-lapis/10 text-ink hover:border-lapis hover:bg-lapis/15"
-            }`}
-          >
-            <span className="flex items-center gap-2 text-sm font-semibold">
-              <Clock
-                className={`h-4 w-4 ${
-                  pendingMode === "earlier_trace" ? "text-paper" : "text-lapis-ink"
-                }`}
-                aria-hidden="true"
-              />
-              {t(strings, "contribute.mode_earlier_short")}
-            </span>
-            <span
-              className={`mt-2 block text-xs leading-relaxed ${
-                pendingMode === "earlier_trace" ? "text-paper/80" : "text-ink-muted"
+
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+            <button
+              type="button"
+              disabled={!hasExisting}
+              aria-expanded={pendingMode === "earlier_trace"}
+              onClick={() => handleTogglePendingMode("earlier_trace")}
+              className={`inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-lapis disabled:cursor-not-allowed disabled:opacity-40 sm:justify-start ${
+                pendingMode === "earlier_trace"
+                  ? "border-ink bg-ink text-paper"
+                  : "border-limestone bg-limestone/80 text-ink hover:border-ink-muted/45 hover:bg-limestone"
               }`}
             >
-              {t(strings, "contribute.mode_earlier_description")}
-            </span>
-          </button>
-          <button
-            type="button"
-            disabled={!hasExisting}
-            onClick={() => setPendingMode("correction")}
-            className={`min-h-36 rounded-xl border p-5 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-              pendingMode === "correction"
-                ? "border-lapis bg-lapis text-paper shadow-sm"
-                : "border-hairline bg-stone-warm text-ink hover:border-lapis hover:bg-surface"
-            }`}
-          >
-            <span className="flex items-center gap-2 text-sm font-semibold">
-              <PencilLine
-                className={`h-4 w-4 ${
-                  pendingMode === "correction" ? "text-paper" : "text-lapis-ink"
-                }`}
-                aria-hidden="true"
-              />
-              {t(strings, "contribute.mode_correction_short")}
-            </span>
-            <span
-              className={`mt-2 block text-xs leading-relaxed ${
-                pendingMode === "correction" ? "text-paper/80" : "text-ink-muted"
+              <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{t(strings, "contribute.mode_earlier_short")}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={!hasExisting}
+              aria-expanded={pendingMode === "correction"}
+              onClick={() => handleTogglePendingMode("correction")}
+              className={`inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-lapis disabled:cursor-not-allowed disabled:opacity-40 sm:justify-start ${
+                pendingMode === "correction"
+                  ? "border-ink bg-ink text-paper"
+                  : "border-limestone bg-limestone/80 text-ink hover:border-ink-muted/45 hover:bg-limestone"
               }`}
             >
-              {t(strings, "contribute.mode_correction_description")}
-            </span>
-          </button>
+              <PencilLine className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{t(strings, "contribute.mode_correction_short")}</span>
+            </button>
+          </div>
         </div>
+
         {pendingMode && (
-          <div className="fs-surface mt-3 flex flex-wrap items-end gap-3 border-s-2 border-lapis p-4">
-            <div className="w-full" aria-live="polite">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-lapis-ink">
-                {t(strings, "contribute.workflow_select_record_label")}
-              </p>
-              <p className="mt-1 text-sm font-semibold text-ink">
-                {selectingEarlierTrace
-                  ? t(strings, "contribute.title_earlier_trace")
-                  : t(strings, "contribute.title_correction")}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+          <div className="mt-4 rounded-lg border border-hairline bg-stone-warm/60 p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-xs font-medium text-ink" aria-live="polite">
                 {t(
                   strings,
                   selectingEarlierTrace
@@ -124,27 +121,42 @@ export const ContributeModeBar: React.FC<ContributeModeBarProps> = ({
                     : "contribute.select_existing_for_correction"
                 )}
               </p>
+
+              <button
+                type="button"
+                onClick={handleCollapse}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md border border-limestone bg-surface px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:border-ink-muted/50 hover:text-ink focus-visible:outline-2 focus-visible:outline-lapis"
+              >
+                <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t(strings, "contribute.collapse_existing_panel")}</span>
+              </button>
             </div>
+
             <ExistingTrendPicker
               options={options}
               value={selectedTrendId}
               strings={strings}
               onChange={setSelectedTrendId}
-              className="contents"
+              className="mt-3.5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+              fieldClassName="block"
+              controlClassName="h-9 px-3 py-1.5 text-xs"
+              actionSlot={
+                <button
+                  type="button"
+                  disabled={!selectedTrendId}
+                  onClick={() =>
+                    onSelectExistingMode(pendingMode, selectedTrendId)
+                  }
+                  className="fs-button-primary inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap px-4 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <span>{t(strings, "contribute.continue_to_existing")}</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 rtl:rotate-180"
+                    aria-hidden="true"
+                  />
+                </button>
+              }
             />
-            <button
-              type="button"
-              disabled={!selectedTrendId}
-              onClick={() => onSelectExistingMode(pendingMode, selectedTrendId)}
-              className="fs-button-primary inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {t(
-                strings,
-                selectingEarlierTrace
-                  ? "contribute.mode_earlier_short"
-                  : "contribute.mode_correction_short"
-              )}
-            </button>
           </div>
         )}
       </section>

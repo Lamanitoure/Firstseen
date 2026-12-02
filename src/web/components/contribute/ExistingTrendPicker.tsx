@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { t } from "../../i18n";
+import { filterExistingTrendOptions } from "./draftWorkflow";
 
 export interface ExistingTrendOption {
   id: string;
@@ -14,6 +15,7 @@ interface ExistingTrendPickerProps {
   className?: string;
   fieldClassName?: string;
   controlClassName?: string;
+  actionSlot?: React.ReactNode;
 }
 
 /** Lets contributors find a record before they choose it. */
@@ -25,14 +27,10 @@ export const ExistingTrendPicker: React.FC<ExistingTrendPickerProps> = ({
   className,
   fieldClassName = "min-w-[220px] flex-1",
   controlClassName = "px-2.5 py-1.5 text-xs",
+  actionSlot,
 }) => {
   const [search, setSearch] = useState("");
-  const query = search.trim().toLocaleLowerCase();
-  const matchingOptions = query
-    ? options.filter((option) =>
-        `${option.title} ${option.id}`.toLocaleLowerCase().includes(query)
-      )
-    : options;
+  const matchingOptions = filterExistingTrendOptions(options, search);
 
   return (
     <div className={className}>
@@ -42,11 +40,19 @@ export const ExistingTrendPicker: React.FC<ExistingTrendPickerProps> = ({
           type="search"
           value={search}
           onChange={(event) => {
-            setSearch(event.target.value);
-            onChange("");
+            const nextSearch = event.target.value;
+            setSearch(nextSearch);
+            if (value) {
+              const stillMatches = filterExistingTrendOptions(options, nextSearch).some(
+                (option) => option.id === value
+              );
+              if (!stillMatches) {
+                onChange("");
+              }
+            }
           }}
           placeholder={t(strings, "contribute.search_existing_placeholder")}
-          className={`fs-control mt-1.5 w-full bg-paper text-ink ${controlClassName}`}
+          className={`fs-control mt-1.5 w-full bg-surface text-ink ${controlClassName}`}
         />
       </label>
 
@@ -56,7 +62,7 @@ export const ExistingTrendPicker: React.FC<ExistingTrendPickerProps> = ({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           disabled={!matchingOptions.length}
-          className={`fs-control mt-1.5 w-full bg-paper text-ink disabled:cursor-not-allowed disabled:opacity-45 ${controlClassName}`}
+          className={`fs-control mt-1.5 w-full bg-surface text-ink disabled:cursor-not-allowed disabled:opacity-45 ${controlClassName}`}
         >
           <option value="" disabled>
             {t(strings, "contribute.select_existing_placeholder")}
@@ -69,8 +75,10 @@ export const ExistingTrendPicker: React.FC<ExistingTrendPickerProps> = ({
         </select>
       </label>
 
+      {actionSlot}
+
       {!matchingOptions.length && (
-        <p className="w-full text-xs text-ink-muted" role="status">
+        <p className="col-span-full w-full text-xs text-ink-muted" role="status">
           {t(strings, "contribute.no_matching_existing_trends")}
         </p>
       )}

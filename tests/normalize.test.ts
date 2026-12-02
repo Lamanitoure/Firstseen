@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadConfig } from "../src/core/config";
-import { normalizeUrl } from "../src/core/normalize";
+import {
+  normalizeUrl,
+  resolvePlatformEmbedUrl,
+  resolvePlatformThumbnailUrl,
+} from "../src/core/normalize";
 
 const config = loadConfig();
 
@@ -47,4 +51,19 @@ test("rejects invalid or empty URL strings", () => {
   assert.equal(normalizeUrl("not a url", config.platforms), null);
   assert.equal(normalizeUrl("localhost", config.platforms), null);
   assert.equal(normalizeUrl(null, config.platforms), null);
+});
+
+test("resolvePlatformThumbnailUrl and resolvePlatformEmbedUrl require a matching platform host", () => {
+  assert.equal(
+    resolvePlatformThumbnailUrl("https://en.wikipedia.org/wiki/Astronomia_(song)", "youtube", config.platforms),
+    null
+  );
+  assert.equal(
+    resolvePlatformEmbedUrl("https://www.bbc.com/news/entertainment-arts-20213301", "youtube", config.platforms),
+    null
+  );
+  assert.equal(
+    resolvePlatformThumbnailUrl("https://youtu.be/dQw4w9WgXcQ", "youtube", config.platforms),
+    "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+  );
 });

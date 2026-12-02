@@ -10,6 +10,12 @@ import { buildSubmissionDiffSummary } from "../src/submissions/diffSummary";
 import { LocalSubmissionStore } from "../src/submissions/localStore";
 import { ModerationAuthManager } from "../src/submissions/moderationAuth";
 import { resolveModerationRuntimeConfig } from "../src/submissions/moderationConfig";
+import {
+  BoundedPreviewCache,
+  fetchPublicMediaPreview,
+  parsePublicPreviewPayload,
+  resolvePreviewProvider,
+} from "../src/submissions/oembedPreview";
 import { PersistentStoreCorruptionError } from "../src/submissions/persistence";
 import { createSlidingWindowLimiter } from "../src/submissions/rateLimit";
 import { SubmissionService, SubmissionServiceError } from "../src/submissions/service";
@@ -838,3 +844,149 @@ test("layperson contributeDraft helpers generate slugs, hydrate existing trends,
   assert.ok(!diagnostics[0].message.includes("V03"));
   assert.ok(!diagnostics[1].message.includes("V09"));
 });
+
+test("oembedPreview resolves deterministic templates, official oEmbed/API endpoints, and short-circuits Meta/X", async () => {
+  const ytProvider = resolvePreviewProvider(
+    "https://youtu.be/dQw4w9WgXcQ",
+    config.platforms
+  );
+  assert.deepEqual(ytProvider, {
+    kind: "template",
+    platformId: "youtube",
+    thumbnailUrl: "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+  });
+
+  const tiktokProvider = resolvePreviewProvider(
+    "https://www.tiktok.com/@creator/video/71234567890",
+    config.platforms
+  );
+  assert.equal(tiktokProvider?.kind, "oembed");
+  assert.equal(tiktokProvider?.platformId, "tiktok");
+
+  const bskyProvider = resolvePreviewProvider(
+    "https://bsky.app/profile/alice.bsky.social/post/3kabcdef123",
+    config.platforms
+  );
+  assert.equal(bskyProvider?.kind, "api");
+  assert.equal(bskyProvider?.platformId, "bluesky");
+  if (bskyProvider?.kind === "api") {
+    assert.ok(
+      bskyProvider.endpoint.includes(
+        encodeURIComponent("at://alice.bsky.social/app.bsky.feed.post/3kabcdef123")
+      )
+    );
+  }
+
+  for (const closedUrl of [
+    "https://www.instagram.com/reel/C00000001/",
+    "https://x.com/user/status/123456789",
+    "https://www.facebook.com/watch/?v=999",
+    "https://www.threads.net/@user/post/C999",
+  ]) {
+    let fetchCalled = false;
+    const suggestion = await fetchPublicMediaPreview(closedUrl, config.platforms, {
+      fetchFn: async () => {
+        fetchCalled = true;
+        throw new Error("Should not call outbound fetch for closed platform");
+      },
+    });
+    assert.equal(fetchCalled, false);
+    assert.equal(suggestion?.support, "manual_only");
+    assert.equal(suggestion?.thumbnailUrl, null);
+  }
+
+  let fetchCount = 0;
+  let currentTime = 1_000_000;
+  const cache = new BoundedPreviewCache({ maxEntries: 2, ttlMs: 10_000 });
+  const mockFetch = async () => {
+    fetchCount += 1;
+    return new Response(
+      JSON.stringify({
+        thumbnail_url: "https://p16-sign.tiktokcdn.com/obj/thumb.jpg",
+        author_name: "@alice_dance",
+        title: "Original routine",
+      }),
+      { status: 200, headers: { "content-type": "application/json" } }
+    );
+  };
+
+  const first = await fetchPublicMediaPreview(
+    "https://www.tiktok.com/@alice_dance/video/71234567890?is_from_webapp=1",
+    config.platforms,
+    { fetchFn: mockFetch, cache, now: () => currentTime }
+  );
+  assert.deepEqual(first, {
+    platformId: "tiktok",
+    support: "oembed",
+    thumbnailUrl: "https://p16-sign.tiktokcdn.com/obj/thumb.jpg",
+    authorName: "@alice_dance",
+    title: "Original routine",
+    providerName: "TikTok",
+  });
+  assert.equal(fetchCount, 1);
+
+  // Canonical URL cache hit avoids duplicate outbound request.
+  const cached = await fetchPublicMediaPreview(
+    "https://m.tiktok.com/@alice_dance/video/71234567890",
+    config.platforms,
+    { fetchFn: mockFetch, cache, now: () => currentTime + 500 }
+  );
+  assert.equal(cached?.thumbnailUrl, "https://p16-sign.tiktokcdn.com/obj/thumb.jpg");
+  assert.equal(fetchCount, 1);
+
+  // Expired entry re-fetches.
+  await fetchPublicMediaPreview(
+    "https://www.tiktok.com/@alice_dance/video/71234567890",
+    config.platforms,
+    { fetchFn: mockFetch, cache, now: () => currentTime + 15_000 }
+  );
+  assert.equal(fetchCount, 2);
+
+  // Rejects non-HTTPS or private-IP thumbnail URLs from upstream JSON.
+  assert.equal(
+    parsePublicPreviewPayload("tiktok", "oembed", "TikTok", {
+      thumbnail_url: "http://127.0.0.1/secret.jpg",
+    }),
+    null
+  );
+
+  // Extracts Bluesky media embed thumbnails cleanly.
+  const bskyParsed = parsePublicPreviewPayload("bluesky", "api", "Bluesky", {
+    thread: {
+      post: {
+        author: { handle: "creator.bsky.social" },
+        record: { text: "First seen clip" },
+        embed: {
+          media: {
+            images: [{ thumb: "https://cdn.bsky.app/img/feed_thumbnail/abc.jpeg" }],
+          },
+        },
+      },
+    },
+  });
+  assert.deepEqual(bskyParsed, {
+    platformId: "bluesky",
+    support: "api",
+    thumbnailUrl: "https://cdn.bsky.app/img/feed_thumbnail/abc.jpeg",
+    authorName: "@creator.bsky.social",
+    title: "First seen clip",
+    providerName: "Bluesky",
+  });
+
+  // Degrades cleanly to manual_only on upstream error or invalid JSON.
+  const failedPreview = await fetchPublicMediaPreview(
+    "https://vimeo.com/12345678",
+    config.platforms,
+    {
+      fetchFn: async () => new Response("not-json", { status: 502 }),
+      cache: new BoundedPreviewCache(),
+    }
+  );
+  assert.deepEqual(failedPreview, {
+    platformId: "vimeo",
+    support: "manual_only",
+    thumbnailUrl: null,
+    providerName: "Vimeo",
+  });
+});
+

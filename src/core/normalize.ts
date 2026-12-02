@@ -82,6 +82,33 @@ export function normalizeUrl(
   return `${host}${cleanPath}${querySuffix}`;
 }
 
+export function detectPlatformIdFromUrl(
+  rawUrl: string,
+  platforms: PlatformConfig[]
+): string | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return null;
+  }
+
+  let bareHost = parsed.hostname.toLowerCase();
+  if (bareHost.startsWith("www.")) {
+    bareHost = bareHost.slice(4);
+  }
+  if (!bareHost) return null;
+
+  return findMatchingPlatform(bareHost, platforms)?.id ?? null;
+}
+
 function findMatchingPlatform(
   bareHost: string,
   platforms: PlatformConfig[]
@@ -137,6 +164,9 @@ function resolvePlatformContentId(
   rawUrl: string,
   platform: PlatformConfig
 ): string | null {
+  if (detectPlatformIdFromUrl(rawUrl, [platform]) !== platform.id) {
+    return null;
+  }
   const canonical = normalizeUrl(rawUrl, [platform]);
   if (!canonical) return null;
 

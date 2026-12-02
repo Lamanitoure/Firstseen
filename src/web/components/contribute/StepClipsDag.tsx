@@ -9,8 +9,10 @@ import {
   sortPlatformsForContribution,
 } from "../../utils/platformMeta";
 import { ArchiveDetailsDrawer } from "./ArchiveDetailsDrawer";
+import { clearStaleAutoThumbnail } from "./draftMediaPreview";
 import type { ContentDraft, CreatorDraft } from "./draftTypes";
 import { SourceListEditor } from "./SourceListEditor";
+import { StepVisualPreview } from "./StepVisualPreview";
 import { UrlHealthBadge } from "./UrlHealthBadge";
 import type { UrlCheckEntry } from "./useUrlChecker";
 
@@ -140,7 +142,22 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                       step.platform,
                       config.platforms
                     );
-                    onUpdateStep(sIdx, { url: nextUrl, platform: nextPlatform });
+                    const prevEntry = getUrlEntry?.(step.url);
+                    const prevAutoThumb =
+                      prevEntry?.state === "done"
+                        ? prevEntry.result.mediaPreview?.thumbnailUrl
+                        : null;
+                    const cleaned = clearStaleAutoThumbnail(step, prevAutoThumb);
+                    onUpdateStep(sIdx, {
+                      url: nextUrl,
+                      platform: nextPlatform,
+                      ...(cleaned !== step
+                        ? {
+                            mediaPlatformThumbnailUrl: cleaned.mediaPlatformThumbnailUrl,
+                            mediaType: cleaned.mediaType,
+                          }
+                        : {}),
+                    });
                     onScheduleUrlCheck?.(nextUrl);
                   }}
                   onBlur={() => onBlurUrlCheck?.(step.url)}
@@ -149,6 +166,14 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                 />
                 <UrlHealthBadge entry={getUrlEntry?.(step.url) ?? null} strings={strings} />
               </label>
+
+              <StepVisualPreview
+                step={step}
+                platforms={config.platforms}
+                urlEntry={getUrlEntry?.(step.url) ?? null}
+                strings={strings}
+                onUpdateStep={(patch) => onUpdateStep(sIdx, patch)}
+              />
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block text-xs font-medium text-ink">

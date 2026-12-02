@@ -633,3 +633,130 @@ test("carousel helpers wrap indices, detect YouTube letterboxing, and locate cou
   assert.equal(fallbackSlides.length, 1);
   assert.equal(fallbackSlides[0].country, "ZA");
 });
+
+test("draftMediaPreview prefills non-destructively, clears stale auto thumbs, and serializes manual visuals", async () => {
+  const { detectPlatformIdFromUrl } = await import("../src/core/normalize");
+  const { detectPlatformFromUrl } = await import("../src/web/utils/platformMeta");
+  const { createEmptyStep } = await import("../src/web/components/contribute/draftFactories");
+  const {
+    applyManualVisualUrl,
+    applyMediaPreviewToStep,
+    clearStaleAutoThumbnail,
+  } = await import("../src/web/components/contribute/draftMediaPreview");
+  const { buildCandidateTrendObject } = await import(
+    "../src/web/components/contribute/draftSerialization"
+  );
+
+  assert.equal(
+    detectPlatformIdFromUrl("https://clips.twitch.tv/FunClip", config.platforms),
+    detectPlatformFromUrl("https://clips.twitch.tv/FunClip", config.platforms)
+  );
+  assert.equal(
+    detectPlatformFromUrl("https://www.instagram.com/reel/C0001/", config.platforms),
+    "instagram"
+  );
+
+  const base = {
+    ...createEmptyStep(1, "p1", config, "https://www.tiktok.com/@creator/video/77"),
+    title: { en: "First upload" },
+    published: "2024-03-10",
+  };
+
+  // Prefills empty thumbnail and handle while promoting mediaType to embed.
+  const prefilled = applyMediaPreviewToStep(base, {
+    platformId: "tiktok",
+    support: "oembed",
+    thumbnailUrl: "https://cdn.example/tiktok-thumb.jpg",
+    authorName: "@creator",
+    providerName: "TikTok",
+  });
+  assert.equal(prefilled.mediaType, "embed");
+  assert.equal(
+    prefilled.mediaPlatformThumbnailUrl,
+    "https://cdn.example/tiktok-thumb.jpg"
+  );
+  assert.equal(prefilled.account, "@creator");
+
+  // Does not overwrite user-edited thumbnail or account.
+  const userEdited = {
+    ...prefilled,
+    mediaPlatformThumbnailUrl: "https://cdn.example/custom-user.jpg",
+    account: "@manual_user",
+  };
+  assert.equal(
+    applyMediaPreviewToStep(userEdited, {
+      platformId: "tiktok",
+      support: "oembed",
+      thumbnailUrl: "https://cdn.example/other.jpg",
+      authorName: "@other",
+    }),
+    userEdited
+  );
+
+  // Clears stale auto-filled thumbnail but preserves manually edited one.
+  const clearedAuto = clearStaleAutoThumbnail(
+    prefilled,
+    "https://cdn.example/tiktok-thumb.jpg"
+  );
+  assert.equal(clearedAuto.mediaPlatformThumbnailUrl, "");
+  assert.equal(clearedAuto.mediaType, "none");
+  assert.equal(
+    clearStaleAutoThumbnail(userEdited, "https://cdn.example/tiktok-thumb.jpg"),
+    userEdited
+  );
+
+  // Manual illustration on Instagram promotes mediaType to image and serializes cleanly.
+  const instaBase = createEmptyStep(
+    1,
+    "p1",
+    config,
+    "https://www.instagram.com/reel/C0001/"
+  );
+  const withCustomImage = applyManualVisualUrl(
+    instaBase,
+    "illustration",
+    "https://archive.example/still.jpg"
+  );
+  assert.equal(withCustomImage.mediaType, "image");
+  assert.equal(withCustomImage.mediaVisualPreference, "illustration");
+  assert.equal(
+    withCustomImage.mediaIllustrationUrl,
+    "https://archive.example/still.jpg"
+  );
+
+  const candidate = buildCandidateTrendObject({
+    trendId: "visual-test",
+    kind: "dance",
+    names: { en: "Visual Test" },
+    nameOriginLocale: "en",
+    aliasesRaw: "",
+    motifsRaw: "",
+    summaries: { en: "Summary" },
+    creators: [{ id: "p1", display: "Creator", ref: "", identity_source: "" }],
+    contents: [
+      {
+        ...withCustomImage,
+        account: "@creator",
+        published: "2024-03-10",
+        title: { en: "Reel" },
+      },
+    ],
+    claims: [],
+    defaultLocale: config.default_locale,
+  });
+  const firstMedia = (candidate.contents as Array<Record<string, unknown>>)[0]
+    .media as Record<string, unknown>;
+  assert.deepEqual(firstMedia, {
+    type: "image",
+    visual: {
+      preferred: "illustration",
+      illustration_url: "https://archive.example/still.jpg",
+    },
+  });
+
+  // Clearing illustration reverts mediaVisualPreference to avoid V-error.
+  const clearedImage = applyManualVisualUrl(withCustomImage, "illustration", "");
+  assert.equal(clearedImage.mediaType, "none");
+  assert.equal(clearedImage.mediaVisualPreference, "platform_thumbnail");
+});
+

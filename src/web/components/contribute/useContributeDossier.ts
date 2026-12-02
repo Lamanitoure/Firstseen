@@ -6,6 +6,7 @@ import { compileTrendProposal } from "../../../submissions/proposal";
 import type {
   ContributionMode,
   SignalRecord,
+  UrlCheckResult,
 } from "../../../submissions/types";
 import { t } from "../../i18n";
 import type {
@@ -16,6 +17,7 @@ import type {
 import type { ExistingTrendOption } from "./ContributeModeBar";
 import { buildHumanValidationDiagnostics, countIssuesByStep } from "./draftDiagnostics";
 import { createEmptySource, createEmptyStep, nextSequentialId, slugifyTrendName } from "./draftFactories";
+import { applyMediaPreviewToStep } from "./draftMediaPreview";
 import { collectArchiveMotifs } from "./draftMotifs";
 import { buildCandidateTrendObject, serializeTrendYaml } from "./draftSerialization";
 import type {
@@ -112,7 +114,25 @@ export function useContributeDossier({
   const [turnstileToken, setTurnstileToken] = useState("");
   const features = useSubmissionFeatures();
 
-  const urlChecker = useUrlChecker();
+  const handleUrlCheckResult = useCallback(
+    (checkedUrl: string, result: UrlCheckResult) => {
+      const preview = result.mediaPreview;
+      if (!preview) return;
+      setContents((prev) => {
+        let changed = false;
+        const next = prev.map((step) => {
+          if (step.url.trim() !== checkedUrl) return step;
+          const updated = applyMediaPreviewToStep(step, preview);
+          if (updated !== step) changed = true;
+          return updated;
+        });
+        return changed ? next : prev;
+      });
+    },
+    []
+  );
+
+  const urlChecker = useUrlChecker({ onResult: handleUrlCheckResult });
   const { scheduleCheck, checkNow, getEntry, collectDoneResults } = urlChecker;
 
   const existingTrendIds = useMemo(

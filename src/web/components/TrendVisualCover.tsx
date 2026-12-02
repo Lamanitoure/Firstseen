@@ -42,7 +42,7 @@ export const TrendVisualCover: React.FC<TrendVisualCoverProps> = ({
   onChangeSlide,
   footerOverlay,
 }) => {
-  const [failedSlides, setFailedSlides] = useState<Set<number>>(() => new Set());
+  const [failedUrls, setFailedUrls] = useState<Set<string>>(() => new Set());
 
   const resolvedSlides: IndexPreviewSlide[] =
     slides && slides.length > 0
@@ -70,32 +70,35 @@ export const TrendVisualCover: React.FC<TrendVisualCoverProps> = ({
         style={{ transform: `translate3d(-${safeIdx * 100}%, 0, 0)` }}
       >
         {resolvedSlides.map((slide, idx) => {
-          const isFailed = failedSlides.has(idx);
           const slideThumb = slide.thumbnail_url ?? fallbackThumbnailUrl;
+          const fallbackCover = resolveTrendCoverUrl(trendId);
+          const slideThumbFailed = Boolean(slideThumb && failedUrls.has(slideThumb));
           const imgSrc = selectCarouselSlideUrl(
             idx,
             slideThumb,
-            resolveTrendCoverUrl(trendId),
-            isFailed
+            fallbackCover,
+            slideThumbFailed
           );
+          const showFallbackCard = failedUrls.has(imgSrc);
           const cropYouTube =
-            idx > 0 && isYouTubeLetterboxedThumb(slide.thumbnail_url);
+            idx > 0 && !slideThumbFailed && isYouTubeLetterboxedThumb(slide.thumbnail_url);
 
           return (
             <div
               key={`${slide.step_id}-${idx}`}
               className="h-full w-full shrink-0 overflow-hidden"
             >
-              {!isFailed ? (
+              {!showFallbackCard ? (
                 <img
                   src={imgSrc}
                   alt={idx === 0 ? title : `${title} — ${slide.step_id.toUpperCase()}`}
                   loading="lazy"
                   referrerPolicy="no-referrer"
                   onError={() =>
-                    setFailedSlides((prev) => {
+                    setFailedUrls((prev) => {
+                      if (prev.has(imgSrc)) return prev;
                       const next = new Set(prev);
-                      next.add(idx);
+                      next.add(imgSrc);
                       return next;
                     })
                   }

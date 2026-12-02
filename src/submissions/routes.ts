@@ -16,6 +16,7 @@ import {
 import { createSignalRoutes } from "./signalRoutes";
 import { SignalService } from "./signalService";
 import { verifyHumanSubmission } from "./turnstile";
+import { fetchPublicMediaPreview } from "./oembedPreview";
 import type { UrlCheckResult } from "./types";
 import { probeUrlReachability } from "./urlProber";
 
@@ -75,8 +76,13 @@ export function createSubmissionsRouter(options: {
       return;
     }
 
-    const result = await probeUrlReachability(rawUrl);
-    res.json(result);
+    const [probeResult, mediaPreview] = await Promise.all([
+      probeUrlReachability(rawUrl),
+      options.config
+        ? fetchPublicMediaPreview(rawUrl, options.config.platforms)
+        : Promise.resolve(null),
+    ]);
+    res.json(mediaPreview ? { ...probeResult, mediaPreview } : probeResult);
   });
 
   router.post("/submissions", async (req: Request, res: Response) => {

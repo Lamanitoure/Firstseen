@@ -19,11 +19,17 @@ function looksLikeHttpsUrl(raw: string): boolean {
   }
 }
 
-export function useUrlChecker() {
+export interface UseUrlCheckerOptions {
+  onResult?: (url: string, result: UrlCheckResult) => void;
+}
+
+export function useUrlChecker(options?: UseUrlCheckerOptions) {
   const [entries, setEntries] = useState<Record<string, UrlCheckEntry>>({});
   const timersRef = useRef<Map<string, number>>(new Map());
   const entriesRef = useRef(entries);
   entriesRef.current = entries;
+  const onResultRef = useRef(options?.onResult);
+  onResultRef.current = options?.onResult;
 
   useEffect(() => {
     const timers = timersRef.current;
@@ -57,6 +63,7 @@ export function useUrlChecker() {
       }
       const data = (await res.json()) as UrlCheckResult;
       setEntries((prev) => ({ ...prev, [url]: { state: "done", result: data } }));
+      onResultRef.current?.(url, data);
     } catch {
       setEntries((prev) => ({ ...prev, [url]: { state: "error" } }));
     }

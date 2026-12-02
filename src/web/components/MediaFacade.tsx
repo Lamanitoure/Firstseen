@@ -53,7 +53,7 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
   children,
 }) => {
   const [loaded, setLoaded] = useState(false);
-  const [thumbFailed, setThumbFailed] = useState(false);
+  const [failedUrls, setFailedUrls] = useState<Set<string>>(() => new Set());
 
   const availabilityLabel = t(
     strings,
@@ -89,9 +89,11 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
       : null;
 
   const visualSrc =
-    resolvedVisualUrl && !thumbFailed
+    resolvedVisualUrl && !failedUrls.has(resolvedVisualUrl)
       ? resolvedVisualUrl
-      : fallbackCoverUrl ?? null;
+      : fallbackCoverUrl && !failedUrls.has(fallbackCoverUrl)
+        ? fallbackCoverUrl
+        : null;
   const cropYouTube = isYouTubeLetterboxedThumb(visualSrc);
 
   const actionsBar = (
@@ -181,22 +183,30 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
         isHighlighted ? "ring-2 ring-lapis/70" : ""
       }`}
     >
-      {visualSrc && (
+      {visualSrc ? (
         <img
           src={visualSrc}
           alt={title}
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => {
-            if (resolvedVisualUrl && !thumbFailed) {
-              setThumbFailed(true);
-            }
+            setFailedUrls((prev) => {
+              if (prev.has(visualSrc)) return prev;
+              const next = new Set(prev);
+              next.add(visualSrc);
+              return next;
+            });
           }}
           className={`absolute inset-0 h-full w-full object-cover transition-transform duration-500 ${
             cropYouTube
               ? "scale-[1.16] group-hover/card:scale-[1.19]"
               : "group-hover/card:scale-[1.03]"
           }`}
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-stage via-stage-elevated to-lapis/30"
         />
       )}
 

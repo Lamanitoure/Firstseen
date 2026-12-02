@@ -13,6 +13,17 @@ export type UrlCheckCategory =
   | "invalid"
   | "timeout";
 
+export type MediaPreviewSupport = "template" | "oembed" | "api" | "manual_only";
+
+export interface MediaPreviewSuggestion {
+  platformId: string | null;
+  support: MediaPreviewSupport;
+  thumbnailUrl: string | null;
+  authorName?: string;
+  title?: string;
+  providerName?: string;
+}
+
 export interface UrlCheckResult {
   url: string;
   ok: boolean;
@@ -20,6 +31,7 @@ export interface UrlCheckResult {
   statusCode: number | null;
   finalUrl?: string;
   checkedAt: string;
+  mediaPreview?: MediaPreviewSuggestion;
 }
 
 export interface SubmissionDiffSummary {

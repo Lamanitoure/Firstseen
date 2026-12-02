@@ -109,7 +109,35 @@ export function resolvePlatformEmbedUrl(
   const platform = platforms.find((p) => p.id === platformId);
   if (!platform?.embed_template) return null;
 
-  const canonical = normalizeUrl(rawUrl, platforms);
+  const contentId = resolvePlatformContentId(rawUrl, platform);
+  return contentId
+    ? platform.embed_template.replace("{id}", encodeURIComponent(contentId))
+    : null;
+}
+
+/**
+ * Derive a platform-provided preview image only when the platform explicitly
+ * declares a stable thumbnail template. This never fetches or scrapes a page.
+ */
+export function resolvePlatformThumbnailUrl(
+  rawUrl: string,
+  platformId: string,
+  platforms: PlatformConfig[]
+): string | null {
+  const platform = platforms.find((p) => p.id === platformId);
+  if (!platform?.thumbnail_template) return null;
+
+  const contentId = resolvePlatformContentId(rawUrl, platform);
+  return contentId
+    ? platform.thumbnail_template.replace("{id}", encodeURIComponent(contentId))
+    : null;
+}
+
+function resolvePlatformContentId(
+  rawUrl: string,
+  platform: PlatformConfig
+): string | null {
+  const canonical = normalizeUrl(rawUrl, [platform]);
   if (!canonical) return null;
 
   try {
@@ -119,9 +147,7 @@ export function resolvePlatformEmbedUrl(
       platform.canonical_rules.keep_query_params[0];
     const idFromQuery = paramName ? parsed.searchParams.get(paramName) : null;
     const idFromPath = parsed.pathname.split("/").filter(Boolean).pop() ?? null;
-    const videoId = idFromQuery || idFromPath;
-    if (!videoId) return null;
-    return platform.embed_template.replace("{id}", encodeURIComponent(videoId));
+    return idFromQuery || idFromPath;
   } catch {
     return null;
   }

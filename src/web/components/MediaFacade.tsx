@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Play,
 } from "lucide-react";
+import { resolveMediaVisualUrl } from "../../core/mediaVisual";
 import { resolvePlatformEmbedUrl } from "../../core/normalize";
 import type { PlatformConfig } from "../../schema/config.schema";
 import type { Media } from "../../schema/trend.schema";
@@ -72,6 +73,11 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
     return resolvePlatformEmbedUrl(url, platformId, platforms);
   }, [media?.embed_url, url, platformId, platforms]);
 
+  const resolvedVisualUrl = useMemo(
+    () => resolveMediaVisualUrl(media, url, platformId, platforms),
+    [media, url, platformId, platforms]
+  );
+
   const canPlayInline =
     Boolean(resolvedEmbedUrl || media?.video_url) && !isUnavailable;
 
@@ -83,8 +89,8 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
       : null;
 
   const visualSrc =
-    media?.thumbnail_url && !thumbFailed
-      ? media.thumbnail_url
+    resolvedVisualUrl && !thumbFailed
+      ? resolvedVisualUrl
       : fallbackCoverUrl ?? null;
   const cropYouTube = isYouTubeLetterboxedThumb(visualSrc);
 
@@ -182,7 +188,7 @@ export const MediaFacade: React.FC<MediaFacadeProps> = ({
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => {
-            if (media?.thumbnail_url && !thumbFailed) {
+            if (resolvedVisualUrl && !thumbFailed) {
               setThumbFailed(true);
             }
           }}

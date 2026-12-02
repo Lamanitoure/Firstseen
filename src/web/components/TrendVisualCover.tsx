@@ -75,7 +75,7 @@ export const TrendVisualCover: React.FC<TrendVisualCoverProps> = ({
           const imgSrc = selectCarouselSlideUrl(
             idx,
             slideThumb,
-            resolveTrendCoverUrl(trendId, slideThumb),
+            resolveTrendCoverUrl(trendId),
             isFailed
           );
           const cropYouTube =

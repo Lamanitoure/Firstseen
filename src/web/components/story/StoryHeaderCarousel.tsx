@@ -7,6 +7,7 @@ import {
   Play,
 } from "lucide-react";
 import { getCountryName, pickLocalizedText } from "../../../core/iso";
+import { resolveMediaVisualUrl } from "../../../core/mediaVisual";
 import { t } from "../../i18n";
 import type { AppConfig, ExportedTrendPayload } from "../../types";
 import {
@@ -79,11 +80,16 @@ export const StoryHeaderCarousel: React.FC<StoryHeaderCarouselProps> = ({
         >
           {steps.map((step, idx) => {
             const isFailed = failedStepIds.has(step.id);
-            const thumbUrl = step.media?.thumbnail_url;
+            const thumbUrl = resolveMediaVisualUrl(
+              step.media,
+              step.url,
+              step.platform,
+              config.platforms
+            );
             const imgUrl = selectCarouselSlideUrl(
               idx,
               thumbUrl,
-              resolveTrendCoverUrl(trendId, thumbUrl),
+              resolveTrendCoverUrl(trendId),
               isFailed
             );
             const cropYouTube = idx > 0 && isYouTubeLetterboxedThumb(thumbUrl);

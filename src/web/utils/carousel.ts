@@ -18,12 +18,12 @@ export function isYouTubeLetterboxedThumb(
 }
 
 export function selectCarouselSlideUrl(
-  slideIndex: number,
+  _slideIndex: number,
   thumbnailUrl: string | null | undefined,
   coverArtUrl: string,
   failed: boolean
 ): string {
-  if (failed || slideIndex === 0 || !thumbnailUrl) {
+  if (failed || !thumbnailUrl) {
     return coverArtUrl;
   }
   return thumbnailUrl;

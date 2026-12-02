@@ -85,37 +85,33 @@ export const HeroOriginStage: React.FC<HeroOriginStageProps> = ({
                 entry.names,
                 entry.name_origin_locale
               );
-              const coverUrl = resolveTrendCoverUrl(entry.id, entry.thumbnail_url);
               const failed = failedIds.has(entry.id);
+              const coverUrl = resolveTrendCoverUrl(
+                entry.id,
+                failed ? null : entry.thumbnail_url
+              );
               return (
                 <div
                   key={entry.id}
                   className="h-full w-full shrink-0 overflow-hidden"
                 >
-                  {!failed ? (
-                    <img
-                      src={coverUrl}
-                      alt={entryTitle}
-                      referrerPolicy="no-referrer"
-                      onError={() =>
-                        setFailedIds((prev) => {
-                          const next = new Set(prev);
-                          next.add(entry.id);
-                          return next;
-                        })
-                      }
-                      className={`h-full w-full object-cover transition-transform duration-500 ${
-                        entry.id === "jerusalema-dance-challenge"
-                          ? "scale-[1.09] group-hover:scale-[1.13]"
-                          : "group-hover:scale-[1.04]"
-                      }`}
-                    />
-                  ) : (
-                    <div
-                      aria-hidden="true"
-                      className="h-full w-full bg-gradient-to-br from-stage via-stage-elevated to-lapis/40"
-                    />
-                  )}
+                  <img
+                    src={coverUrl}
+                    alt={entryTitle}
+                    referrerPolicy="no-referrer"
+                    onError={() =>
+                      setFailedIds((prev) => {
+                        const next = new Set(prev);
+                        next.add(entry.id);
+                        return next;
+                      })
+                    }
+                    className={`h-full w-full object-cover transition-transform duration-500 ${
+                      entry.id === "jerusalema-dance-challenge"
+                        ? "scale-[1.09] group-hover:scale-[1.13]"
+                        : "group-hover:scale-[1.04]"
+                    }`}
+                  />
                 </div>
               );
             })}

@@ -20,6 +20,7 @@ export const PlatformConfigSchema = z.object({
     keep_query_params: [],
   }),
   embed_template: z.string().optional(),
+  thumbnail_template: z.string().optional(),
 });
 
 export const RankedTaxonomyItemSchema = z.object({

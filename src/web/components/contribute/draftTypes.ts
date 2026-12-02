@@ -37,7 +37,9 @@ export interface ContentDraft {
   mediaType: "none" | "video" | "audio" | "image" | "embed";
   mediaVideoUrl: string;
   mediaEmbedUrl: string;
-  mediaThumbnailUrl: string;
+  mediaPlatformThumbnailUrl: string;
+  mediaIllustrationUrl: string;
+  mediaVisualPreference: "platform_thumbnail" | "illustration";
   mediaDurationSec: string;
   derives_from: DerivationDraft[];
   certainty: string;

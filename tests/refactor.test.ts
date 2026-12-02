@@ -4,7 +4,11 @@ import { loadConfig } from "../src/core/config";
 import { buildIndex, buildTrendJson } from "../src/core/export";
 import { getLocaleDirection, negotiateLocale } from "../src/core/iso";
 import { loadRawTrendFiles } from "../src/core/loader";
-import { resolvePlatformEmbedUrl } from "../src/core/normalize";
+import { resolveMediaVisualUrl } from "../src/core/mediaVisual";
+import {
+  resolvePlatformEmbedUrl,
+  resolvePlatformThumbnailUrl,
+} from "../src/core/normalize";
 import { validateTrendObject, validateTrendsCollection } from "../src/core/validator";
 import { buildDeterministicCypherScript } from "../src/graph/builder";
 import { RelateBackend, loadRuleManifest } from "../src/graph/queries";
@@ -52,6 +56,55 @@ test("resolvePlatformEmbedUrl derives privacy-enhanced embed URLs from config.ya
     null
   );
   assert.equal(resolvePlatformEmbedUrl("not a url", "youtube", config.platforms), null);
+});
+
+test("media visuals default to declared platform thumbnails and honor illustration choices", () => {
+  const sourceUrl = "https://youtu.be/dQw4w9WgXcQ";
+  assert.equal(
+    resolvePlatformThumbnailUrl(sourceUrl, "youtube", config.platforms),
+    "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+  );
+  assert.equal(
+    resolvePlatformThumbnailUrl(
+      "https://www.tiktok.com/@creator/video/123456",
+      "tiktok",
+      config.platforms
+    ),
+    null
+  );
+
+  assert.equal(
+    resolveMediaVisualUrl(
+      {
+        type: "embed",
+        visual: {
+          preferred: "platform_thumbnail",
+          platform_thumbnail_url: "https://cdn.example/platform.jpg",
+          illustration_url: "https://cdn.example/illustration.jpg",
+        },
+      },
+      sourceUrl,
+      "youtube",
+      config.platforms
+    ),
+    "https://cdn.example/platform.jpg"
+  );
+  assert.equal(
+    resolveMediaVisualUrl(
+      {
+        type: "image",
+        visual: {
+          preferred: "illustration",
+          platform_thumbnail_url: "https://cdn.example/platform.jpg",
+          illustration_url: "https://cdn.example/illustration.jpg",
+        },
+      },
+      sourceUrl,
+      "youtube",
+      config.platforms
+    ),
+    "https://cdn.example/illustration.jpg"
+  );
 });
 
 test("worldGeo projects standard ISO countries without hardcoded centroids", () => {

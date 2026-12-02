@@ -17,5 +17,5 @@ export function resolveTrendCoverUrl(
   trendId: string,
   fallbackThumbnailUrl?: string | null
 ): string {
-  return TREND_COVER_MAP[trendId] ?? fallbackThumbnailUrl ?? archiveDossierBackdrop;
+  return fallbackThumbnailUrl ?? TREND_COVER_MAP[trendId] ?? archiveDossierBackdrop;
 }

@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { getCountryName, pickLocalizedText } from "../../../core/iso";
+import { resolveMediaVisualUrl } from "../../../core/mediaVisual";
 import { t } from "../../i18n";
 import type { AppConfig, ExportedTrendPayload } from "../../types";
 import { resolveTrendCoverUrl } from "../../utils/coverArt";
@@ -49,10 +50,7 @@ export const StoryStepCard: React.FC<StoryStepCardProps> = ({
     strings
   );
   const isOrigin = step.id === firstSeenId;
-  const fallbackCoverUrl = resolveTrendCoverUrl(
-    trendId,
-    step.media?.thumbnail_url
-  );
+  const fallbackCoverUrl = resolveTrendCoverUrl(trendId);
 
   return (
     <article

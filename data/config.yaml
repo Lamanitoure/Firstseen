@@ -38,6 +38,7 @@ platforms:
       short_target_path: /watch
       short_target_param: v
     embed_template: "https://www.youtube-nocookie.com/embed/{id}"
+    thumbnail_template: "https://i.ytimg.com/vi/{id}/hqdefault.jpg"
   - id: x
     name: X
     hosts:

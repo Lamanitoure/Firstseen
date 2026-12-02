@@ -50,7 +50,18 @@ export function buildCandidateTrendObject(input: {
         const media: Record<string, unknown> = { type: step.mediaType };
         if (step.mediaVideoUrl.trim()) media.video_url = step.mediaVideoUrl.trim();
         if (step.mediaEmbedUrl.trim()) media.embed_url = step.mediaEmbedUrl.trim();
-        if (step.mediaThumbnailUrl.trim()) media.thumbnail_url = step.mediaThumbnailUrl.trim();
+        const visual: Record<string, unknown> = {
+          preferred: step.mediaVisualPreference,
+        };
+        if (step.mediaPlatformThumbnailUrl.trim()) {
+          visual.platform_thumbnail_url = step.mediaPlatformThumbnailUrl.trim();
+        }
+        if (step.mediaIllustrationUrl.trim()) {
+          visual.illustration_url = step.mediaIllustrationUrl.trim();
+        }
+        if (Object.keys(visual).length > 1 || step.mediaVisualPreference === "illustration") {
+          media.visual = visual;
+        }
         const duration = Number.parseInt(step.mediaDurationSec.trim(), 10);
         if (Number.isFinite(duration) && duration > 0) media.duration_sec = duration;
         item.media = media;

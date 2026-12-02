@@ -50,7 +50,7 @@ export const ClipMediaFields: React.FC<ClipMediaFieldsProps> = ({
       </div>
 
       {step.mediaType !== "none" && (
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-xs font-medium text-ink">
             {t(strings, "contribute.media_video_url")}
             <input
@@ -72,14 +72,43 @@ export const ClipMediaFields: React.FC<ClipMediaFieldsProps> = ({
             />
           </label>
           <label className="block text-xs font-medium text-ink">
-            {t(strings, "contribute.media_thumbnail_url")}
+            {t(strings, "contribute.media_platform_thumbnail_url")}
             <input
               type="url"
-              value={step.mediaThumbnailUrl}
-              onChange={(e) => onUpdate({ mediaThumbnailUrl: e.target.value })}
+              value={step.mediaPlatformThumbnailUrl}
+              onChange={(e) => onUpdate({ mediaPlatformThumbnailUrl: e.target.value })}
               placeholder="https://"
               className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
             />
+          </label>
+          <label className="block text-xs font-medium text-ink">
+            {t(strings, "contribute.media_illustration_url")}
+            <input
+              type="url"
+              value={step.mediaIllustrationUrl}
+              onChange={(e) => onUpdate({ mediaIllustrationUrl: e.target.value })}
+              placeholder="https://"
+              className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink focus:border-lapis focus:outline-none"
+            />
+          </label>
+          <label className="block text-xs font-medium text-ink">
+            {t(strings, "contribute.media_visual_choice")}
+            <select
+              value={step.mediaVisualPreference}
+              onChange={(e) =>
+                onUpdate({
+                  mediaVisualPreference: e.target.value as ContentDraft["mediaVisualPreference"],
+                })
+              }
+              className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink focus:border-lapis focus:outline-none"
+            >
+              <option value="platform_thumbnail">
+                {t(strings, "contribute.media_visual_platform")}
+              </option>
+              <option value="illustration">
+                {t(strings, "contribute.media_visual_illustration")}
+              </option>
+            </select>
           </label>
         </div>
       )}

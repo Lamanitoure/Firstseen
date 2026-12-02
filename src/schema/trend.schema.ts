@@ -32,11 +32,29 @@ export const SourceSchema = z.object({
   retrieved: IsoDateSchema,
 });
 
+export const MediaVisualSchema = z
+  .object({
+    preferred: z.enum(["platform_thumbnail", "illustration"]).default("platform_thumbnail"),
+    platform_thumbnail_url: HttpsUrlSchema.optional(),
+    illustration_url: HttpsUrlSchema.optional(),
+  })
+  .superRefine((visual, context) => {
+    if (visual.preferred === "illustration" && !visual.illustration_url) {
+      context.addIssue({
+        code: "custom",
+        path: ["illustration_url"],
+        message: "illustration_url is required when an illustration is preferred",
+      });
+    }
+  });
+
 export const MediaSchema = z.object({
   type: z.enum(["video", "audio", "image", "embed"]),
   video_url: HttpsUrlSchema.optional(),
   embed_url: HttpsUrlSchema.optional(),
+  /** @deprecated Use visual.platform_thumbnail_url for newly curated records. */
   thumbnail_url: HttpsUrlSchema.optional(),
+  visual: MediaVisualSchema.optional(),
   duration_sec: z.number().int().positive().optional(),
 });
 
@@ -107,6 +125,7 @@ export const TrendSchema = z
   });
 
 export type Source = z.infer<typeof SourceSchema>;
+export type MediaVisual = z.infer<typeof MediaVisualSchema>;
 export type Media = z.infer<typeof MediaSchema>;
 export type DerivationEdge = z.infer<typeof DerivationEdgeSchema>;
 export type Creator = z.infer<typeof CreatorSchema>;

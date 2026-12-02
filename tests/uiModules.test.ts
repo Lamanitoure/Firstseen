@@ -581,7 +581,7 @@ test("carousel helpers wrap indices, detect YouTube letterboxing, and locate cou
 
   assert.equal(
     selectCarouselSlideUrl(0, "https://example.com/step.jpg", "/cover.jpg", false),
-    "/cover.jpg"
+    "https://example.com/step.jpg"
   );
   assert.equal(
     selectCarouselSlideUrl(1, "https://example.com/step.jpg", "/cover.jpg", false),

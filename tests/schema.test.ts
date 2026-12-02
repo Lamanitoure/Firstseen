@@ -78,6 +78,25 @@ test("a trend declares the locale of its original name", () => {
   );
 });
 
+test("an illustration preference requires an explicit HTTPS illustration URL", () => {
+  const missingIllustration = makeBaseTrend();
+  (missingIllustration.contents[0] as Record<string, unknown>).media = {
+    type: "image",
+    visual: { preferred: "illustration" },
+  };
+  assert.equal(validateTrendObject(missingIllustration, config).valid, false);
+
+  const approvedIllustration = makeBaseTrend();
+  (approvedIllustration.contents[0] as Record<string, unknown>).media = {
+    type: "image",
+    visual: {
+      preferred: "illustration",
+      illustration_url: "https://assets.example/illustration.jpg",
+    },
+  };
+  assert.equal(validateTrendObject(approvedIllustration, config).valid, true);
+});
+
 test("V08 rejects invalid ISO 3166-1 country codes and missing country_meaning", () => {
   const badCountry = makeBaseTrend();
   badCountry.contents[0].country = "XX";

@@ -59,7 +59,7 @@ export const PublicStoryTimeline: React.FC<PublicStoryTimelineProps> = ({
               availability={step.availability}
               archiveUrl={step.archive_url}
               media={step.media}
-              fallbackCoverUrl={resolveTrendCoverUrl(trend.id, step.media?.thumbnail_url)}
+              fallbackCoverUrl={resolveTrendCoverUrl(trend.id)}
               strings={strings}
               isRtl={lang === "ar"}
               density="compact"

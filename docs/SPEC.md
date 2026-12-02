@@ -120,7 +120,7 @@ Central declarative registry replacing hardcoded constants:
   - `published` (quoted `"YYYY-MM-DD"`), `date_precision`
   - `country` (ISO 3166-1 alpha-2 or `null`), `country_meaning` (required when `country` is set)
   - `url` (`https://`), `availability` (`available | deleted | private | geo_blocked | unknown`), `archive_url?` (`https://`)
-  - `media?`: `{ type: "video" | "audio" | "image" | "embed", video_url?, embed_url?, thumbnail_url?, duration_sec? }` (all URLs `https://`)
+  - `media?`: `{ type: "video" | "audio" | "image" | "embed", video_url?, embed_url?, visual?: { preferred: "platform_thumbnail" | "illustration", platform_thumbnail_url?, illustration_url? }, duration_sec? }` (all URLs `https://`; an illustration preference requires `illustration_url`). Legacy `thumbnail_url` remains readable for existing records.
   - `derives_from`: `Array<{ id: string, type: DeriveType, note?: Record<lang, string> }>` (supports multi-parent DAGs; empty `[]` for root items)
   - `certainty` (from config)
   - `sources[]`: non-empty array of `{ url, title?, publisher?, kind?, retrieved }` (all URLs `https://`, dates `"YYYY-MM-DD"`)
@@ -207,7 +207,7 @@ Every Cypher rule has an exact TypeScript twin in `src/core/reference.ts`; parit
 - **Global Relate Connected Graph (`/<lang>/graph/`):**
   - Interactive connected provenance graph across all trends, shared motifs, cross-trend creators, countries, platforms, and competing claims, paired with a live node provenance inspector and read-only openCypher console.
 - **Public Story Page (`/<lang>/trend/<id>/`):**
-  - **Privacy-Facade Media Player:** renders thumbnail, title, duration, and availability badge (`available` / `deleted` + `archive_url` fallback); loads third-party video/embeds only on explicit user click (`youtube-nocookie.com` driven by `data/config.yaml`).
+  - **Privacy-Facade Media Player:** renders an official platform thumbnail by default, or a curator-selected alternative illustration, with title, duration, and availability badge (`available` / `deleted` + `archive_url` fallback); loads third-party video/embeds only on explicit user click (`youtube-nocookie.com` driven by `data/config.yaml`).
   - **Reading-first chronology:** dates, places, concise context, and essential sources without graph controls, certainty terminology, Cypher, or competing-claim machinery.
   - **Share Card:** clean Canvas/PNG social card export with trend title, origin trace, countries, and disclaimer.
 - **Trend Analysis Workspace (`/<lang>/trend/<id>/analysis/`):**

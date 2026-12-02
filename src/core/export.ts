@@ -1,6 +1,7 @@
 import type { AppConfig } from "../schema/config.schema";
 import type { Trend } from "../schema/trend.schema";
 import { pickLocalizedText, pickOriginalText } from "./iso";
+import { resolveMediaVisualUrl } from "./mediaVisual";
 import { normalizeUrl } from "./normalize";
 import type {
   ConflictingClaimResult,
@@ -261,7 +262,16 @@ export function buildIndex(
     ).sort();
 
     const thumbnailUrl =
-      trend.contents.find((c) => c.media?.thumbnail_url)?.media?.thumbnail_url ?? null;
+      trend.contents
+        .map((content) =>
+          resolveMediaVisualUrl(
+            content.media,
+            content.url,
+            content.platform,
+            config.platforms
+          )
+        )
+        .find(Boolean) ?? null;
 
     for (const content of trend.contents) {
       const canonical = normalizeUrl(content.url, config.platforms);
@@ -300,7 +310,12 @@ export function buildIndex(
         country: content.country ?? null,
         platform: content.platform,
         title: content.title,
-        thumbnail_url: content.media?.thumbnail_url ?? null,
+        thumbnail_url: resolveMediaVisualUrl(
+          content.media,
+          content.url,
+          content.platform,
+          config.platforms
+        ),
       })),
     });
   }

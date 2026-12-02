@@ -21,7 +21,11 @@ export function hydrateDraftFromTrend(
     country_meaning: step.country_meaning ?? config.taxonomy.country_meaning[0]?.id ?? "documented_in",
     url: step.url, availability: step.availability, archive_url: step.archive_url ?? "",
     mediaType: step.media?.type ?? "none", mediaVideoUrl: step.media?.video_url ?? "",
-    mediaEmbedUrl: step.media?.embed_url ?? "", mediaThumbnailUrl: step.media?.thumbnail_url ?? "",
+    mediaEmbedUrl: step.media?.embed_url ?? "",
+    mediaPlatformThumbnailUrl:
+      step.media?.visual?.platform_thumbnail_url ?? step.media?.thumbnail_url ?? "",
+    mediaIllustrationUrl: step.media?.visual?.illustration_url ?? "",
+    mediaVisualPreference: step.media?.visual?.preferred ?? "platform_thumbnail",
     mediaDurationSec: typeof step.media?.duration_sec === "number" ? String(step.media.duration_sec) : "",
     derives_from: step.derives_from.map((item) => ({ id: item.id, type: item.type })),
     certainty: step.certainty,

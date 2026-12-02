@@ -11,7 +11,14 @@ import { ContributeLaneSwitch } from "./contribute/ContributeLaneSwitch";
 import { ContributeModeBar } from "./contribute/ContributeModeBar";
 import { CrossCheckPanel } from "./contribute/CrossCheckPanel";
 import type { WizardStep } from "./contribute/draftTypes";
-import { resolveContributeLane } from "./contribute/draftWorkflow";
+import {
+  resolveContributeLane,
+  resolveDossierHeadingKey,
+  resolveDossierSubtitleKey,
+  resolveDossierWorkflowStage,
+  type PendingExistingMode,
+} from "./contribute/draftWorkflow";
+import { ExistingRecordSelectStep } from "./contribute/ExistingRecordSelectStep";
 import { ExistingRecordWorkflowContext } from "./contribute/ExistingRecordWorkflowContext";
 import { ExportValidationAside } from "./contribute/ExportValidationAside";
 import { SignalExpressForm } from "./contribute/SignalExpressForm";
@@ -76,6 +83,15 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
     onNavigate,
   });
 
+  const [pendingExistingMode, setPendingExistingMode] =
+    useState<PendingExistingMode | null>(null);
+
+  useEffect(() => {
+    if (dossier.isExistingTrend || lane === "express") {
+      setPendingExistingMode(null);
+    }
+  }, [dossier.isExistingTrend, lane]);
+
   useEffect(() => {
     if (!dossier.isExistingTrend || !dossier.hasChanges) return;
     const warnBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -99,17 +115,30 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
   }
 
   const stepIds = dossier.contents.map((c) => c.id).filter(Boolean);
-  const isFocusedWorkflow =
-    dossier.isExistingTrend || Boolean(dossier.activeSignalId);
+  const workflowStage = resolveDossierWorkflowStage({
+    isExistingTrend: dossier.isExistingTrend,
+    hasActiveSignal: Boolean(dossier.activeSignalId),
+    pendingExistingMode,
+  });
+  const isFocusedWorkflow = workflowStage === "existing_loaded";
   const showReviewPanel = dossier.activeStep === 3;
-  const headingTitle =
-    lane === "express"
-      ? t(strings, "signal.lane_title")
-      : dossier.mode === "earlier_trace"
-        ? t(strings, "contribute.title_earlier_trace")
-        : dossier.mode === "correction"
-          ? t(strings, "contribute.title_correction")
-          : t(strings, "contribute.title");
+  const headingTitle = t(
+    strings,
+    resolveDossierHeadingKey({
+      lane,
+      mode: dossier.mode,
+      pendingExistingMode,
+    })
+  );
+  const subtitleKey = resolveDossierSubtitleKey({
+    lane,
+    workflowStage,
+    pendingExistingMode,
+  });
+  const activeIntent: ContributionMode =
+    dossier.mode !== "new"
+      ? dossier.mode
+      : (pendingExistingMode ?? "new");
 
   const changeExistingRecord = () => {
     if (
@@ -117,6 +146,9 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
       !window.confirm(t(strings, "contribute.unsaved_changes"))
     ) {
       return;
+    }
+    if (dossier.mode === "earlier_trace" || dossier.mode === "correction") {
+      setPendingExistingMode(dossier.mode);
     }
     onNavigate?.({
       view: "contribute",
@@ -133,9 +165,9 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
           {headingTitle}
         </h1>
 
-        {lane === "dossier" && !isFocusedWorkflow && (
+        {subtitleKey && (
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted">
-            {t(strings, "contribute.human_subtitle")}
+            {t(strings, subtitleKey)}
           </p>
         )}
 
@@ -207,59 +239,44 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
 
               {!isFocusedWorkflow && (
                 <ContributeModeBar
-                  mode={dossier.mode}
-                  targetTrendId={dossier.effectiveTargetTrendId}
-                  options={dossier.existingTrendOptions}
+                  activeIntent={activeIntent}
+                  hasExisting={dossier.existingTrendOptions.length > 0}
                   strings={strings}
-                  onSelectMode={(nextMode) => {
-                    if (nextMode === "new") {
-                      onNavigate?.({
-                        view: "contribute",
-                        lang,
-                        lane: "dossier",
-                        mode: "new",
-                      });
-                      return;
-                    }
-                    if (dossier.effectiveTargetTrendId) {
-                      onNavigate?.({
-                        view: "contribute",
-                        lang,
-                        lane: "dossier",
-                        mode: nextMode,
-                        trendId: dossier.effectiveTargetTrendId,
-                      });
-                    }
+                  onSelectIntent={(nextIntent) => {
+                    setPendingExistingMode(
+                      nextIntent === "new" ? null : nextIntent
+                    );
                   }}
-                  onSelectExistingMode={(nextMode, nextTrendId) => {
-                    onNavigate?.({
-                      view: "contribute",
-                      lang,
-                      lane: "dossier",
-                      mode: nextMode,
-                      trendId: nextTrendId,
-                    });
-                  }}
-                  onSelectTrend={(nextTrendId) => {
-                    onNavigate?.({
-                      view: "contribute",
-                      lang,
-                      lane: "dossier",
-                      mode: dossier.mode === "new" ? "correction" : dossier.mode,
-                      trendId: nextTrendId,
-                    });
-                  }}
-              />
+                />
               )}
 
-              <div className="mt-6">
-                <StepIndicator
-                  activeStep={dossier.activeStep}
-                  issueCounts={dossier.issueCounts}
+              {workflowStage === "selecting_existing_record" &&
+              pendingExistingMode ? (
+                <ExistingRecordSelectStep
+                  pendingMode={pendingExistingMode}
+                  options={dossier.existingTrendOptions}
                   strings={strings}
-                  onSelectStep={dossier.setActiveStep}
+                  onCancel={() => setPendingExistingMode(null)}
+                  onContinue={(nextTrendId) => {
+                    onNavigate?.({
+                      view: "contribute",
+                      lang,
+                      lane: "dossier",
+                      mode: pendingExistingMode,
+                      trendId: nextTrendId,
+                    });
+                  }}
                 />
-              </div>
+              ) : (
+                <>
+                  <div className="mt-6">
+                    <StepIndicator
+                      activeStep={dossier.activeStep}
+                      issueCounts={dossier.issueCounts}
+                      strings={strings}
+                      onSelectStep={dossier.setActiveStep}
+                    />
+                  </div>
 
               <div
                 className={
@@ -469,6 +486,8 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
               />
             )}
             </div>
+                </>
+              )}
             </>
           )}
         </>

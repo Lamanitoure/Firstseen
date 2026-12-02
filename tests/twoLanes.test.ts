@@ -23,6 +23,9 @@ import {
   hydrateDraftFromSignal,
   parseApproxPublishedDate,
   resolveContributeLane,
+  resolveDossierHeadingKey,
+  resolveDossierSubtitleKey,
+  resolveDossierWorkflowStage,
   togglePendingExistingMode,
 } from "../src/web/components/contribute/contributeDraft";
 import {
@@ -174,6 +177,72 @@ test("resolveContributeLane, parseApproxPublishedDate, and formatMotifLabel beha
   assert.deepEqual(
     filterExistingTrendOptions(sampleOptions, "nonexistent"),
     []
+  );
+
+  assert.equal(
+    resolveDossierWorkflowStage({
+      isExistingTrend: false,
+      hasActiveSignal: false,
+      pendingExistingMode: null,
+    }),
+    "editing_new_record"
+  );
+  assert.equal(
+    resolveDossierWorkflowStage({
+      isExistingTrend: false,
+      hasActiveSignal: false,
+      pendingExistingMode: "earlier_trace",
+    }),
+    "selecting_existing_record"
+  );
+  assert.equal(
+    resolveDossierWorkflowStage({
+      isExistingTrend: true,
+      hasActiveSignal: false,
+      pendingExistingMode: "earlier_trace",
+    }),
+    "existing_loaded"
+  );
+
+  assert.equal(
+    resolveDossierHeadingKey({
+      lane: "dossier",
+      mode: "new",
+      pendingExistingMode: null,
+    }),
+    "contribute.title"
+  );
+  assert.equal(
+    resolveDossierHeadingKey({
+      lane: "dossier",
+      mode: "new",
+      pendingExistingMode: "earlier_trace",
+    }),
+    "contribute.title_earlier_trace"
+  );
+  assert.equal(
+    resolveDossierHeadingKey({
+      lane: "dossier",
+      mode: "new",
+      pendingExistingMode: "correction",
+    }),
+    "contribute.title_correction"
+  );
+  assert.equal(
+    resolveDossierSubtitleKey({
+      lane: "dossier",
+      workflowStage: "selecting_existing_record",
+      pendingExistingMode: "earlier_trace",
+    }),
+    "contribute.mode_earlier_description"
+  );
+  assert.equal(
+    resolveDossierSubtitleKey({
+      lane: "dossier",
+      workflowStage: "existing_loaded",
+      pendingExistingMode: null,
+    }),
+    null
   );
 });
 

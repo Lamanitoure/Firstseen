@@ -1,7 +1,31 @@
 import type { ValidationIssue } from "../../../core/validator";
 import type { AppConfig } from "../../types";
 import { t, tf } from "../../utils/i18nFormat";
-import type { HumanDiagnostic, WizardStep } from "./draftTypes";
+import type { ContentDraft, HumanDiagnostic, WizardStep } from "./draftTypes";
+
+export function collectMultiAccountCreatorIds(
+  contents: ReadonlyArray<Pick<ContentDraft, "creator" | "account">>
+): Set<string> {
+  const accountsByCreator = new Map<string, Set<string>>();
+  for (const step of contents) {
+    const creatorId = step.creator.trim();
+    const account = step.account.trim().toLowerCase();
+    if (!creatorId || !account) continue;
+    let accounts = accountsByCreator.get(creatorId);
+    if (!accounts) {
+      accounts = new Set<string>();
+      accountsByCreator.set(creatorId, accounts);
+    }
+    accounts.add(account);
+  }
+  const multi = new Set<string>();
+  for (const [creatorId, accounts] of accountsByCreator) {
+    if (accounts.size > 1) {
+      multi.add(creatorId);
+    }
+  }
+  return multi;
+}
 
 export function issueStep(path: string): WizardStep {
   if (path.startsWith("claims")) return 3;

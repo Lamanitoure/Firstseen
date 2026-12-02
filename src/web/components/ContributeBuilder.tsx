@@ -10,6 +10,7 @@ import type { AppConfig, ArchiveIndexPayload, RouteState } from "../types";
 import { ContributeLaneSwitch } from "./contribute/ContributeLaneSwitch";
 import { ContributeModeBar } from "./contribute/ContributeModeBar";
 import { CrossCheckPanel } from "./contribute/CrossCheckPanel";
+import { collectMultiAccountCreatorIds } from "./contribute/draftDiagnostics";
 import type { WizardStep } from "./contribute/draftTypes";
 import {
   resolveContributeLane,
@@ -148,7 +149,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
       return;
     }
     if (dossier.mode === "earlier_trace" || dossier.mode === "correction") {
-      setPendingExistingMode(dossier.mode);
+      setPendingExistingMode("correction");
     }
     onNavigate?.({
       view: "contribute",
@@ -309,6 +310,7 @@ export const ContributeBuilder: React.FC<ContributeBuilderProps> = ({
                   motifsRaw={dossier.motifsRaw}
                   summaries={dossier.summaries}
                   creators={dossier.creators}
+                  multiAccountCreatorIds={collectMultiAccountCreatorIds(dossier.contents)}
                   onChangeTrendId={(next) => {
                     dossier.setManualTrendIdOverride(true);
                     dossier.setTrendId(next);

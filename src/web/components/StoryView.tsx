@@ -65,6 +65,7 @@ export const StoryView: React.FC<StoryViewProps> = ({
               onNavigate({
                 view: "contribute",
                 lang,
+                lane: "express",
                 mode: "earlier_trace",
                 trendId: trend.id,
               })

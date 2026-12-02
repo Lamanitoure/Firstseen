@@ -200,7 +200,7 @@ export const SignalExpressForm: React.FC<SignalExpressFormProps> = ({
                 setDraft((d) => ({
                   ...d,
                   mode: "earlier_trace",
-                  targetTrendId: "",
+                  targetTrendId: d.targetTrendId || (targetTrendId ?? ""),
                 }))
               }
               className={`cursor-pointer px-3 py-1.5 transition-colors disabled:opacity-45 ${

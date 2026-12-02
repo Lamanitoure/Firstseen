@@ -24,6 +24,7 @@ interface StepIdentityCreatorsProps {
   motifsRaw: string;
   summaries: Record<string, string>;
   creators: CreatorDraft[];
+  multiAccountCreatorIds?: ReadonlySet<string>;
   onChangeTrendId: (v: string) => void;
   onChangeContributionLocale: (v: string) => void;
   onChangeKind: (v: string) => void;
@@ -54,6 +55,7 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
   motifsRaw,
   summaries,
   creators,
+  multiAccountCreatorIds,
   onChangeTrendId,
   onChangeContributionLocale,
   onChangeKind,
@@ -167,10 +169,19 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
       </section>
 
       <section className="space-y-4 border-t border-hairline pt-8">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
-          <h2 className="font-display text-xl font-semibold text-ink">
-            {t(strings, "contribute.section_creators")}
-          </h2>
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-3">
+          <div>
+            <h2 className="font-display text-xl font-semibold text-ink">
+              {showTechnical
+                ? t(strings, "contribute.section_creators")
+                : t(strings, "contribute.human_section_creators")}
+            </h2>
+            {!showTechnical && (
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-muted">
+                {t(strings, "contribute.human_creators_help")}
+              </p>
+            )}
+          </div>
           <button
             type="button"
             onClick={onAddCreator}
@@ -229,34 +240,38 @@ export const StepIdentityCreators: React.FC<StepIdentityCreatorsProps> = ({
                 </label>
               </div>
 
-              <div className={`grid gap-3 ${showTechnical ? "sm:grid-cols-2" : ""}`}>
-                {showTechnical && (
+              {(showTechnical ||
+                Boolean(multiAccountCreatorIds?.has(creator.id)) ||
+                Boolean(creator.identity_source.trim())) && (
+                <div className={`grid gap-3 ${showTechnical ? "sm:grid-cols-2" : ""}`}>
+                  {showTechnical && (
+                    <label className="block text-xs font-medium text-ink">
+                      {t(strings, "contribute.creator_ref")}
+                      <input
+                        type="text"
+                        value={creator.ref}
+                        onChange={(e) => onUpdateCreator(idx, { ref: e.target.value })}
+                        placeholder="creator:handle"
+                        className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
+                      />
+                    </label>
+                  )}
                   <label className="block text-xs font-medium text-ink">
-                    {t(strings, "contribute.creator_ref")}
+                    {showTechnical
+                      ? t(strings, "contribute.identity_source")
+                      : t(strings, "contribute.human_identity_source")}
                     <input
-                      type="text"
-                      value={creator.ref}
-                      onChange={(e) => onUpdateCreator(idx, { ref: e.target.value })}
-                      placeholder="creator:handle"
+                      type="url"
+                      value={creator.identity_source}
+                      onChange={(e) =>
+                        onUpdateCreator(idx, { identity_source: e.target.value })
+                      }
+                      placeholder="https://"
                       className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
                     />
                   </label>
-                )}
-                <label className="block text-xs font-medium text-ink">
-                  {showTechnical
-                    ? t(strings, "contribute.identity_source")
-                    : t(strings, "contribute.human_identity_source")}
-                  <input
-                    type="url"
-                    value={creator.identity_source}
-                    onChange={(e) =>
-                      onUpdateCreator(idx, { identity_source: e.target.value })
-                    }
-                    placeholder="https://"
-                    className="mt-1 w-full border border-hairline bg-surface px-3 py-1.5 font-mono-tabular text-sm text-ink"
-                  />
-                </label>
-              </div>
+                </div>
+              )}
             </div>
           ))}
         </div>

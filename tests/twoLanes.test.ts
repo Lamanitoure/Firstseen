@@ -19,6 +19,7 @@ import { SignalService, SignalServiceError } from "../src/submissions/signalServ
 import type { SignalRecord } from "../src/submissions/types";
 import {
   buildCandidateTrendObject,
+  collectMultiAccountCreatorIds,
   filterExistingTrendOptions,
   hydrateDraftFromSignal,
   parseApproxPublishedDate,
@@ -244,6 +245,22 @@ test("resolveContributeLane, parseApproxPublishedDate, and formatMotifLabel beha
     }),
     null
   );
+
+  // Progressive disclosure helper: only creators with >1 distinct non-empty account require identity_source
+  const singleAccount = collectMultiAccountCreatorIds([
+    { creator: "p1", account: "@Alice" },
+    { creator: "p1", account: " @alice " },
+    { creator: "p2", account: "" },
+    { creator: "p2", account: "@bob" },
+  ]);
+  assert.deepEqual([...singleAccount], []);
+
+  const multiAccount = collectMultiAccountCreatorIds([
+    { creator: "p1", account: "@alice_tiktok" },
+    { creator: "p1", account: "@alice_ig" },
+    { creator: "p2", account: "@bob" },
+  ]);
+  assert.deepEqual([...multiAccount], ["p1"]);
 });
 
 test("hydrateDraftFromSignal prefills new trend and earlier trace drafts accurately", () => {

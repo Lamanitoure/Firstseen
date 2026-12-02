@@ -115,7 +115,9 @@ export const StepClipsDag: React.FC<StepClipsDagProps> = ({
                       ? sIdx === 0
                         ? `t₀ · ${step.id || "c1"}`
                         : step.id || `c${sIdx + 1}`
-                      : `${t(strings, "contribute.human_step_prefix")} ${sIdx + 1}`}
+                      : sIdx === 0
+                        ? `${t(strings, "contribute.human_step_prefix")} 1 · ${t(strings, "contribute.human_first_step_suffix")}`
+                        : `${t(strings, "contribute.human_step_prefix")} ${sIdx + 1}`}
                 </span>
                 {contents.length > 1 && (
                   <button

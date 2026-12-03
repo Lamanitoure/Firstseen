@@ -1,6 +1,6 @@
 # First Seen (`t₀`)
 
-An open archive that traces the earliest documented public appearances of cultural trends, how they spread across platforms and countries, and where attribution claims conflict.
+An open archive that traces the earliest documented public appearances of social media trends, how they spread across platforms and countries, and where attribution claims conflict.
 
 > Editorial rule: First Seen records the earliest documented trace, not proof of invention.
 

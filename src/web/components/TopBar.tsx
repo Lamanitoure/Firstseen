@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
 import type { RouteState } from "../types";
 import { BrandMark } from "./BrandMark";
@@ -25,6 +25,47 @@ export const TopBar: React.FC<TopBarProps> = ({
   onChangeLocale,
 }) => {
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [visible, setVisible] = useState(true);
+  const lastYRef = useRef(0);
+  const anchorYRef = useRef(0);
+  const routeKey = `${route.view}:${route.view === "trend" || route.view === "trend-analysis" ? route.trendId : ""}`;
+
+  useEffect(() => {
+    const startY = Math.max(0, window.scrollY);
+    lastYRef.current = startY;
+    anchorYRef.current = startY;
+    setVisible(true);
+
+    const onScroll = () => {
+      const currentY = Math.max(0, window.scrollY);
+      const lastY = lastYRef.current;
+
+      if (currentY <= 48) {
+        setVisible(true);
+        lastYRef.current = currentY;
+        anchorYRef.current = currentY;
+        return;
+      }
+
+      if (
+        (currentY > lastY && anchorYRef.current > lastY) ||
+        (currentY < lastY && anchorYRef.current < lastY)
+      ) {
+        anchorYRef.current = lastY;
+      }
+
+      if (currentY - anchorYRef.current > 10) {
+        setVisible(false);
+      } else if (anchorYRef.current - currentY > 6) {
+        setVisible(true);
+      }
+
+      lastYRef.current = currentY;
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [routeKey]);
 
   useEffect(() => {
     if (route.view !== "trend" && route.view !== "trend-analysis") {
@@ -42,7 +83,12 @@ export const TopBar: React.FC<TopBarProps> = ({
   }, [route.view, route.view === "trend" || route.view === "trend-analysis" ? route.trendId : ""]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-hairline/80 bg-paper/85 backdrop-blur-xl">
+    <header
+      onFocus={() => setVisible(true)}
+      className={`sticky top-0 z-30 border-b border-hairline/80 bg-paper/85 backdrop-blur-xl transition-transform duration-200 ease-out will-change-transform ${
+        visible ? "translate-y-0" : "-translate-y-full pointer-events-none"
+      }`}
+    >
       <div className="fs-container flex items-center justify-between gap-2 py-2.5 sm:gap-8 sm:py-3">
         {/* Zone 1: Single-line Brand Mark */}
         <a

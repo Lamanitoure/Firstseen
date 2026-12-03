@@ -1,8 +1,8 @@
 # First Seen MCP Server & WebMCP
 
-First Seen exposes a full moderation-safe archive interface over local `stdio` MCP (`src/mcp/server.ts`). Browser WebMCP (`navigator.modelContext` in `src/web/webmcp.ts`) deliberately exposes only the three public provenance lookup tools; it never exposes moderation or submission capabilities from a visitor’s browser.
+First Seen exposes a full moderation-safe archive interface both over local `stdio` MCP (`src/mcp/server.ts`) and remotely over stateless Streamable HTTP at `POST /mcp` (`src/mcp/httpTransport.ts`). Browser WebMCP (`navigator.modelContext` in `src/web/webmcp.ts`) deliberately exposes only the three public provenance lookup tools; it never exposes moderation or submission capabilities from a visitor’s browser.
 
-## Running the Local MCP Server
+## Running the Local MCP Server (`stdio`)
 
 ```bash
 npm run mcp
@@ -10,7 +10,30 @@ npm run mcp
 
 Include demo fixture trends when testing without curated trend YAML files (`FIRSTSEEN_FIXTURES=1 npm run mcp`; defaults to curated non-fixture trends when unset).
 
-## Local stdio MCP tools
+## Remote Streamable HTTP MCP (`POST /mcp`)
+
+The Express server (`npm run dev` or `npm start`) mounts a stateless Streamable HTTP MCP endpoint at `/mcp` (rate-limited to 60 requests/minute per IP).
+
+Example JSON-RPC call using `curl`:
+
+```bash
+curl -sS -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "find_origin",
+      "arguments": { "query": "renegade-dance" }
+    }
+  }'
+```
+
+You can also inspect tools via `"method": "tools/list"` or run bounded openCypher queries via `"name": "query_graph"`. `GET /mcp` and `DELETE /mcp` return `405` because the HTTP transport is stateless.
+
+## MCP Tools (`stdio` & `POST /mcp`)
 
 1. `find_origin({ query, lang? })`
    - Looks up by trend ID, localized name, alias, creator, or canonical social URL.

@@ -104,14 +104,15 @@ Copy `.env.example` to `.env` (or configure environment variables in your host s
 
 ## Useful Scripts
 
-- `npm run dev` — Start Express + Vite development server with live `/api/*`, `/data/*`, `/llms.txt`, and SPA routes.
+- `npm run dev` — Start Express + Vite development server with live `/api/*`, `/mcp`, `/data/*`, `/llms.txt`, and SPA routes.
 - `npm run build` — Build Vite client bundle and emit static HTML, JSON exports, Relate seed, `llms.txt`, and `sitemap.xml` into `site/`.
 - `npm start` — Run production Express server (`NODE_ENV=production tsx server.ts`).
 - `npm run lint` — TypeScript strict check (`tsc --noEmit`).
 - `npm test` — Run all unit and integration tests (`node:test` via `tsx`).
 - `npm run check:data` — Validate all trend YAML records against rules `V01`–`V18`.
 - `npm run check:links -- --include-fixtures` — Non-destructive link availability check across archive sources.
-- `npm run mcp` — Start the local stdio MCP server: provenance lookup, archive search, schema/status, bounded read-only Relate Cypher, cross-checks, signals, and atomic moderation proposals. See [docs/mcp.md](docs/mcp.md).
+- `npm run mcp` — Start the local stdio MCP server (`POST /mcp` also serves the same tools over stateless Streamable HTTP when running `server.ts`). See [docs/mcp.md](docs/mcp.md).
+- **Docker** — Build and run anywhere with `docker build -t firstseen . && docker run -p 3000:3000 firstseen`.
 
 ---
 
@@ -129,10 +130,11 @@ src/
   core/               # Loader, URL normalizer, V01-V18 validator, static exporter
   graph/              # RelateBackend (@relate/relate-wasm) & parity ReferenceBackend
   submissions/        # SSRF-safe URL prober, rate limiter, auth, local/GitHub stores
-  mcp/                # Stdio MCP server
+  mcp/                # Stdio & Streamable HTTP (/mcp) MCP server
   web/                # React 19 + Tailwind v4 SPA, Relate WASM UI, Contribute & Moderation
 tests/                # Node test suite covering schema, parity, locales, UI & submissions
 docs/                 # Specification, submission guide, MCP docs, takedown policy
+Dockerfile            # Portable Node 22 container image
 ```
 
 ---
@@ -142,7 +144,7 @@ docs/                 # Specification, submission guide, MCP docs, takedown poli
 - **Graph Database & Querying:** `@relate/relate-wasm` (`openCypher`)
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide React, `d3-geo`, `topojson-client`, `world-atlas`, `minisearch`
 - **Backend & Validation:** Node.js 22, Express 5, Zod 4, `js-yaml`
-- **Agent Protocols:** `@modelcontextprotocol/sdk` (stdio MCP) & browser WebMCP (`navigator.modelContext`)
+- **Agent Protocols:** `@modelcontextprotocol/sdk` (stdio & Streamable HTTP `/mcp`) & browser WebMCP (`navigator.modelContext`)
 
 ---
 

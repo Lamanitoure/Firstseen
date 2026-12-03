@@ -1,0 +1,10 @@
+node_modules
+dist
+site
+.firstseen-data
+.git
+.playwright-cli
+scratch
+.env
+.env.*
+!.env.example

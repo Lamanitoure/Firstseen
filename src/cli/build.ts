@@ -21,6 +21,13 @@ import {
   buildTrendJson,
 } from "../core/export";
 import { loadRawTrendFiles } from "../core/loader";
+import { resolveMediaVisualUrl } from "../core/mediaVisual";
+import {
+  buildHomeJsonLd,
+  buildLocalizedAlternates,
+  escapeHtml,
+  injectHeadMetadata,
+} from "../core/seo";
 import { validateTrendsCollection } from "../core/validator";
 import {
   buildDeterministicCypherScript,
@@ -31,51 +38,6 @@ import { loadRuleManifest, RelateBackend } from "../graph/queries";
 export const SITE_DIR = path.join(ROOT, "site");
 export const DIST_CLIENT_DIR = path.join(ROOT, "dist", "client");
 export const GRAPH_DIR = path.join(ROOT, "graph");
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function injectHeadMetadata(
-  templateHtml: string,
-  options: {
-    lang: string;
-    title: string;
-    description: string;
-    canonicalUrl: string;
-    jsonLd?: Record<string, unknown>;
-    robots?: string;
-  }
-): string {
-  let html = templateHtml.replace(
-    /<html[^>]*lang="[^"]*"[^>]*>/i,
-    `<html lang="${escapeHtml(options.lang)}" dir="${getLocaleDirection(options.lang)}">`
-  );
-  html = html.replace(
-    /<title>[\s\S]*?<\/title>/i,
-    `<title>${escapeHtml(options.title)}</title>`
-  );
-
-  const extraHeadParts = [
-    `<meta name="description" content="${escapeHtml(options.description)}" />`,
-    `<meta property="og:title" content="${escapeHtml(options.title)}" />`,
-    `<meta property="og:description" content="${escapeHtml(options.description)}" />`,
-    `<link rel="canonical" href="${escapeHtml(options.canonicalUrl)}" />`,
-  ];
-  if (options.robots) {
-    extraHeadParts.push(`<meta name="robots" content="${escapeHtml(options.robots)}" />`);
-  }
-  if (options.jsonLd) {
-    extraHeadParts.push(
-      `<script type="application/ld+json">${JSON.stringify(options.jsonLd)}</script>`
-    );
-  }
-  return html.replace("</head>", `  ${extraHeadParts.join("\n  ")}\n</head>`);
-}
 
 function tryRebuildNativeRelateFile(cypherScriptPath: string, rlPath: string): boolean {
   try {
@@ -117,7 +79,10 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
 } {
   const includeFixtures =
     options?.includeFixtures ?? process.env.FIRSTSEEN_FIXTURES === "1";
-  const siteUrl = options?.siteUrl ?? process.env.SITE_URL ?? "http://localhost:3000/";
+  const siteUrl =
+    options?.siteUrl?.trim() ||
+    process.env.SITE_URL?.trim() ||
+    "http://localhost:3000/";
   const copyClientAssets = options?.copyClientAssets ?? true;
   const writeGraphSeed = options?.writeGraphSeed ?? true;
 
@@ -209,7 +174,7 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
     );
     fs.writeFileSync(
       path.join(SITE_DIR, "sitemap.xml"),
-      buildSitemapXml(trends, locales, siteUrl),
+      buildSitemapXml(trends, locales, siteUrl, config.default_locale),
       "utf-8"
     );
     fs.writeFileSync(
@@ -258,19 +223,49 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
 </html>`;
       fs.writeFileSync(path.join(SITE_DIR, "index.html"), defaultRedirectHtml, "utf-8");
 
+      const homeAlternates = buildLocalizedAlternates(
+        base,
+        locales,
+        config.default_locale,
+        (l) => `/${l}/`
+      );
+      const graphAlternates = buildLocalizedAlternates(
+        base,
+        locales,
+        config.default_locale,
+        (l) => `/${l}/graph/`
+      );
+      const contributeAlternates = buildLocalizedAlternates(
+        base,
+        locales,
+        config.default_locale,
+        (l) => `/${l}/contribute/`
+      );
+
       for (const lang of locales) {
         const strings = loadLocale(lang, config.default_locale);
         const appName = strings["app.name"] ?? defaultAppName;
         const interpretation = strings["policy.interpretation"] ?? config.interpretation;
         const langDir = path.join(SITE_DIR, lang);
         fs.mkdirSync(langDir, { recursive: true });
+        const homeDescription = strings["home.subtitle"] ?? interpretation;
         fs.writeFileSync(
           path.join(langDir, "index.html"),
           injectHeadMetadata(templateHtml, {
             lang,
+            siteName: appName,
+            ogType: "website",
             title: `${appName} — ${strings["home.title"] ?? ""}`,
-            description: strings["home.subtitle"] ?? interpretation,
+            description: homeDescription,
             canonicalUrl: `${base}/${lang}/`,
+            alternates: homeAlternates,
+            jsonLd: buildHomeJsonLd({
+              siteUrl,
+              lang,
+              appName,
+              description: homeDescription,
+              license: config.license,
+            }),
           }),
           "utf-8"
         );
@@ -281,9 +276,12 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
           path.join(graphDir, "index.html"),
           injectHeadMetadata(templateHtml, {
             lang,
+            siteName: appName,
+            ogType: "website",
             title: `${strings["global_graph.title"] ?? "Connected Graph"} — ${appName}`,
             description: strings["global_graph.subtitle"] ?? interpretation,
             canonicalUrl: `${base}/${lang}/graph/`,
+            alternates: graphAlternates,
           }),
           "utf-8"
         );
@@ -294,9 +292,12 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
           path.join(contributeDir, "index.html"),
           injectHeadMetadata(templateHtml, {
             lang,
+            siteName: appName,
+            ogType: "website",
             title: `${strings["contribute.title"] ?? "Contribute"} — ${appName}`,
             description: strings["contribute.subtitle"] ?? interpretation,
             canonicalUrl: `${base}/${lang}/contribute/`,
+            alternates: contributeAlternates,
           }),
           "utf-8"
         );
@@ -310,18 +311,40 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
           const name = pickOriginalText(trend.names, trend.name_origin_locale);
           const summary = pickLocalizedText(trend.summary, lang, config.default_locale);
           const firstSeen = backend.firstSeen(trend.id);
+          const imageUrl =
+            trend.contents
+              .map((content) =>
+                resolveMediaVisualUrl(
+                  content.media,
+                  content.url,
+                  content.platform,
+                  config.platforms
+                )
+              )
+              .find(Boolean) ?? null;
+          const trendAlternates = buildLocalizedAlternates(
+            base,
+            locales,
+            config.default_locale,
+            (l) => `/${l}/trend/${trend.id}/`
+          );
           const jsonLd = buildClaimReviewJsonLd(trend, lang, config, siteUrl, {
             appName,
             interpretation,
             firstSeenId: firstSeen?.id ?? null,
+            imageUrl,
           });
           fs.writeFileSync(
             path.join(trendDir, "index.html"),
             injectHeadMetadata(templateHtml, {
               lang,
+              siteName: appName,
+              ogType: "article",
+              imageUrl,
               title: `${name} — ${appName}`,
               description: summary,
               canonicalUrl: `${base}/${lang}/trend/${trend.id}/`,
+              alternates: trendAlternates,
               jsonLd,
             }),
             "utf-8"
@@ -333,6 +356,8 @@ export function buildSiteArtifacts(options?: BuildSiteOptions): {
             path.join(analysisDir, "index.html"),
             injectHeadMetadata(templateHtml, {
               lang,
+              siteName: appName,
+              ogType: "website",
               title: `${strings["story.analysis_title"] ?? "Analysis"} · ${name} — ${appName}`,
               description: strings["story.analysis_description"] ?? summary,
               canonicalUrl: `${base}/${lang}/trend/${trend.id}/`,

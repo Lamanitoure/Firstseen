@@ -13,6 +13,7 @@ import {
   readStoredLocale,
   writeStoredLocale,
 } from "./utils/localePreference";
+import { applyDocumentSeo } from "./utils/documentSeo";
 import { AppFooter } from "./components/AppFooter";
 import { HomeExplorer } from "./components/HomeExplorer";
 import { TopBar } from "./components/TopBar";
@@ -146,20 +147,75 @@ export const App: React.FC = () => {
     document.documentElement.lang = route.lang;
     document.documentElement.dir = getLocaleDirection(route.lang);
     const appName = t(strings, "app.name");
+    const origin = window.location.origin;
+    const interpretation = t(
+      strings,
+      "policy.interpretation",
+      config?.interpretation ?? ""
+    );
+
     if (route.view === "home") {
-      document.title = `${appName} — ${t(strings, "home.title")}`;
+      applyDocumentSeo({
+        title: `${appName} — ${t(strings, "home.title")}`,
+        description: t(strings, "home.subtitle", interpretation),
+        canonicalUrl: `${origin}/${route.lang}/`,
+        lang: route.lang,
+        siteName: appName,
+        ogType: "website",
+        robots: null,
+      });
     } else if (route.view === "graph") {
-      document.title = `${t(strings, "global_graph.title")} — ${appName}`;
+      applyDocumentSeo({
+        title: `${t(strings, "global_graph.title")} — ${appName}`,
+        description: t(strings, "global_graph.subtitle", interpretation),
+        canonicalUrl: `${origin}/${route.lang}/graph/`,
+        lang: route.lang,
+        siteName: appName,
+        ogType: "website",
+        robots: null,
+      });
     } else if (route.view === "contribute") {
-      document.title = `${t(strings, "contribute.title")} — ${appName}`;
+      applyDocumentSeo({
+        title: `${t(strings, "contribute.title")} — ${appName}`,
+        description: t(strings, "contribute.subtitle", interpretation),
+        canonicalUrl: `${origin}/${route.lang}/contribute/`,
+        lang: route.lang,
+        siteName: appName,
+        ogType: "website",
+        robots: null,
+      });
     } else if (route.view === "signal-status") {
-      document.title = `${t(strings, "signal.status_title")} — ${appName}`;
+      applyDocumentSeo({
+        title: `${t(strings, "signal.status_title")} — ${appName}`,
+        description: interpretation,
+        canonicalUrl: `${origin}/${route.lang}/signal/${encodeURIComponent(route.trackingId)}/`,
+        lang: route.lang,
+        siteName: appName,
+        ogType: "website",
+        robots: "noindex,nofollow",
+      });
     } else if (route.view === "submission-status") {
-      document.title = `${t(strings, "contribute.status_title")} — ${appName}`;
+      applyDocumentSeo({
+        title: `${t(strings, "contribute.status_title")} — ${appName}`,
+        description: interpretation,
+        canonicalUrl: `${origin}/${route.lang}/submission/${encodeURIComponent(route.trackingId)}/`,
+        lang: route.lang,
+        siteName: appName,
+        ogType: "website",
+        robots: "noindex,nofollow",
+      });
     } else if (route.view === "moderation") {
-      document.title = `${t(strings, "moderation.title")} — ${appName}`;
+      applyDocumentSeo({
+        title: `${t(strings, "moderation.title")} — ${appName}`,
+        description: interpretation,
+        canonicalUrl: `${origin}/${route.lang}/moderation/`,
+        lang: route.lang,
+        siteName: appName,
+        ogType: "website",
+        robots: "noindex,nofollow",
+      });
     }
-  }, [route, strings]);
+  }, [route, strings, config?.interpretation]);
 
   useEffect(() => {
     if (!config || !indexData) return;

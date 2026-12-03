@@ -13,6 +13,7 @@ import {
 } from "./src/core/answers";
 import { ROOT } from "./src/core/config";
 import { TRENDS_DIR } from "./src/core/loader";
+import { resolveRobotsHeaderForPath } from "./src/core/seo";
 import { createMcpHttpRouter } from "./src/mcp/httpTransport";
 import {
   GitHubSubmissionAdapter,
@@ -39,7 +40,7 @@ import { resolveStorageBackend } from "./src/submissions/storageConfig";
 async function startServer(): Promise<void> {
   const isProd = process.env.NODE_ENV === "production";
   const port = Number(process.env.PORT ?? 3000);
-  const siteUrl = process.env.SITE_URL ?? `http://localhost:${port}/`;
+  const siteUrl = process.env.SITE_URL?.trim() || `http://localhost:${port}/`;
   const includeFixtures = process.env.FIRSTSEEN_FIXTURES === "1";
 
   const databaseUrl = process.env.DATABASE_URL?.trim();
@@ -155,6 +156,14 @@ async function startServer(): Promise<void> {
   });
 
   const app = express();
+
+  app.use((req, res, next) => {
+    const robotsHeader = resolveRobotsHeaderForPath(req.path);
+    if (robotsHeader) {
+      res.setHeader("X-Robots-Tag", robotsHeader);
+    }
+    next();
+  });
 
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, trends: archive.getTrends().length, locales });

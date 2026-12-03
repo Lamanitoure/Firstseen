@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
-import { pickOriginalText } from "../../core/iso";
+import { pickLocalizedText, pickOriginalText } from "../../core/iso";
 import { t } from "../i18n";
 import type { AppConfig, ArchiveIndexPayload, RouteState } from "../types";
+import { applyDocumentSeo } from "../utils/documentSeo";
 import { ConflictComparator } from "./ConflictComparator";
 import { CypherExplorer } from "./CypherExplorer";
 import { GeoDiffusionMap } from "./GeoDiffusionMap";
@@ -52,11 +53,26 @@ export const StoryAnalysisView: React.FC<StoryAnalysisViewProps> = ({
 
   useEffect(() => {
     if (!record.trend) return;
-    document.title = `${t(strings, "story.analysis_title")} · ${pickOriginalText(
+    const appName = t(strings, "app.name");
+    const name = pickOriginalText(
       record.trend.names,
       record.trend.name_origin_locale
-    )}`;
-  }, [record.trend, strings]);
+    );
+    const summary = pickLocalizedText(
+      record.trend.summary,
+      lang,
+      config.default_locale
+    );
+    applyDocumentSeo({
+      title: `${t(strings, "story.analysis_title")} · ${name} — ${appName}`,
+      description: t(strings, "story.analysis_description", summary),
+      canonicalUrl: `${window.location.origin}/${lang}/trend/${record.trend.id}/`,
+      lang,
+      siteName: appName,
+      ogType: "website",
+      robots: "noindex,follow",
+    });
+  }, [record.trend, strings, lang, config.default_locale]);
 
   return (
     <StoryLoadBoundary

@@ -336,7 +336,12 @@ export function buildClaimReviewJsonLd(
   lang: string,
   config: AppConfig,
   siteUrl: string,
-  options?: { appName?: string; interpretation?: string; firstSeenId?: string | null }
+  options?: {
+    appName?: string;
+    interpretation?: string;
+    firstSeenId?: string | null;
+    imageUrl?: string | null;
+  }
 ): Record<string, unknown> {
   const base = siteUrl.replace(/\/+$/, "");
   const pageUrl = `${base}/${lang}/trend/${trend.id}/`;
@@ -344,6 +349,10 @@ export function buildClaimReviewJsonLd(
   const description = pickLocalizedText(trend.summary, lang, config.default_locale);
   const appName = options?.appName ?? "First Seen";
   const interpretation = options?.interpretation ?? config.interpretation;
+  const safeImage =
+    options?.imageUrl && options.imageUrl.startsWith("https://")
+      ? options.imageUrl
+      : undefined;
   const firstContent = options?.firstSeenId
     ? trend.contents.find((c) => c.id === options.firstSeenId)
     : [...trend.contents].sort((a, b) =>
@@ -392,12 +401,14 @@ export function buildClaimReviewJsonLd(
         inLanguage: lang,
         license: config.license,
         dateModified: computeLastVerified(trend),
+        ...(safeImage ? { primaryImageOfPage: safeImage } : {}),
         mainEntity: firstContent
           ? {
               "@type": "CreativeWork",
               name,
               datePublished: firstContent.published,
               url: firstContent.url,
+              ...(safeImage ? { image: safeImage } : {}),
             }
           : undefined,
       },
@@ -439,37 +450,107 @@ export function buildLlmsTxt(
   return `${lines.join("\n")}\n`;
 }
 
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function renderSitemapUrlEntry(
+  loc: string,
+  alternates?: Array<{ hreflang: string; href: string }>
+): string {
+  if (!alternates || alternates.length === 0) {
+    return `  <url><loc>${escapeXml(loc)}</loc></url>`;
+  }
+  const links = alternates
+    .map(
+      (alt) =>
+        `    <xhtml:link rel="alternate" hreflang="${escapeXml(alt.hreflang)}" href="${escapeXml(alt.href)}" />`
+    )
+    .join("\n");
+  return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n${links}\n  </url>`;
+}
+
 export function buildSitemapXml(
   trends: Trend[],
   locales: string[],
-  siteUrl: string
+  siteUrl: string,
+  defaultLocale = "en"
 ): string {
   const base = siteUrl.replace(/\/+$/, "");
-  const urls: string[] = [];
+  const orderedLocales = [...new Set(locales)].sort();
+  const fallbackLang = orderedLocales.includes(defaultLocale)
+    ? defaultLocale
+    : (orderedLocales[0] ?? defaultLocale);
+  const entries: string[] = [];
 
-  for (const lang of locales) {
-    urls.push(`${base}/${lang}/`);
-    urls.push(`${base}/${lang}/graph/`);
-    urls.push(`${base}/${lang}/contribute/`);
+  const alternatesFor = (pathForLang: (lang: string) => string) => {
+    const alts = orderedLocales.map((lang) => ({
+      hreflang: lang,
+      href: `${base}${pathForLang(lang)}`,
+    }));
+    if (fallbackLang) {
+      alts.push({
+        hreflang: "x-default",
+        href: `${base}${pathForLang(fallbackLang)}`,
+      });
+    }
+    return alts;
+  };
+
+  for (const lang of orderedLocales) {
+    entries.push(
+      renderSitemapUrlEntry(`${base}/${lang}/`, alternatesFor((l) => `/${l}/`))
+    );
+    entries.push(
+      renderSitemapUrlEntry(
+        `${base}/${lang}/graph/`,
+        alternatesFor((l) => `/${l}/graph/`)
+      )
+    );
+    entries.push(
+      renderSitemapUrlEntry(
+        `${base}/${lang}/contribute/`,
+        alternatesFor((l) => `/${l}/contribute/`)
+      )
+    );
     for (const trend of trends) {
-      urls.push(`${base}/${lang}/trend/${trend.id}/`);
+      entries.push(
+        renderSitemapUrlEntry(
+          `${base}/${lang}/trend/${trend.id}/`,
+          alternatesFor((l) => `/${l}/trend/${trend.id}/`)
+        )
+      );
     }
   }
   for (const trend of trends) {
-    urls.push(`${base}/data/${trend.id}.json`);
+    entries.push(renderSitemapUrlEntry(`${base}/data/${trend.id}.json`));
   }
-  urls.push(`${base}/data/index.json`);
-  urls.push(`${base}/data/rules.json`);
-  urls.push(`${base}/llms.txt`);
+  entries.push(renderSitemapUrlEntry(`${base}/data/index.json`));
+  entries.push(renderSitemapUrlEntry(`${base}/data/rules.json`));
+  entries.push(renderSitemapUrlEntry(`${base}/llms.txt`));
 
-  const entries = urls
-    .map((u) => `  <url><loc>${u}</loc></url>`)
-    .join("\n");
-
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join("\n")}\n</urlset>\n`;
 }
 
 export function buildRobotsTxt(siteUrl: string): string {
   const base = siteUrl.replace(/\/+$/, "");
-  return `User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`;
+  return [
+    "User-agent: *",
+    "Allow: /",
+    "Disallow: /api/",
+    "Disallow: /moderation/",
+    "Disallow: /*/moderation/",
+    "Disallow: /submission/",
+    "Disallow: /*/submission/",
+    "Disallow: /signal/",
+    "Disallow: /*/signal/",
+    `Sitemap: ${base}/sitemap.xml`,
+    "",
+  ].join("\n");
 }
+

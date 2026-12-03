@@ -10,9 +10,18 @@ import {
 } from "../submissions/githubAdapter";
 import { LocalSignalStore } from "../submissions/localSignalStore";
 import { LocalSubmissionStore } from "../submissions/localStore";
+import {
+  createPostgresPool,
+  PostgresSignalStore,
+  PostgresSubmissionStore,
+} from "../submissions/postgresStore";
+import type {
+  SignalRepository,
+  SubmissionRepository,
+} from "../submissions/repositories";
 import { SubmissionService } from "../submissions/service";
 import { SignalService } from "../submissions/signalService";
-import { resolveSubmissionStorageDir } from "../submissions/storageConfig";
+import { resolveStorageBackend } from "../submissions/storageConfig";
 
 export interface ArchiveMcpContext {
   config: AppConfig;
@@ -26,9 +35,38 @@ export interface ArchiveMcpContext {
   submissionService: SubmissionService;
 }
 
-export function createStandaloneMcpContext(): ArchiveMcpContext {
+export async function createStandaloneMcpContext(): Promise<ArchiveMcpContext> {
   const includeFixtures = process.env.FIRSTSEEN_FIXTURES === "1";
   const siteUrl = process.env.SITE_URL ?? "http://localhost:3000/";
+
+  const storageBackend = resolveStorageBackend({
+    rootDir: ROOT,
+    databaseUrl: process.env.DATABASE_URL,
+    configuredDir: process.env.FIRSTSEEN_STORAGE_DIR,
+    nodeEnv: process.env.NODE_ENV,
+  });
+
+  let submissionRepo: SubmissionRepository;
+  let signalRepo: SignalRepository;
+
+  if (storageBackend.mode === "postgres") {
+    const pool = createPostgresPool(storageBackend.databaseUrl);
+    const pgSubmissions = new PostgresSubmissionStore({
+      db: pool,
+      trendsDir: TRENDS_DIR,
+    });
+    const pgSignals = new PostgresSignalStore({ db: pool });
+    await pgSubmissions.syncPublishedTrendsToDisk();
+    submissionRepo = pgSubmissions;
+    signalRepo = pgSignals;
+  } else {
+    submissionRepo = new LocalSubmissionStore({
+      storageDir: storageBackend.storageDir,
+      trendsDir: TRENDS_DIR,
+    });
+    signalRepo = new LocalSignalStore({ storageDir: storageBackend.storageDir });
+  }
+
   const archive = createArchiveRuntime({ includeFixtures });
   const { config, locales } = archive;
 
@@ -39,16 +77,6 @@ export function createStandaloneMcpContext(): ArchiveMcpContext {
     baseBranch: process.env.GITHUB_BASE_BRANCH,
   });
   const githubAdapter = ghConfig ? new GitHubSubmissionAdapter(ghConfig) : null;
-  const storageDir = resolveSubmissionStorageDir({
-    rootDir: ROOT,
-    configuredDir: process.env.FIRSTSEEN_STORAGE_DIR,
-    nodeEnv: process.env.NODE_ENV,
-  });
-  const localStore = new LocalSubmissionStore({
-    storageDir,
-    trendsDir: TRENDS_DIR,
-  });
-  const signalStore = new LocalSignalStore({ storageDir });
 
   const runtime = {
     getTrends: archive.getTrends,
@@ -58,14 +86,14 @@ export function createStandaloneMcpContext(): ArchiveMcpContext {
   const signalService = new SignalService({
     config,
     runtime,
-    repository: signalStore,
+    repository: signalRepo,
     remote: githubAdapter,
   });
 
   const submissionService = new SubmissionService({
     config,
     runtime,
-    repository: localStore,
+    repository: submissionRepo,
     github: githubAdapter,
     onSubmissionApproved: async (approved) => {
       if (approved.sourceSignalId) {

@@ -25,3 +25,43 @@ export function resolveSubmissionStorageDir(input: {
 
   return path.join(input.rootDir, ".firstseen-data");
 }
+
+export type ResolvedStorageBackend =
+  | {
+      mode: "postgres";
+      databaseUrl: string;
+      fallbackDir: string;
+    }
+  | {
+      mode: "local";
+      storageDir: string;
+    };
+
+export function resolveStorageBackend(input: {
+  rootDir: string;
+  databaseUrl?: string;
+  configuredDir?: string;
+  nodeEnv?: string;
+}): ResolvedStorageBackend {
+  const databaseUrl = clean(input.databaseUrl);
+  const configuredDir = clean(input.configuredDir);
+
+  if (databaseUrl) {
+    return {
+      mode: "postgres",
+      databaseUrl,
+      fallbackDir: configuredDir
+        ? path.resolve(configuredDir)
+        : path.join(input.rootDir, ".firstseen-data"),
+    };
+  }
+
+  return {
+    mode: "local",
+    storageDir: resolveSubmissionStorageDir({
+      rootDir: input.rootDir,
+      configuredDir,
+      nodeEnv: input.nodeEnv,
+    }),
+  };
+}

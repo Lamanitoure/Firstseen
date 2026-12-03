@@ -147,11 +147,11 @@ export function createSubmissionsRouter(options: {
     }
   });
 
-  router.get("/submissions/:id/status", (req: Request, res: Response) => {
+  router.get("/submissions/:id/status", async (req: Request, res: Response) => {
     const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
     const accessToken = req.header("x-submission-access-token")?.trim() ?? "";
     try {
-      res.json(options.service.getPublicStatus(id, accessToken));
+      res.json(await options.service.getPublicStatus(id, accessToken));
     } catch (err) {
       if (err instanceof SubmissionServiceError) {
         res.status(err.statusCode).json({ error: "Submission not found" });

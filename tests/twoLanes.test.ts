@@ -410,19 +410,20 @@ test("single-language draft validates via validateDraftSubmission and end-to-end
     });
     assert.match(sigRes.trackingId, /^SIG-\d{4}-[0-9A-F]{4}$/);
     assert.match(sigRes.trackingAccessToken, /^[A-Za-z0-9_-]{43}$/);
+    const createdSignal = (await signalService.getSignalById(sigRes.trackingId))!;
     assert.deepEqual(
-      signalService.getPublicStatus(sigRes.trackingId, sigRes.trackingAccessToken),
+      await signalService.getPublicStatus(sigRes.trackingId, sigRes.trackingAccessToken),
       {
         trackingId: sigRes.trackingId,
         status: "pending",
-        createdAt: signalService.getSignalById(sigRes.trackingId)!.createdAt,
+        createdAt: createdSignal.createdAt,
       }
     );
     assert.notEqual(
-      signalService.getSignalById(sigRes.trackingId)!.accessTokenHash,
+      createdSignal.accessTokenHash,
       sigRes.trackingAccessToken
     );
-    assert.throws(
+    await assert.rejects(
       () => signalService.getPublicStatus(sigRes.trackingId, "not-the-private-token"),
       (err: unknown) => err instanceof SignalServiceError && err.statusCode === 404
     );
@@ -496,7 +497,7 @@ test("single-language draft validates via validateDraftSubmission and end-to-end
     assert.deepEqual(subRes.missingPivotLocales, ["en"]);
 
     // Queue shows both items
-    const storedSignal = signalService.getSignalById(sigRes.trackingId)!;
+    const storedSignal = (await signalService.getSignalById(sigRes.trackingId))!;
     const storedSubmissions = await submissionService.listModerationItems();
     const queue = buildUnifiedModerationQueue({
       signals: [storedSignal],
@@ -556,7 +557,7 @@ test("single-language draft validates via validateDraftSubmission and end-to-end
     );
 
     // Signal automatically marked promoted
-    const promotedSignal = signalService.getSignalById(sigRes.trackingId)!;
+    const promotedSignal = (await signalService.getSignalById(sigRes.trackingId))!;
     assert.equal(promotedSignal.status, "promoted");
     assert.equal(promotedSignal.promotedSubmissionId, subRes.trackingId);
     assert.equal(promotedSignal.promotedTrendId, "danse-automne");

@@ -96,9 +96,10 @@ Copy `.env.example` to `.env` (or configure environment variables in your host s
 | `TURNSTILE_SITE_KEY` | Cloudflare Turnstile public site key | Optional; falls back to honeypot + rate limiting |
 | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile server secret | Required alongside `TURNSTILE_SITE_KEY` |
 | `FIRSTSEEN_FIXTURES` | Set `1` to include `demo-dance` fixture | Excluded from public views by default |
-| `FIRSTSEEN_STORAGE_DIR` | Durable moderation state directory | Required in production, including GitHub PR mode; mount persistent storage here |
+| `DATABASE_URL` | PostgreSQL connection string (Neon, Supabase, etc.) | Optional; replaces local JSON queue files and persists approved trends across ephemeral restarts |
+| `FIRSTSEEN_STORAGE_DIR` | Durable moderation state directory | Required in production when `DATABASE_URL` is unset |
 
-> **Production persistence:** GitHub can preserve submission pull requests, but signal records and private contributor tracking are stored locally. Mount durable storage and set `FIRSTSEEN_STORAGE_DIR` for every production deployment.
+> **Production persistence:** Set `DATABASE_URL` (e.g. a free Neon Postgres database) for durable submissions, signals, and approved trend overlays even on stateless containers without a persistent disk—or mount persistent storage and set `FIRSTSEEN_STORAGE_DIR`. GitHub PR mode (`GITHUB_TOKEN` + `GITHUB_REPO`) additionally preserves every approved trend change in Git.
 
 ---
 

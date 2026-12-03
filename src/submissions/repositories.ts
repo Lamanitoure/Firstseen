@@ -13,16 +13,18 @@ export interface PullRequestTrendSnapshot {
   headSha: string;
 }
 
+export type MaybePromise<T> = T | Promise<T>;
+
 export interface SubmissionRepository {
-  list(): StoredSubmission[];
-  getById(id: string): StoredSubmission | null;
-  save(submission: StoredSubmission): StoredSubmission;
+  list(): MaybePromise<StoredSubmission[]>;
+  getById(id: string): MaybePromise<StoredSubmission | null>;
+  save(submission: StoredSubmission): MaybePromise<StoredSubmission>;
   updateStatus(
     id: string,
     status: SubmissionStatus,
     reviewNote?: string
-  ): StoredSubmission | null;
-  writeApprovedTrendYaml(trendId: string, yamlContent: string): string;
+  ): MaybePromise<StoredSubmission | null>;
+  writeApprovedTrendYaml(trendId: string, yamlContent: string): MaybePromise<string>;
 }
 
 export interface SignalStatusUpdate {
@@ -33,10 +35,10 @@ export interface SignalStatusUpdate {
 }
 
 export interface SignalRepository {
-  list(): SignalRecord[];
-  getById(id: string): SignalRecord | null;
-  save(signal: SignalRecord): SignalRecord;
-  updateStatus(id: string, patch: SignalStatusUpdate): SignalRecord | null;
+  list(): MaybePromise<SignalRecord[]>;
+  getById(id: string): MaybePromise<SignalRecord | null>;
+  save(signal: SignalRecord): MaybePromise<SignalRecord>;
+  updateStatus(id: string, patch: SignalStatusUpdate): MaybePromise<SignalRecord | null>;
 }
 
 export interface RemoteSubmissionGateway {

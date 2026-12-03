@@ -133,7 +133,7 @@ export class SignalService {
     }
 
     let trackingId = generateSignalId();
-    while (this.repository.getById(trackingId)) {
+    while (await this.repository.getById(trackingId)) {
       trackingId = generateSignalId();
     }
 
@@ -168,7 +168,7 @@ export class SignalService {
       baseRecord.issueUrl = issue.issueUrl;
     }
 
-    this.repository.save(baseRecord);
+    await this.repository.save(baseRecord);
 
     return {
       trackingId,
@@ -181,8 +181,8 @@ export class SignalService {
     };
   }
 
-  getPublicStatus(id: string, accessToken: string) {
-    const signal = this.repository.getById(id);
+  async getPublicStatus(id: string, accessToken: string) {
+    const signal = await this.repository.getById(id);
     if (!signal || !matchesTrackingAccessToken(accessToken, signal.accessTokenHash)) {
       throw new SignalServiceError("Signal not found", 404);
     }
@@ -195,7 +195,7 @@ export class SignalService {
   }
 
   async listSignals(): Promise<SignalRecord[]> {
-    const localItems = this.repository.list();
+    const localItems = await this.repository.list();
     if (!this.remote) {
       return localItems;
     }
@@ -218,12 +218,12 @@ export class SignalService {
     }
   }
 
-  getSignalById(id: string): SignalRecord | null {
+  async getSignalById(id: string): Promise<SignalRecord | null> {
     return this.repository.getById(id);
   }
 
   async rejectSignal(id: string, reviewNote?: string): Promise<SignalRecord> {
-    const existing = this.repository.getById(id);
+    const existing = await this.repository.getById(id);
     if (!existing) {
       throw new SignalServiceError("Signal not found", 404);
     }
@@ -233,7 +233,7 @@ export class SignalService {
     if (this.remote && existing.issueNumber) {
       await this.remote.closeSignalIssue(existing.issueNumber, reviewNote);
     }
-    const updated = this.repository.updateStatus(id, {
+    const updated = await this.repository.updateStatus(id, {
       status: "rejected",
       reviewNote,
     });
@@ -244,7 +244,7 @@ export class SignalService {
     id: string,
     info: { submissionId: string; trendId: string; reviewNote?: string }
   ): Promise<SignalRecord | null> {
-    const existing = this.repository.getById(id);
+    const existing = await this.repository.getById(id);
     if (!existing) return null;
     if (this.remote && existing.issueNumber && existing.status === "pending") {
       await this.remote

@@ -95,7 +95,7 @@ export class SubmissionService {
     });
 
     let trackingId = generateTrackingId();
-    while (this.repository.getById(trackingId)) {
+    while (await this.repository.getById(trackingId)) {
       trackingId = generateTrackingId();
     }
     const trackingAccessToken = createTrackingAccessToken();
@@ -149,7 +149,7 @@ export class SubmissionService {
         prUrl: pr.prUrl,
         branchName: pr.branchName,
       };
-      this.repository.save(record);
+      await this.repository.save(record);
 
       return {
         trackingId,
@@ -166,7 +166,7 @@ export class SubmissionService {
       ...sharedFields,
       provider: "local",
     };
-    this.repository.save(record);
+    await this.repository.save(record);
 
     return {
       trackingId,
@@ -179,8 +179,8 @@ export class SubmissionService {
     };
   }
 
-  getPublicStatus(id: string, accessToken: string): PublicSubmissionStatus {
-    const submission = this.repository.getById(id);
+  async getPublicStatus(id: string, accessToken: string): Promise<PublicSubmissionStatus> {
+    const submission = await this.repository.getById(id);
     if (!submission || !matchesTrackingAccessToken(accessToken, submission.accessTokenHash)) {
       throw new SubmissionServiceError("Submission not found", 404);
     }
@@ -226,7 +226,7 @@ export class SubmissionService {
   }
 
   async listModerationItems(): Promise<ModerationSubmission[]> {
-    const localItems = this.repository.list();
+    const localItems = await this.repository.list();
     if (!this.github) {
       return localItems.map((item) => this.materializeModerationItem(item));
     }
@@ -257,7 +257,7 @@ export class SubmissionService {
     reviewNote?: string,
     editedProposal?: unknown
   ): Promise<StoredSubmission> {
-    let item = this.repository.getById(id);
+    let item = await this.repository.getById(id);
     let remoteOnly = false;
     if (!item && id.startsWith("gh-") && this.github) {
       const prNumber = Number.parseInt(id.slice(3), 10);
@@ -338,7 +338,7 @@ export class SubmissionService {
         defaultLocale: this.config.default_locale,
         contributorNote: item.summary.contributorNote,
       });
-      this.repository.save(appendAudit({
+      await this.repository.save(appendAudit({
         ...item,
         proposal: {
           targetTrendId: item.targetTrendId,
@@ -389,14 +389,14 @@ export class SubmissionService {
           }
         );
       }
-      const updated = this.updateStatusWithAudit(item.id, "approved", reviewNote);
+      const updated = await this.updateStatusWithAudit(item.id, "approved", reviewNote);
       if (updated) await this.onSubmissionApproved?.(updated);
       return updated!;
     }
 
-    this.repository.writeApprovedTrendYaml(publishTrend.id, publishYaml);
+    await this.repository.writeApprovedTrendYaml(publishTrend.id, publishYaml);
     this.runtime.reloadArchive();
-    const updated = this.updateStatusWithAudit(item.id, "approved", reviewNote);
+    const updated = await this.updateStatusWithAudit(item.id, "approved", reviewNote);
     if (updated) await this.onSubmissionApproved?.(updated);
     return updated!;
   }
@@ -424,7 +424,7 @@ export class SubmissionService {
       throw new SubmissionServiceError("PR closed", 200);
     }
 
-    const item = this.repository.getById(id);
+    const item = await this.repository.getById(id);
     if (!item) {
       throw new SubmissionServiceError("Submission not found", 404);
     }
@@ -436,16 +436,16 @@ export class SubmissionService {
       await this.github.closePullRequest(item.prNumber);
     }
 
-    const updated = this.updateStatusWithAudit(item.id, "rejected", reviewNote);
+    const updated = await this.updateStatusWithAudit(item.id, "rejected", reviewNote);
     return updated!;
   }
 
-  private updateStatusWithAudit(
+  private async updateStatusWithAudit(
     id: string,
     status: "approved" | "rejected",
     reviewNote?: string
-  ): StoredSubmission | null {
-    const updated = this.repository.updateStatus(id, status, reviewNote);
+  ): Promise<StoredSubmission | null> {
+    const updated = await this.repository.updateStatus(id, status, reviewNote);
     if (!updated) return null;
     const audited = appendAudit(updated, {
       type: status,

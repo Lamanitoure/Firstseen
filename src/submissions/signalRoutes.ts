@@ -123,11 +123,11 @@ export function createSignalRoutes(options: {
     }
   });
 
-  router.get("/signals/:id/status", (req: Request, res: Response) => {
+  router.get("/signals/:id/status", async (req: Request, res: Response) => {
     const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
     const accessToken = req.header("x-signal-access-token")?.trim() ?? "";
     try {
-      res.json(options.signalService.getPublicStatus(id, accessToken));
+      res.json(await options.signalService.getPublicStatus(id, accessToken));
     } catch (err) {
       if (err instanceof SignalServiceError) {
         res.status(err.statusCode).json({ error: "Signal not found" });

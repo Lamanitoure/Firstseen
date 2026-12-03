@@ -3,7 +3,7 @@ import { createStandaloneMcpContext } from "./archiveContext";
 import { createFirstSeenMcpServer } from "./toolRegistry";
 
 async function main(): Promise<void> {
-  const ctx = createStandaloneMcpContext();
+  const ctx = await createStandaloneMcpContext();
   const server = createFirstSeenMcpServer(ctx);
   const transport = new StdioServerTransport();
   await server.connect(transport);

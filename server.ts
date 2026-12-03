@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";
@@ -21,16 +22,64 @@ import { LocalSignalStore } from "./src/submissions/localSignalStore";
 import { LocalSubmissionStore } from "./src/submissions/localStore";
 import { ModerationAuthManager } from "./src/submissions/moderationAuth";
 import { resolveModerationRuntimeConfig } from "./src/submissions/moderationConfig";
+import {
+  createPostgresPool,
+  PostgresSignalStore,
+  PostgresSubmissionStore,
+} from "./src/submissions/postgresStore";
+import type {
+  SignalRepository,
+  SubmissionRepository,
+} from "./src/submissions/repositories";
 import { createSubmissionsRouter } from "./src/submissions/routes";
 import { SubmissionService } from "./src/submissions/service";
 import { SignalService } from "./src/submissions/signalService";
-import { resolveSubmissionStorageDir } from "./src/submissions/storageConfig";
+import { resolveStorageBackend } from "./src/submissions/storageConfig";
 
 async function startServer(): Promise<void> {
   const isProd = process.env.NODE_ENV === "production";
   const port = Number(process.env.PORT ?? 3000);
   const siteUrl = process.env.SITE_URL ?? `http://localhost:${port}/`;
   const includeFixtures = process.env.FIRSTSEEN_FIXTURES === "1";
+
+  const databaseUrl = process.env.DATABASE_URL?.trim();
+  const configuredStorageDir =
+    process.env.FIRSTSEEN_STORAGE_DIR?.trim() ||
+    (!databaseUrl && isProd ? path.join(ROOT, ".firstseen-data") : undefined);
+
+  const storageBackend = resolveStorageBackend({
+    rootDir: ROOT,
+    databaseUrl,
+    configuredDir: configuredStorageDir,
+    nodeEnv: process.env.NODE_ENV,
+  });
+
+  let submissionRepo: SubmissionRepository;
+  let signalRepo: SignalRepository;
+  let authStorageDir: string;
+
+  if (storageBackend.mode === "postgres") {
+    const pool = createPostgresPool(storageBackend.databaseUrl);
+    const pgSubmissions = new PostgresSubmissionStore({
+      db: pool,
+      trendsDir: TRENDS_DIR,
+    });
+    const pgSignals = new PostgresSignalStore({ db: pool });
+    const syncedCount = await pgSubmissions.syncPublishedTrendsToDisk();
+    if (syncedCount > 0) {
+      console.log(`Synced ${syncedCount} approved trend(s) from PostgreSQL.`);
+    }
+    submissionRepo = pgSubmissions;
+    signalRepo = pgSignals;
+    authStorageDir = storageBackend.fallbackDir;
+  } else {
+    submissionRepo = new LocalSubmissionStore({
+      storageDir: storageBackend.storageDir,
+      trendsDir: TRENDS_DIR,
+    });
+    signalRepo = new LocalSignalStore({ storageDir: storageBackend.storageDir });
+    authStorageDir = storageBackend.storageDir;
+  }
 
   const rebuildArtifacts = () => {
     buildSiteArtifacts({
@@ -57,16 +106,6 @@ async function startServer(): Promise<void> {
     baseBranch: process.env.GITHUB_BASE_BRANCH,
   });
   const githubAdapter = ghConfig ? new GitHubSubmissionAdapter(ghConfig) : null;
-  const storageDir = resolveSubmissionStorageDir({
-    rootDir: ROOT,
-    configuredDir: process.env.FIRSTSEEN_STORAGE_DIR,
-    nodeEnv: process.env.NODE_ENV,
-  });
-  const localStore = new LocalSubmissionStore({
-    storageDir,
-    trendsDir: TRENDS_DIR,
-  });
-  const signalStore = new LocalSignalStore({ storageDir });
   const archiveRuntime = {
     getTrends: archive.getTrends,
     reloadArchive: archive.reloadArchive,
@@ -74,13 +113,13 @@ async function startServer(): Promise<void> {
   const signalService = new SignalService({
     config,
     runtime: archiveRuntime,
-    repository: signalStore,
+    repository: signalRepo,
     remote: githubAdapter,
   });
   const submissionService = new SubmissionService({
     config,
     runtime: archiveRuntime,
-    repository: localStore,
+    repository: submissionRepo,
     github: githubAdapter,
     onSubmissionApproved: async (approved) => {
       if (approved.sourceSignalId) {
@@ -92,13 +131,24 @@ async function startServer(): Promise<void> {
       }
     },
   });
+  const adminSecret =
+    process.env.MODERATION_ADMIN_SECRET?.trim() ||
+    (isProd ? crypto.randomBytes(24).toString("hex") : undefined);
+  const sessionSecret =
+    process.env.MODERATION_SESSION_SECRET?.trim() ||
+    (isProd ? crypto.randomBytes(24).toString("hex") : undefined);
+  if (isProd && (!process.env.MODERATION_ADMIN_SECRET?.trim() || !process.env.MODERATION_SESSION_SECRET?.trim())) {
+    console.warn(
+      "[AI Studio] MODERATION_ADMIN_SECRET or MODERATION_SESSION_SECRET not set; using ephemeral secrets for this session."
+    );
+  }
   const moderationConfig = resolveModerationRuntimeConfig({
     nodeEnv: process.env.NODE_ENV,
-    adminSecret: process.env.MODERATION_ADMIN_SECRET,
-    sessionSecret: process.env.MODERATION_SESSION_SECRET,
+    adminSecret,
+    sessionSecret,
   });
   const moderationAuth = new ModerationAuthManager({
-    storageDir,
+    storageDir: authStorageDir,
     envPasscode: moderationConfig.adminSecret,
     sessionKey: moderationConfig.sessionSecret,
     allowInitialSetup: moderationConfig.allowInitialSetup,

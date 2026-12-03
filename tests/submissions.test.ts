@@ -435,14 +435,14 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
     assert.match(persisted.accessTokenHash ?? "", /^[a-f0-9]{64}$/);
     assert.equal(JSON.stringify(persisted).includes(created.trackingAccessToken), false);
     assert.deepEqual(
-      service.getPublicStatus(created.trackingId, created.trackingAccessToken),
+      await service.getPublicStatus(created.trackingId, created.trackingAccessToken),
       {
         trackingId: created.trackingId,
         status: "pending",
         createdAt: persisted.createdAt,
       }
     );
-    assert.throws(
+    await assert.rejects(
       () => service.getPublicStatus(created.trackingId, "not-the-private-token"),
       (err: unknown) => err instanceof SubmissionServiceError && err.statusCode === 404
     );
@@ -454,7 +454,7 @@ test("SubmissionService creates local submissions, blocks V18 duplicates, summar
     assert.equal(reloadCount, 1);
     assert.equal(fs.existsSync(path.join(trendsDir, "second-unique-trend.yaml")), true);
     assert.deepEqual(
-      service.getPublicStatus(created.trackingId, created.trackingAccessToken),
+      await service.getPublicStatus(created.trackingId, created.trackingAccessToken),
       {
         trackingId: created.trackingId,
         status: "approved",
